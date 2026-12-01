@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v9.50</title>
+    <title>화성캠 행복관 인원관리 v9.55</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -23981,7 +23981,7 @@ async function removeCustomHoliday(date){
       +'<div><label class="block text-sm font-semibold text-gray-700 mb-1">위반 유형 (선택 — 비워도 됩니다)</label><input type="text" id="jwType" list="jwTypeList" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-2xl text-base" style="font-size:16px">'
       +'<datalist id="jwTypeList">'+_TYPES.map(function(t){return '<option value="'+escapeHtml(t)+'">'}).join('')+'</datalist></div>'
       +'</div>'
-      +'<div class="bg-surface-50 border border-surface-200 rounded-xl p-3 mt-3 text-xs text-gray-500">양식 구성: 1.인적사항(소속·성명 자동 기재) → 2.위반 내용(육하원칙) → 3.반성 및 다짐. 일시·장소·위반 항목은 입력한 대로 자동 기재되고, 나머지는 학생이 직접 작성하는 빈 칸으로 나옵니다.</div>'
+      +'<div class="bg-surface-50 border border-surface-200 rounded-xl p-3 mt-3 text-xs text-gray-500">양식 구성: 1.인적사항(소속·성명 자동 기재) → 2.위반 내용(육하원칙, 맨 위에 기존 누적 벌점·위반 내역 최근 4건 자동 표시) → 3.재발 방지 계획. 일시·장소·위반 항목은 입력한 대로 자동 기재되고, 나머지는 학생이 직접 작성하는 빈 칸으로 나옵니다.</div>'
       +'<div class="flex gap-3 mt-5"><button onclick="closeModal()" class="flex-1 py-3.5 bg-surface-100 text-gray-600 rounded-2xl font-bold text-sm btn-press">취소</button>'
       +'<button onclick="window.JingwisoPrint.print()" class="flex-1 py-3.5 bg-primary-500 text-white rounded-2xl font-bold text-sm btn-press shadow-button"><i class="fas fa-print mr-1"></i>양식 출력</button></div></div>');
   }
@@ -23997,23 +23997,39 @@ async function removeCustomHoliday(date){
     if(t){var _tp=t.split(':');when+=' '+parseInt(_tp[0],10)+'시 '+parseInt(_tp[1],10)+'분경'}else{when+='      시      분경'}
     var w=window.open('','_blank');
     if(!w){showToast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요','warning');return}
-    var css="@page{size:A4;margin:14mm}body{font-family:'굴림체','GulimChe',serif;color:#000;margin:0;padding:16px;-webkit-print-color-adjust:exact}h1{text-align:center;font-size:24pt;letter-spacing:10px;margin:2px 0 10px}h2{font-size:13pt;font-weight:bold;margin:10px 0 4px}table{border-collapse:collapse;width:100%}.info td{border:1px solid #000;padding:6px 10px;font-size:11.5pt}.info .lab{background:#f3f4f6;font-weight:bold;text-align:center;width:70px}.sec td{border:1px solid #000;padding:5px 10px;font-size:11.5pt;vertical-align:top}.sec .lab{background:#f3f4f6;font-weight:bold;text-align:center;width:170px}.ex{font-size:9.5pt;color:#888}.guide{font-size:9.5pt;color:#555;margin:3px 0 4px}.box{border:1px solid #000;height:120px}.sign td{border:1px solid #000;padding:12px 10px;font-size:12pt;text-align:center;width:50%}.toolbar{position:fixed;top:8px;right:8px;display:flex;gap:8px}.toolbar button{padding:8px 18px;font-size:14px;font-weight:bold;border:1px solid #888;background:#fff;border-radius:8px;cursor:pointer}@media print{.toolbar{display:none}body{padding:0}}";
+    var css="@page{size:A4;margin:14mm}body{font-family:'굴림체','GulimChe',serif;color:#000;margin:0;padding:16px;-webkit-print-color-adjust:exact}h1{text-align:center;font-size:24pt;letter-spacing:10px;margin:2px 0 10px}h2{font-size:13pt;font-weight:bold;margin:10px 0 4px}table{border-collapse:collapse;width:100%}.info td{border:1px solid #000;padding:6px 10px;font-size:11.5pt}.info .lab{background:#f3f4f6;font-weight:bold;text-align:center;width:70px}.sec td{border:1px solid #000;padding:5px 10px;font-size:11.5pt;vertical-align:top}.sec .lab{background:#f3f4f6;font-weight:bold;text-align:center;width:170px}.ex{font-size:9.5pt;color:#888}.guide{font-size:9.5pt;color:#555;margin:3px 0 4px}.box{border:1px solid #000;height:120px}.pt td{padding:3px 8px;font-size:9.5pt}.pt .lab{background:#f3f4f6;font-weight:bold;text-align:center;font-size:9.5pt}.sign td{border:1px solid #000;padding:12px 10px;font-size:12pt;text-align:center;width:50%}.toolbar{position:fixed;top:8px;right:8px;display:flex;gap:8px}.toolbar button{padding:8px 18px;font-size:14px;font-weight:bold;border:1px solid #888;background:#fff;border-radius:8px;cursor:pointer}@media print{.toolbar{display:none}body{padding:0}}";
     var h='<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>경위서 - '+escapeHtml(_name)+'</title><style>'+css+'</style></head><body>';
     h+='<div class="toolbar"><button onclick="window.print()">인쇄</button><button onclick="window.close()">닫기</button></div>';
     h+='<h1>경 위 서</h1>';
     h+='<h2>1. 인적 사항</h2>';
     h+='<table class="info"><tr><td class="lab">소 속</td><td>'+escapeHtml(_dept)+'</td><td class="lab">성 명</td><td>'+escapeHtml(_name)+'</td></tr></table>';
     h+='<h2>2. 위반 내용 (육하원칙)</h2>';
+    var _pp=(typeof penaltyPoints!=='undefined'?penaltyPoints.filter(function(p){return p.name===_name}):[]);
+    var _act=_pp.filter(function(p){return p.status==='active'});
+    var _tot=_act.reduce(function(s,p){return s+(p.score||0)},0);
     h+='<table class="sec">'
-      +'<tr><td class="lab">언제 (위반 일시)</td><td>'+escapeHtml(when)+'</td></tr>'
+      +'<tr><td class="lab">기존 누적 벌점</td><td>'+(_act.length?_tot+'점 ('+_act.length+'건)':'없음')+'</td></tr>';
+    if(_pp.length>0){
+      var _sorted=_pp.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+      var _hist='<div style="font-size:9.5pt;line-height:1.6">';
+      _sorted.slice(0,4).forEach(function(p,i){
+        var _rsn=String(p.reason||'').replace(/\d+\.\s*(위반 일시|위반 내용|조치 사항)\s*:\s*/g,' ').replace(/\s+/g,' ').trim();
+        if(_rsn===p.type)_rsn='';
+        _hist+='<div>'+(i+1)+'. '+escapeHtml(p.date||'')+' '+escapeHtml(p.type||'')+' ('+(p.score||0)+'점'+(p.status==='active'?'':' · 취소')+')'+(_rsn?' — '+escapeHtml(_rsn.slice(0,30)):'')+'</div>';
+      });
+      if(_sorted.length>4)_hist+='<div style="color:#666">외 '+(_sorted.length-4)+'건</div>';
+      _hist+='</div>';
+      h+='<tr><td class="lab">기존 위반 내역</td><td>'+_hist+'</td></tr>';
+    }
+    h+='<tr><td class="lab">언제 (위반 일시)</td><td>'+escapeHtml(when)+'</td></tr>'
       +'<tr><td class="lab">어디서 (발생 장소)</td><td'+(place?'':' style="height:34px"')+'>'+(place?escapeHtml(place):'')+'<span class="ex">(예: 기숙사 3층 복도, 302호, 정문 등)</span></td></tr>'
-      +'<tr><td class="lab">누가 (관련 학생)</td><td style="height:48px"><span class="ex">(본인 외 함께한 학생이 있다면 모두 기재)</span></td></tr>'
+      +'<tr><td class="lab">누가 (관련 학생)</td><td style="height:48px"><span class="ex">(본인 외 함께한 학생이 있다면 모두 기술하시오)</span></td></tr>'
       +'<tr><td class="lab">무엇을 (위반 항목)</td><td style="height:52px">'+(type?escapeHtml(type):'')+'<span class="ex">(예: 무단 외출, 반입 금지 물품 소지, 소음 유발 등)</span></td></tr>'
-      +'<tr><td class="lab">어떻게 (구체적 행동)</td><td style="height:105px"><span class="ex">(어떤 경로와 방법으로 규정을 어겼는지 시간 순서대로 사실만 적으세요)</span></td></tr>'
-      +'<tr><td class="lab">왜 (위반하게 된 이유)</td><td style="height:95px"><span class="ex">(규정을 어기게 된 구체적인 이유나 당시 상황을 적으세요)</span></td></tr></table>';
-    h+='<h2>3. 반성 및 다짐 (재발 방지 약속)</h2>';
-    h+='<div class="guide">(본인의 행동이 공동체 생활에 어떤 피해를 주었는지 생각해 보고, 앞으로 어떻게 지낼지 다짐을 적으세요.)</div>';
-    h+='<div class="box" style="height:300px"></div>';
+      +'<tr><td class="lab">어떻게 (구체적 행동)</td><td style="height:105px"><span class="ex">(어떤 경로와 방법으로 규정을 어겼는지 시간 순서대로 사실만 기술하시오)</span></td></tr>'
+      +'<tr><td class="lab">왜 (위반하게 된 이유)</td><td style="height:95px"><span class="ex">(규정을 어기게 된 구체적인 이유나 당시 상황을 기술하시오)</span></td></tr></table>';
+    h+='<h2>3. 재발 방지 계획</h2>';
+    h+='<div class="guide">(동일한 문제가 재발하지 않도록 본인이 취할 조치와 개선 방안을 구체적으로 기술하시오.)</div>';
+    h+='<div class="box" style="height:210px"></div>';
     h+='<table class="sign" style="margin-top:12px"><tr><td>작성자 (서명)</td><td>담당자 확인 (서명)</td></tr></table>';
     h+='</body></html>';
     w.document.write(h);w.document.close();
