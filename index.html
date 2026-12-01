@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v9.73</title>
+    <title>화성캠 행복관 인원관리 v9.74</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11022,23 +11022,8 @@ async function updateStudentName(){
                     });
                 }
                 
-                // 5.5. 사진 이동
-                if(studentPhotos[oldName]){
-                    batch.set(db.collection('photos').doc(newName), {
-                        photo: studentPhotos[oldName],
-                        updatedAt: new Date().toISOString()
-                    });
-                    batch.delete(db.collection('photos').doc(oldName));
-                } else {
-                    var photoDoc = await db.collection('photos').doc(oldName).get();
-                    if(photoDoc.exists){
-                        batch.set(db.collection('photos').doc(newName), {
-                            photo: photoDoc.data().photo,
-                            updatedAt: new Date().toISOString()
-                        });
-                        batch.delete(db.collection('photos').doc(oldName));
-                    }
-                }
+                // 5.5. 사진 이동 — [v9.74] 서버에 사진 저장 금지(로컬 사진 폴더 정책): 서버에 남은 기존 사진 문서만 삭제
+                try{ batch.delete(db.collection('photos').doc(oldName)); }catch(_pe){}
                 
                 await batch.commit();
                 
