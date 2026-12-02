@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v9.74</title>
+    <title>화성캠 행복관 인원관리 v9.75</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19615,6 +19615,7 @@ function fixDepartmentCounts(){
         const _batch = db.batch();
         _okDocs.forEach(d => _batch.delete(db.collection('dormitoryAgreements').doc(d.id)));
         await _batch.commit();
+        try{const _bm=db.batch();_okDocs.forEach(d=>{if(d&&d.name)_bm.set(db.collection('agreementCompleted').doc(d.name),{name:d.name,submittedAt:d.submittedAt||d.submittedDate||new Date().toISOString()})});_bm.commit().catch(function(_me){})}catch(_me2){}/* [v9.75] 다운로드 후에도 1회 제출 판정 유지 */
         if (window._agreementListCache) window._agreementListCache = window._agreementListCache.filter(a => !_okDocs.some(o => o.id === a.id));
         if (typeof showToast === 'function') showToast('서약서 ' + _okDocs.length + '건 다운로드 완료 — 서버에서 자동 삭제했습니다', 'success');
       } catch (_de) {
@@ -22681,7 +22682,7 @@ const dd = String(today.getDate());
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       var _pw=window.open(url, "_blank");
-      if(_pw){ try{ await db.collection('dormitoryAgreements').doc(data.id).delete(); if(window._agreementListCache){window._agreementListCache=window._agreementListCache.filter(function(a){return a.id!==data.id});} if(typeof debouncedRender==='function')debouncedRender(); showToast('PDF 다운로드 완료 — 서버에서 서약서를 삭제했습니다','success'); }catch(_delE){ console.warn('[pledge] 서버 삭제 실패:', _delE); } }
+      if(_pw){ try{ await db.collection('dormitoryAgreements').doc(data.id).delete(); try{await db.collection('agreementCompleted').doc(data.name||data.id).set({name:data.name||data.id,submittedAt:data.submittedAt||data.submittedDate||new Date().toISOString()})}catch(_me){console.warn('[v9.75] marker save fail',_me)} if(window._agreementListCache){window._agreementListCache=window._agreementListCache.filter(function(a){return a.id!==data.id});} if(typeof debouncedRender==='function')debouncedRender(); showToast('PDF 다운로드 완료 — 서버에서 서약서를 삭제했습니다','success'); }catch(_delE){ console.warn('[pledge] 서버 삭제 실패:', _delE); } }
     } catch(e){
       console.error("[downloadAgreementPdf] error:", e);
       alert("서약서 PDF 생성 실패: " + e.message);
@@ -24115,6 +24116,14 @@ async function removeCustomHoliday(date){
       db.collection('dormitoryAgreements').onSnapshot(function(snap){
         window._agreements = snap.docs.map(function(doc){return Object.assign({id:doc.id},doc.data())});
         if(typeof debouncedRender==='function')debouncedRender();
+        /* [v9.75] 기존 학생 1회 제출 마커 백필 (관리자 최초 접속 시 1회) */
+        try{
+          if(!localStorage.getItem('agreeMarkerBackfillV975')&&typeof students!=='undefined'&&students){
+            var _b=db.batch();var _n=0;
+            for(var _k in students){if(Array.isArray(students[_k]))students[_k].forEach(function(nm){if(nm){_b.set(db.collection('agreementCompleted').doc(nm),{name:nm,backfill:true,submittedAt:new Date().toISOString()});_n++}})}
+            _b.commit().then(function(){try{localStorage.setItem('agreeMarkerBackfillV975','1')}catch(_e2){}console.log('[v9.75] marker backfill done: '+_n)}).catch(function(_be){console.warn('[v9.75] backfill fail',_be)});
+          }
+        }catch(_be2){}
       },function(e){console.warn('[AppDocs] 서약서 로드 실패:',e&&e.message)});
     }catch(e){console.warn('[AppDocs] 서약서 초기화 실패:',e)}
   };
@@ -24205,8 +24214,11 @@ async function removeCustomHoliday(date){
   window.checkAgreementSubmit = function(name){
     try{
       if(!navigator.onLine)return;
-      db.collection('dormitoryAgreements').where('name','==',name).limit(1).get().then(function(s){
-        if(s.empty)openAgreementForm(name);
+      db.collection('agreementCompleted').doc(name).get().then(function(_m){/* [v9.75] 제출 이력(마커) 우선 확인 */
+        if(_m.exists)return;
+        return db.collection('dormitoryAgreements').where('name','==',name).limit(1).get().then(function(s){
+          if(s.empty)openAgreementForm(name);
+        });
       }).catch(function(){});
     }catch(e){}
   };
@@ -24254,6 +24266,7 @@ async function removeCustomHoliday(date){
       var room='';try{room=window._secureData.getRoomNumber(name)||''}catch(e){}
       var age=0;try{age=window._secureData.getAge(name)||0}catch(e){}
       try{
+        try{db.collection('agreementCompleted').doc(name).set({name:name,submittedAt:new Date().toISOString()}).catch(function(_me){console.warn('[v9.75] marker save fail',_me)})}catch(_me2){}/* [v9.75] 1회 제출 마커 */
         await db.collection('dormitoryAgreements').doc(name).set({
           name:name,department:dept||'',subClass:'',room:room,
           birthYear:birth||String(age?new Date().getFullYear()-age:''),
