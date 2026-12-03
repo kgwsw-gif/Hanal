@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v9.86</title>
+    <title>화성캠 행복관 인원관리 v9.91</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -761,6 +761,7 @@ firebase.auth().onAuthStateChanged(function(user){
             }, 3000);
         }
         if(firebase.auth().currentUser===user&&window._resignSyncAdminLogin)window._resignSyncAdminLogin();
+        if(firebase.auth().currentUser===user&&window.loadAgreements)window.loadAgreements();
         });/* [SEC-FIX v2.2] 클레임 확인 then 종료 */
         // === 3개월 이상 된 로그 자동 삭제 (개인정보처리방침 준수) ===
         if(typeof cleanupOldLogs === 'function') cleanupOldLogs();
@@ -4386,9 +4387,6 @@ function refreshHvacListener() {
         if(!window._resignAppsInited&&typeof loadResignApps==='function'){
           window._resignAppsInited=1;loadResignApps();
         }
-        if(!window._agreementsInited&&typeof loadAgreements==='function'){
-          window._agreementsInited=1;loadAgreements();
-        }
         if(typeof debouncedRender==='function')debouncedRender();
         // ★ 자가진단: orphan 퇴사이력 감지 시 콘솔 경고 (관리자만)
         if(typeof isAdminLoggedIn!=='undefined'&&isAdminLoggedIn&&typeof findOrphanResigns==='function'){
@@ -4819,7 +4817,15 @@ if(!found){
   else{showToast('등록된 교육생이 아닙니다. 관리자에게 문의하세요.','error');}
   return;
 }
-if(!isGuest&&_d.mustChange===true&&typeof window._showStudentForceChange==='function'){var _fn=name,_fp=bd;closeModal();setTimeout(function(){window._showStudentForceChange(_fn,_fp,function(){isGuestLoggedIn=false;currentStudent=_fn;currentMode='student';try{if(typeof initPushNotification==='function')initPushNotification();}catch(e){}render();showToast(_fn+'님 환영합니다','success');afterStudentLogin(_fn);});},250);return;}/* [v6.6] 초기화된 학생은 새 비밀번호 설정 후 입장 */isGuestLoggedIn=isGuest;currentStudent=name;if(isGuest){currentMode='admin';isAdminLoggedIn=true;}else{currentMode='student';try{if(typeof initPushNotification==='function')initPushNotification();}catch(e){console.error('푸시 호출 실패:',e);}}closeModal();render();showToast(isGuest?name+' 게스트 로그인 (조회전용)':name+'님 환영합니다','success');if(!isGuest)afterStudentLogin(name);})
+if(!isGuest&&window._secureData.isPending(name)){showToast('아직 입사 전입니다. 입사 예정일: '+(window._secureData.getExpectedDate(name)||'미정'),'warning');return;}
+if(!isGuest&&studentNeedsInitialPasswordChange(_d,bd)){
+  if(typeof window._showStudentForceChange!=='function'){showToast('비밀번호 변경 화면을 불러오지 못했습니다. 새로고침 후 다시 로그인해 주세요.','warning');return;}
+  var _fn=name,_fp=bd;closeModal();setTimeout(function(){window._showStudentForceChange(_fn,_fp,function(){isGuestLoggedIn=false;currentStudent=_fn;currentMode='student';try{if(typeof initPushNotification==='function')initPushNotification();}catch(e){}render();showToast(_fn+'님 환영합니다','success');afterStudentLogin(_fn);});},250);return;
+}
+isGuestLoggedIn=isGuest;currentStudent=name;if(isGuest){currentMode='admin';isAdminLoggedIn=true;}else{currentMode='student';try{if(typeof initPushNotification==='function')initPushNotification();}catch(e){console.error('푸시 호출 실패:',e);}}closeModal();render();showToast(isGuest?name+' 게스트 로그인 (조회전용)':name+'님 환영합니다','success');if(!isGuest)afterStudentLogin(name);})
+}
+function studentNeedsInitialPasswordChange(authResult,password){
+  return authResult.ok===true&&(authResult.mustChange===true||authResult.mustChangePassword===true||['1111','0000','1234','9999'].indexOf(password)!==-1);
 }
 function afterStudentLogin(name){
   setTimeout(function(){if(window.checkAgreementSubmit)window.checkAgreementSubmit(name);},600);
@@ -4853,6 +4859,7 @@ async function logout(){
     console.warn('리스너 정리 중 오류(무시 가능):', e);
   }
   
+  if(window.stopAgreementStatus)window.stopAgreementStatus();
   try{await firebase.auth().signOut()}catch(e){}
   isAdminLoggedIn=false;
   isSuperAdmin=false;
@@ -7073,7 +7080,7 @@ var found=subs.find(function(s){return s.date===dateStr&&s.department===dept&&s.
 function showManageTab(tab){['students','departments','leaders','passwords','danger','resign'].forEach(function(t){var el=document.getElementById('manage-'+t);if(el)el.style.display='none';var btn=document.getElementById('manage-btn-'+t);if(btn)btn.className='px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap bg-surface-100 text-gray-500 btn-press transition-all'});var el=document.getElementById('manage-'+tab);if(el)el.style.display='block';var btn=document.getElementById('manage-btn-'+tab);if(btn)btn.className='px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap bg-primary-500 text-white btn-press transition-all shadow-button'}
 
 async function addStudent(){var dept=document.getElementById('addStudentDept').value,name=document.getElementById('addStudentName').value.trim(),room=document.getElementById('addStudentRoom').value.trim(),pw=document.getElementById('addStudentPw').value.trim(),birthYear=document.getElementById('addStudentBirthYear')?document.getElementById('addStudentBirthYear').value.trim():'';if(!dept||!name||!pw){showToast('학과,이름,비밀번호 필수','warning');return}if(pw.length<4){showToast('비밀번호는 4자리 이상','warning');return}if(students[dept]&&students[dept].includes(name)){showToast('이미 존재','warning');return}if(room){var _rc=0;departments.forEach(function(d2){(students[d2]||[]).forEach(function(n2){if(window._secureData.getRoomNumber(n2)===room)_rc++})});if(_rc>=2){showToast(room+'호는 이미 2명이 배정되어 있습니다','warning');return}}try{var batch=db.batch();var todayDate=getCurrentDate();var ageVal=null;if(birthYear){var by=parseInt(birthYear);if(by>=1950&&by<=2015){ageVal=new Date().getFullYear()-by}else if(by>=0&&by<=99){var fullYear=by<=30?2000+by:1900+by;ageVal=new Date().getFullYear()-fullYear}}var roomData={department:dept,registeredDate:todayDate,status:'active',updatedAt:new Date().toISOString()};if(room)roomData.room=room;if(ageVal)roomData.age=ageVal;batch.set(db.collection('roomNumbers').doc(name),roomData,{merge:true});
-var updated=(window._secureData.getStudentsByDept(dept)||[]).concat([name]).sort(function(a,b){return parseInt(window._secureData.getRoomNumber(a)||'999')-parseInt(window._secureData.getRoomNumber(b)||'999')});batch.set(db.collection('students').doc(dept),{students:updated,updatedAt:new Date().toISOString()});await batch.commit();try{await window._pwApi({action:'adminSetPassword',name:name,newPassword:pw,department:dept,registeredDate:todayDate,mustChangePassword:(['1111','0000','1234','9999'].indexOf(pw)!==-1)});}catch(e){showToast('비밀번호 등록 실패: '+window._pwApiErr(e),'error')}/* ★ 예방: 재등록 시 잔여 퇴사이력 자동 정리 */try{await cleanupResignHistory(name)}catch(e){}try{var _base=name.replace(/\(여\)$/,''),_opp=name.indexOf('(여)')===-1?_base+'(여)':_base;if(_opp!==name){var _oppDoc=await window._pwBlockedCol().doc(_opp).get();if(_oppDoc.exists){var _allS=window._secureData.getAllStudents(),_used=false;for(var _dd in _allS){if(Array.isArray(_allS[_dd])&&_allS[_dd].indexOf(_opp)!==-1){_used=true;break}}if(!_used){await window._pwBlockedCol().doc(_opp).delete();console.log('[addStudent] 고아 비밀번호 문서 정리:',_opp)}}}}catch(_e){}showToast(name+' 추가 완료','success');document.getElementById('addStudentName').value='';document.getElementById('addStudentRoom').value='';document.getElementById('addStudentPw').value='';if(document.getElementById('addStudentBirthYear'))document.getElementById('addStudentBirthYear').value=''}catch(e){showToast('추가 실패','error')}}
+var updated=(window._secureData.getStudentsByDept(dept)||[]).concat([name]).sort(function(a,b){return parseInt(window._secureData.getRoomNumber(a)||'999')-parseInt(window._secureData.getRoomNumber(b)||'999')});batch.set(db.collection('students').doc(dept),{students:updated,updatedAt:new Date().toISOString()});await batch.commit();var pwOK=true;try{var pwResult=await window._pwApi({action:'adminSetPassword',name:name,newPassword:pw,department:dept,registeredDate:todayDate,mustChangePassword:true});if(pwResult&&pwResult.data&&(pwResult.data.ok===false||pwResult.data.verified===false))throw Error('서버 저장 확인 실패');}catch(e){pwOK=false;console.warn('[교육생 등록] 비밀번호 등록 실패:',window._pwApiErr(e));}/* ★ 예방: 재등록 시 잔여 퇴사이력 자동 정리 */try{await cleanupResignHistory(name)}catch(e){}try{var _base=name.replace(/\(여\)$/,''),_opp=name.indexOf('(여)')===-1?_base+'(여)':_base;if(_opp!==name){var _oppDoc=await window._pwBlockedCol().doc(_opp).get();if(_oppDoc.exists){var _allS=window._secureData.getAllStudents(),_used=false;for(var _dd in _allS){if(Array.isArray(_allS[_dd])&&_allS[_dd].indexOf(_opp)!==-1){_used=true;break}}if(!_used){await window._pwBlockedCol().doc(_opp).delete();console.log('[addStudent] 고아 비밀번호 문서 정리:',_opp)}}}}catch(_e){}if(pwOK)showToast(name+' 추가 완료','success');else showToast(name+' 명단 등록은 완료됐지만 비밀번호 등록을 확인하지 못했습니다. 해당 교육생의 비밀번호를 초기화해 주세요.','warning');document.getElementById('addStudentName').value='';document.getElementById('addStudentRoom').value='';document.getElementById('addStudentPw').value='';if(document.getElementById('addStudentBirthYear'))document.getElementById('addStudentBirthYear').value=''}catch(e){showToast('추가 실패','error')}}
 async function addGuest(){
   var name=prompt('게스트 이름을 입력하세요 (예: 게스트1)');
   if(!name||!name.trim())return;
@@ -8018,7 +8025,7 @@ function uploadStudentsExcel(){
                                 if(s.room)roomData.room=s.room;
                                 if(ageVal)roomData.age=ageVal;
                                 if(s.room||ageVal)await db.collection('roomNumbers').doc(s.name).set(roomData,{merge:true});
-                                await window._pwApi({action:'adminSetPassword',name:s.name,newPassword:String(s.password),department:dept,registeredDate:todayDate2});/* [v6.6] 서버 저장 */
+                                await window._pwApi({action:'adminSetPassword',name:s.name,newPassword:String(s.password),department:dept,registeredDate:todayDate2,mustChangePassword:true});/* [v9.87] 최초 변경 */
                                 if(existing.indexOf(s.name)===-1)existing.push(s.name);if(s.room){var _erc=0;for(var dk2 in byDept){byDept[dk2].forEach(function(ss){if(ss.room===s.room&&ss.name!==s.name)_erc++})}if(_erc>=2){console.log(s.name+': '+s.room+'호 초과(3명이상), 건너뜀');continue}}
                                 cnt++;
                             }
@@ -12726,7 +12733,7 @@ async function submitPendingStudent() {
         
         // 2) passwords 새로 쓰기
         await window._pwApi({ action: 'adminSetPassword', name: name, newPassword: pw,
-            department: dept, registeredDate: todayDate, status: 'pending' }); /* [v6.6] 서버 저장 */
+            department: dept, registeredDate: todayDate, status: 'pending', mustChangePassword:true });
         
         // ★ 예방 핵심: 재등록 시 잘못된 잔여 퇴사이력 자동 정리 → 호실/통계 오류 재발 차단
         try {
@@ -12782,6 +12789,13 @@ async function submitPendingStudent() {
 }
 
 // ============ 예비입사자 입사 처리 ============
+async function syncMoveInPassword(name,date){
+    try{
+        var result=await window._pwApi({action:'adminSetPassword',name:name,status:'active',registeredDate:date,mustChangePassword:true});
+        if(!result||!result.data||result.data.ok!==true||result.data.verified===false)throw Error('서버 갱신 확인 실패');
+        return true;
+    }catch(e){console.warn('[입사 처리] 비밀번호 상태 갱신 실패:',e&&(e.code||e.message));return false;}
+}
 async function confirmMoveIn(name) {
     var dept = '';
     departments.forEach(function(d) {
@@ -12807,10 +12821,11 @@ async function confirmMoveIn(name) {
                     updatedAt: new Date().toISOString()
                 });
                 await batch.commit();
-                try { await window._pwApi({ action: 'adminSetPassword', name: name, status: 'active', registeredDate: today, mustChangePassword: true }); } catch (_e) { console.warn('[v6.6] passwords 상태 갱신 생략:', _e); }
-                showToast(name + ' 입사 처리 완료', 'success');
-                showSuccessAnimation('입사 처리 완료', name + ' · ' + today + ' 입사');
-                render();
+                 var syncOK=await syncMoveInPassword(name,today);
+                 showToast(name + ' 입사 처리 완료', 'success');
+                 showSuccessAnimation('입사 처리 완료', name + ' · ' + today + ' 입사');
+                 render();
+                 if(!syncOK)showToast('입사는 처리됐지만 비밀번호 상태를 갱신하지 못했습니다. 해당 교육생의 비밀번호 초기화를 확인해 주세요.', 'warning');
             } catch (e) {
                 showToast('입사 처리 실패: ' + e.message, 'error');
             }
@@ -12938,10 +12953,12 @@ async function autoConfirmDueMoveIns() {
                     /* [v6.6] passwords 상태는 커밋 후 서버로 갱신 */
                 });
                 await batch.commit();
-                for (var _mi = 0; _mi < dueList.length; _mi++) { try { await window._pwApi({ action: 'adminSetPassword', name: dueList[_mi].name, status: 'active', registeredDate: today }); } catch (_e) {} }
+                 var syncFailures=0;
+                 for (var _mi = 0; _mi < dueList.length; _mi++) { if(!await syncMoveInPassword(dueList[_mi].name,today))syncFailures++; }
                 showToast(dueList.length + '명 일괄 입사 처리 완료', 'success');
-                showSuccessAnimation('일괄 입사 처리', dueList.length + '명 입사 완료');
-                render();
+                 showSuccessAnimation('일괄 입사 처리', dueList.length + '명 입사 완료');
+                 render();
+                 if(syncFailures)showToast('입사는 처리됐지만 '+syncFailures+'명의 비밀번호 상태를 갱신하지 못했습니다. 비밀번호 초기화를 확인해 주세요.', 'warning');
             } catch (e) {
                 showToast('일괄 처리 실패: ' + e.message, 'error');
             }
@@ -13282,7 +13299,7 @@ async function executePendingBulkUpload() {
                     
                     // passwords 등록
                     await window._pwApi({ action: 'adminSetPassword', name: s.name, newPassword: String(s.password),
-                        department: deptName, registeredDate: todayDate, status: 'pending' }); /* [v6.6] 서버 저장 */
+                         department: deptName, registeredDate: todayDate, status: 'pending', mustChangePassword:true });
                     
                     // students 배열에 추가
                     if (currentList.indexOf(s.name) === -1) currentList.push(s.name);
@@ -17542,7 +17559,10 @@ window.renderAgreementList = function() {
       +   '<div style="font-weight:bold;font-size:16px;color:#111827;">' + name + ' <span style="font-size:13px;color:#6b7280;font-weight:normal;">| ' + dept + ' ' + subClass + '</span></div>'
       +   '<div style="font-size:13px;color:#6b7280;margin-top:4px;"><i class="fas fa-home"></i> ' + room + '호실 · <i class="fas fa-calendar"></i> ' + submittedDate + '</div>'
       + '</div>'
-      + '<button onclick="viewAgreementDetail(\'' + a.id + '\')" style="padding:8px 16px;background:#eef2ff;border:2px solid #c7d2fe;color:#4338ca;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;white-space:nowrap;"><i class="fas fa-eye"></i> 상세보기</button>'
+       + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">'
+       + '<button type="button" data-agreement-id="' + escapeHtml(a.id) + '" onclick="viewAgreementDetail(this.dataset.agreementId)" style="padding:8px 16px;background:#eef2ff;border:2px solid #c7d2fe;color:#4338ca;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;white-space:nowrap;"><i class="fas fa-eye"></i> 상세보기</button>'
+       + '<button type="button" data-agreement-id="' + escapeHtml(a.id) + '" onclick="downloadAgreementPdf(this.dataset.agreementId)" style="padding:8px 16px;background:#fff;border:2px solid #c7d2fe;color:#4338ca;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;white-space:nowrap;"><i class="fas fa-file-pdf"></i> 기숙사 입사 서약서 PDF</button>'
+       + '</div>'
       + '</div>';
   });
   html += '</div>';
@@ -17568,15 +17588,10 @@ window.viewAgreementDetail = function(docId) {
   
   // 필드 헬퍼
   const val = (v) => (v === undefined || v === null || v === '') ? '<span style="color:#9ca3af;">-</span>' : v;
-  const yn = (v) => v ? '<span style="color:#059669;font-weight:bold;">✓ 동의</span>' : '<span style="color:#dc2626;">✗ 미동의</span>';
   
   // 슈퍼관리자 여부 판별
   const isSuper = (typeof isSuperAdmin !== 'undefined' && isSuperAdmin) || 
                   (typeof window.isSuperAdmin !== 'undefined' && window.isSuperAdmin);
-  
-  const signatureImg = data.signature 
-    ? '<img src="' + data.signature + '" style="max-width:300px;max-height:150px;border:2px solid #e5e7eb;border-radius:8px;background:white;padding:8px;">'
-    : '<span style="color:#9ca3af;">서명 없음</span>';
   
   const sectionStyle = 'background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;';
   const titleStyle = 'font-weight:bold;font-size:15px;color:#4338ca;margin-bottom:10px;border-bottom:1px solid #e5e7eb;padding-bottom:6px;';
@@ -17623,20 +17638,6 @@ window.viewAgreementDetail = function(docId) {
     +   row('복용약물', val(data.medications))
     + '</div>'
     
-    // 동의 사항
-    + '<div style="' + sectionStyle + '">'
-    +   '<div style="' + titleStyle + '"><i class="fas fa-check-circle"></i> 동의 사항</div>'
-    +   row('개인정보 수집·이용', yn(data.privacyAgreed))
-    +   row('서약서 동의', yn(data.oathAgreed !== false))
-    + '</div>'
-    
-    // 전자 서명
-    + '<div style="' + sectionStyle + '">'
-    +   '<div style="' + titleStyle + '"><i class="fas fa-signature"></i> 전자 서명</div>'
-    +   '<div style="text-align:center;padding:10px;">' + signatureImg + '</div>'
-    +   (data.signatureStrokes ? '<div style="text-align:center;font-size:12px;color:#6b7280;margin-top:8px;">획 수: ' + data.signatureStrokes + '</div>' : '')
-    + '</div>'
-    
     // 제출 정보
     + '<div style="' + sectionStyle + '">'
     +   '<div style="' + titleStyle + '"><i class="fas fa-clock"></i> 제출 정보</div>'
@@ -17647,7 +17648,6 @@ window.viewAgreementDetail = function(docId) {
         // 하단 버튼
 + '<div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">'
 +   '<button onclick="closeAgreementDetail()" style="flex:1;min-width:120px;padding:12px;background:#f3f4f6;border:2px solid #e5e7eb;color:#374151;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;"><i class="fas fa-times"></i> 닫기</button>'
-+   '<button onclick="downloadAgreementPdf(\'' + data.id + '\')" style="flex:1;min-width:120px;padding:12px;background:#eef2ff;border:2px solid #c7d2fe;color:#4338ca;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;"><i class="fas <i class="fas fa-file-pdf"></i> 기숙사 입사 서약서 PDF</button>'
 +   (data.name && data.name.indexOf('(여)') !== -1 && data.fingerprintAgreed !== undefined && data.fingerprintAgreed !== null
   ? '<button onclick="downloadFingerprintAgreementPdf(\'' + data.id + '\')" style="flex:1;min-width:120px;padding:12px;background:#fef2f2;border:2px solid #fecaca;color:#dc2626;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;"><i class="fas fa-fingerprint"></i> 지문등록 동의서 PDF</button>'
   : '')
@@ -22825,7 +22825,8 @@ const dd = String(today.getDate());
            archive.set(db.collection('agreementCompleted').doc(receiptName),{name:receiptName,submittedAt:data.submittedAt||data.submittedDate||new Date().toISOString()});
            archive.delete(db.collection('dormitoryAgreements').doc(data.id));
            await archive.commit();
-           if(window._agreementListCache){window._agreementListCache=window._agreementListCache.filter(function(a){return a.id!==data.id});}
+            if(window._agreementListCache){window._agreementListCache=window._agreementListCache.filter(function(a){return a.id!==data.id});}
+            if(typeof window.renderAgreementList==='function')window.renderAgreementList();
            if(typeof debouncedRender==='function')debouncedRender();
            showToast('PDF 다운로드 완료 — 서버에서 서약서를 삭제했습니다','success');
          }catch(_delE){console.warn('[pledge] 서버 삭제 실패:',_delE);showToast('PDF 다운로드는 완료됐지만 서약서 원본은 서버에 남아 있습니다.','warning');}
@@ -23302,7 +23303,7 @@ window.addEventListener('load', function(){
       // downloadAgreementPdf('id','name',...) 형태에서 인자 추출 시도
       const m = onclickStr.match(/downloadAgreementPdf\s*\(\s*['"]?([^'",)]+)['"]?\s*(?:,\s*['"]?([^'",)]+)['"]?)?/);
       L.log(A.DOWNLOAD_PLEDGE, {
-        studentId: m ? m[1] : null,
+        studentId: el.getAttribute('data-agreement-id') || (m ? m[1] : null),
         studentName: m ? m[2] : null,
         extra: { via: 'click-delegation' }
       });
@@ -24257,29 +24258,78 @@ async function removeCustomHoliday(date){
     }catch(e){console.warn('[AppDocs] 초기화 실패:',e)}
   };
 
-  // ---- 서약서 실시간 로드 (관리자) [v9.67] ----
-  window.loadAgreements = function(){
-    try{
-      db.collection('dormitoryAgreements').onSnapshot(function(snap){
-        window._agreements = snap.docs.map(function(doc){return Object.assign({id:doc.id},doc.data())});
-        if(typeof debouncedRender==='function')debouncedRender();
-      },function(e){console.warn('[AppDocs] 서약서 로드 실패:',e&&e.message)});
-    }catch(e){console.warn('[AppDocs] 서약서 초기화 실패:',e)}
+  var agreementStatusUser=null, agreementStatusUnsubs=[], agreementStatusEpoch=0;
+  var agreementSources={forms:null,receipts:null}, agreementStatusError=false;
+  window.stopAgreementStatus=function(){
+    agreementStatusEpoch++;
+    agreementStatusUnsubs.forEach(function(unsub){try{unsub();}catch(e){}});
+    agreementStatusUnsubs=[];agreementStatusUser=null;
+    agreementSources={forms:null,receipts:null};agreementStatusError=false;
   };
+  window.loadAgreements = function(){
+    var user=firebase.auth().currentUser;
+    if(!isAdminLoggedIn||isGuestLoggedIn||!user||user.isAnonymous||agreementStatusUser===user.uid)return;
+    window.stopAgreementStatus();agreementStatusUser=user.uid;
+    var epoch=agreementStatusEpoch;
+    function failed(e){
+      if(epoch!==agreementStatusEpoch)return;
+      agreementStatusError=true;
+      console.warn('[입사 서약서 현황] 조회 실패:',e&&(e.code||e.message));
+      debouncedRender();
+    }
+    [['forms','dormitoryAgreements'],['receipts','agreementCompleted']].forEach(function(source){
+      try{
+        agreementStatusUnsubs.push(db.collection(source[1]).onSnapshot({includeMetadataChanges:true},function(snap){
+          if(epoch!==agreementStatusEpoch||snap.metadata.fromCache)return;
+          agreementSources[source[0]]=snap.docs.map(function(doc){
+            var data=doc.data();return {name:data.name||doc.id,backfill:data.backfill,submittedAt:data.submittedAt};
+          });
+          debouncedRender();
+        },failed));
+      }catch(e){failed(e);}
+    });
+  };
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'&&isAdminLoggedIn&&!isGuestLoggedIn){
+      if(agreementStatusError)window.stopAgreementStatus();
+      window.loadAgreements();
+    }
+  });
 
-  // ---- 관리자 화면 서약서 카드 (미제출자 표시 포함) [v9.68] ----
+  // [v9.88] 운영자가 확인한 기존 입사자는 재요청하지 않는다. 이 기준은 서버에 기록하지 않는다.
+  var agreementNewAdmissionDay='2026-12-03';
+  function agreementAdmissionGroup(name){
+    var day=_kstDay(window._secureData.getRegisteredDate(name));
+    if(!day)return 'unknown';
+    return day<agreementNewAdmissionDay?'existing':'new';
+  }
+  // ---- 관리자 화면 서약서 카드 ----
   window._agreementsCard = function(){
-    var arr=window._agreements||[];
-    if(!arr.length)return '';
-    var miss=[];
-    try{
-      var names={};arr.forEach(function(a){names[a.name]=1});
-      if(typeof students!=='undefined'&&students){
-        for(var k in students){if(Array.isArray(students[k]))students[k].forEach(function(n){if(n&&!names[n]&&miss.indexOf(n)<0)miss.push(n)})}
-      }
-    }catch(e){}
-    var missHtml=miss.length?'<div class="text-sm font-bold" style="color:#b91c1c;margin-top:4px"><i class="fas fa-exclamation-circle mr-1"></i>미제출: '+miss.map(function(n){return escapeHtml(n)}).join(', ')+'</div>':'';
-    return '<div class="bg-sky-50 rounded-2xl shadow-card p-6 mb-5" style="border:1.5px solid #7dd3fc;border-left:6px solid #0ea5e9"><div class="flex items-center justify-between mb-2"><h2 class="text-xl font-bold" style="color:#075985"><i class="fas fa-file-signature" style="color:#0ea5e9"></i> 입사 서약서 <span style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 9px;background:#0ea5e9;color:#fff;font-size:14px;font-weight:900;border-radius:999px;margin-left:4px">'+arr.length+'</span></h2><button onclick="showAgreementManagePanel()" class="px-5 py-2.5 rounded-xl text-sm font-black btn-press" style="background:#0ea5e9;color:#fff"><i class="fas fa-list mr-1"></i>제출 목록 조회</button></div>'+(miss.length?missHtml:'<div class="text-sm font-bold" style="color:#075985;margin-top:4px">전원 제출 완료 — 제출된 서약서 '+arr.length+'건이 서버에 보관 중입니다. PDF로 출력하면 서버에서 자동 삭제됩니다.</div>')+'</div>';
+    if(!isAdminLoggedIn||isGuestLoggedIn)return '';
+    var arr=agreementSources.forms, receipts=agreementSources.receipts, summary='';
+    if(agreementStatusError)summary='서약서 제출 현황을 불러오지 못했습니다. 관리자 화면을 다시 열어 주세요.';
+    else if(!arr||!receipts)summary='제출 상태를 확인하는 중입니다.';
+    else{
+      var residents=new Set(), originals=new Set(arr.map(function(a){return a.name;})), confirmed=new Set();
+      receipts.filter(isConfirmedAgreementReceipt).forEach(function(a){confirmed.add(a.name);});
+      Object.keys(students||{}).forEach(function(dept){
+        if(dept==='_guest'||!Array.isArray(students[dept]))return;
+        students[dept].forEach(function(name){if(name&&window._secureData.getStatus(name)==='active')residents.add(name);});
+      });
+      var complete=0, existing=0, missing=[], noDate=0;
+      residents.forEach(function(name){
+        if(originals.has(name)||confirmed.has(name)){complete++;return;}
+        var group=agreementAdmissionGroup(name);
+        if(group==='existing'){complete++;existing++;}
+        else if(group==='new')missing.push(name);
+        else noDate++;
+      });
+      summary='제출 완료 '+complete+'명 · 출력 가능한 원본 '+arr.length+'건';
+      if(existing)summary+='<div class="mt-1 text-xs">기존 제출 완료 '+existing+'명 포함 (2026년 12월 3일 전 입사)</div>';
+      if(missing.length)summary+='<div class="mt-2 text-amber-800">신규 입사자 미제출 '+missing.length+'명: '+missing.map(escapeHtml).join(', ')+'</div>';
+      if(noDate)summary+='<div class="mt-1 text-xs">입사일이 없는 '+noDate+'명은 미제출 판정에서 제외했습니다.</div>';
+    }
+    return '<div class="bg-sky-50 rounded-2xl shadow-card p-6 mb-5" style="border:1.5px solid #7dd3fc;border-left:6px solid #0ea5e9"><div class="flex items-center justify-between mb-2"><h2 class="text-xl font-bold" style="color:#075985"><i class="fas fa-file-signature mr-1"></i>입사 서약서</h2><button onclick="showAgreementManagePanel()" class="px-5 py-2.5 rounded-xl text-sm font-black btn-press" style="background:#0ea5e9;color:#fff"><i class="fas fa-list mr-1"></i>제출 목록 조회</button></div><div class="text-sm font-bold" style="color:#075985">'+summary+'</div></div>';
   };
 
   // ---- 신청서 문서 삭제 (취소·거부·승인 시 연동) [v9.58] ----
@@ -24348,10 +24398,11 @@ async function removeCustomHoliday(date){
   };
 
   // [v9.86] 실제 학생 로그인에서만 확인. 일괄 생성된 제출 표시는 증거로 사용하지 않음.
+  function isConfirmedAgreementReceipt(receipt){return !!(receipt&&receipt.backfill!==true&&receipt.submittedAt);}
   function eligibleForAgreement(name){
     return currentMode==='student'&&currentStudent===name&&!isGuestLoggedIn&&!isAdminLoggedIn&&!isLeaderLoggedIn
       && typeof window._secureData.isPending==='function'&&!window._secureData.isPending(name)
-      && window._secureData.getStatus(name)==='active'&&!!currentStudentDept();
+      && window._secureData.getStatus(name)==='active'&&!!currentStudentDept()&&agreementAdmissionGroup(name)==='new';
   }
   window.checkAgreementSubmit = async function(name){
     if(!eligibleForAgreement(name)||navigator.onLine===false)return;
@@ -24360,7 +24411,7 @@ async function removeCustomHoliday(date){
       if(!form.empty||!eligibleForAgreement(name))return;
       var marker=await db.collection('agreementCompleted').doc(name).get({source:'server'});
       var receipt=marker.exists?marker.data():null;
-      if(receipt&&receipt.backfill!==true&&receipt.submittedAt)return;
+      if(isConfirmedAgreementReceipt(receipt))return;
       var modal=document.getElementById('modalSystem');
       if(eligibleForAgreement(name)&&!(modal&&!modal.classList.contains('hidden')&&document.getElementById('agrConsent')))openAgreementForm(name);
     }catch(e){
