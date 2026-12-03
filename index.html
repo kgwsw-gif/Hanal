@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v9.79</title>
+    <title>화성캠 행복관 인원관리 v9.80</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -5492,7 +5492,7 @@ async function executeResignDateChange(reqId){
     var nd=el.value;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(nd)){showToast('날짜 형식이 올바르지 않습니다','warning');return}
     try{
-        await db.collection('resignRequests').doc(reqId).update({resignDate:nd,updatedAt:new Date().toISOString()});
+        await updatePendingResign(reqId,{resignDate:nd},false);
         var _r=resignRequests.find(function(x){return x.id===reqId});if(_r)_r.resignDate=nd;
         closeModal();
         showToast('퇴사예정일이 '+nd+'로 변경되었습니다','success');
@@ -5503,9 +5503,8 @@ async function executeResignDateChange(reqId){
 async function cancelMyResign(reqId){
     openConfirmModal('퇴사 신청 취소','<b>퇴사 신청을 취소하시겠습니까?</b><br>취소하면 새로 신청할 수 있습니다.',async function(){
         try{
-            await db.collection('resignRequests').doc(reqId).update({status:'cancelled',cancelledAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+            await updatePendingResign(reqId,{status:'cancelled',cancelledAt:new Date().toISOString()},true);
             var _r=resignRequests.find(function(x){return x.id===reqId});if(_r)_r.status='cancelled';
-            if(_r&&window._deleteResignApp)window._deleteResignApp(_r.department,_r.name);/* [v9.58] 취소 시 신청서 문서도 삭제 */
             showToast('퇴사 신청이 취소되었습니다','success');
             render();
         }catch(e){showToast('취소 실패: '+e.message,'error')}
@@ -5566,6 +5565,38 @@ async function approveResign(reqId){
     },200);
 }
 
+// 명단 제외와 이력 저장은 함께 반영한다. 신청 건이면 원본도 같은 작업에서 승인한다.
+async function commitResignation(dept,name,request,reason,orphanOnly){
+    var now=new Date().toISOString(), day=getCurrentDate();
+    var roster=db.collection('students').doc(dept);
+    var requests=db.collection('resignRequests');
+    var history=request?requests.doc(request.id):requests.doc();
+    var form=db.collection('resignApplications').doc(dept+'_'+name);
+    var actor='관리자';try{actor=localStorage.getItem('admin_name')||actor;}catch(e){}
+    var registered=window._secureData.getRegisteredDate(name)||null;
+    return db.runTransaction(async function(tx){
+        var rd=await tx.get(roster), hd=request?await tx.get(history):null, fd=request?await tx.get(form):null;
+        var members=rd.exists?rd.data().students:null;
+        if(orphanOnly&&Array.isArray(members)&&members.includes(name))throw Error('명단에 남아 있는 교육생은 일반 승인으로 처리해 주세요');
+        if(request){
+            var h=hd.exists?hd.data():null;
+            if(!h||h.name!==name||h.department!==dept||h.status!=='pending'||_resignLocked(h))throw Error('처리 가능한 대기 신청을 찾을 수 없습니다');
+            if(fd.exists){var f=fd.data();if(f.name!==name||f.department!==dept||f.status!=='pending'||(f.requestId&&f.requestId!==request.id))throw Error('신청서 원본이 현재 신청과 일치하지 않습니다');}
+            else if(h.applicationRequired)throw Error('신청서 원본을 찾을 수 없습니다');
+        }else if(!Array.isArray(members)||!members.includes(name))throw Error('현재 교육생 명단에 없는 대상입니다');
+        if(rd.exists&&!Array.isArray(members))throw Error('학과 명단 형식을 확인해 주세요');
+        if(rd.exists)tx.update(roster,{students:members.filter(function(n){return n!==name}),updatedAt:now});
+        var record={name:name,department:dept,status:'approved',approvedDate:day,approvedBy:actor,registeredDate:registered,updatedAt:now,processingType:orphanOnly?'reconciled':request?'application':'direct'};
+        if(request){
+            tx.update(history,record);
+            if(fd.exists)tx.update(form,{status:'approved',requestId:request.id,approvedAt:now,resignDate:hd.data().resignDate});
+        }else{
+            tx.set(history,Object.assign(record,{reason:reason||'관리자 직접 처리',resignDate:day,createdAt:now}));
+        }
+        return history.id;
+    });
+}
+
 async function executeResignDelete(reqId){
     var confirmInput=document.getElementById('resignConfirmInput');
     if(!confirmInput||confirmInput.value.trim()!=='삭제'){
@@ -5579,7 +5610,7 @@ async function executeResignDelete(reqId){
     
     var name=req.name;
     var dept=req.department;
-    try{db.collection('resignApplications').doc(dept+'_'+name).update({status:'approved',approvedAt:new Date().toISOString()}).catch(function(_ae){})}catch(_ae2){}/* [v9.76] 승인 시에도 신청서 보존 — 관리 화면 3.퇴사 이력 관리에서 PDF 출력 후 자동 삭제 */
+    try{await commitResignation(dept,name,req);}catch(e){showToast('퇴사 승인 미완료 — '+e.message,'error');return;}
 
     closeModal();
     var overlay=document.createElement('div');
@@ -5635,12 +5666,7 @@ async function executeResignDelete(reqId){
         deletedCount.fcm=1;
         
         updateProgress(30,'학생 명단에서 제거 중...');
-        var deptDoc=await db.collection('students').doc(dept).get();
-        if(deptDoc.exists){
-            var deptList=(deptDoc.data().students||[]).filter(function(n){return n!==name});
-            await db.collection('students').doc(dept).set({students:deptList,updatedAt:new Date().toISOString()});
-            updateProgress(35,'학생 명단 정리 ✓');
-        }
+        updateProgress(35,'학생 명단 정리 및 퇴사 이력 저장 ✓');
         
                 var collections=[
             {col:'submissions',field:'name',label:'출결 이력',key:'submissions'},
@@ -5711,26 +5737,7 @@ async function executeResignDelete(reqId){
         }catch(e){console.log('메시지 삭제 실패:',e.message)}
         
         updateProgress(95,'퇴사 기록 보존 처리 중...');
-try{
-    // 퇴사 기록은 통계/조회용으로 보존 (개인정보가 아닌 학과/퇴사일/사유만 의미있음)
-    // status를 'approved'로 확정하고 personalDataDeleted 플래그만 추가
-    var resignSnap=await db.collection('resignRequests').where('name','==',name).get();
-    if(!resignSnap.empty){
-        var resignBatch=db.batch();
-        resignSnap.forEach(function(doc){
-            resignBatch.update(doc.ref, {
-                status: 'approved',
-                approvedDate: getCurrentDate(), /* [v9.36] 승인한 날 = 총원에서 빠지는 날 */
-                approvedBy: (function(){try{return localStorage.getItem('admin_name')||'관리자'}catch(e){return '관리자'}})(),
-                registeredDate: (window._secureData.getRegisteredDate(name)||null),
-                personalDataDeleted: true,
-                personalDataDeletedAt: new Date().toISOString()
-            });
-        });
-        await resignBatch.commit();
-        updateProgress(97, '퇴사 기록 보존 완료 ✓');
-    }
-}catch(e){console.log('퇴사 이력 처리 실패:',e.message)}
+        updateProgress(97,'퇴사 이력 보존 완료 ✓');
 
         
         try{
@@ -5748,7 +5755,7 @@ try{
        
             /* [v9.34] 상세 결과창 대신 짧은 완료 표시 (삭제 내역은 콘솔에 기록) */
             try{console.log('[퇴사 승인] '+name+' 삭제 내역',deletedCount,'총',totalDeleted+5,'건');}catch(_c){}
-            showAdminDone('퇴사 승인 완료',name+' · 개인정보 파기 완료','approve');
+            showAdminDone('퇴사 승인 완료',name+' · 퇴사 이력 저장 완료','approve');
             render();
         },800);
         
@@ -5759,6 +5766,17 @@ try{
     }
 }
 
+async function updatePendingResign(reqId,patch,removeForm){
+    var ref=db.collection('resignRequests').doc(reqId);
+    await db.runTransaction(async function(tx){
+        var snap=await tx.get(ref), r=snap.exists?snap.data():null;
+        if(!r||r.status!=='pending')throw Error('이미 처리된 신청입니다');
+        var form=db.collection('resignApplications').doc(r.department+'_'+r.name), f=await tx.get(form);
+        if(f.exists){var data=f.data();if(data.status!=='pending'||(data.requestId&&data.requestId!==reqId))throw Error('신청서 원본이 현재 신청과 일치하지 않습니다');}
+        tx.update(ref,Object.assign({},patch,{updatedAt:new Date().toISOString()}));
+        if(f.exists){if(removeForm)tx.delete(form);else if(patch.resignDate)tx.update(form,{resignDate:patch.resignDate});}
+    });
+}
 async function rejectResign(reqId){
     var req=resignRequests.find(function(r){return r.id===reqId});
     if(!req){showToast('퇴사 신청을 찾을 수 없습니다','error');return}
@@ -5768,13 +5786,12 @@ async function rejectResign(reqId){
         '퇴사 신청을 거부하시겠습니까?',
         async function(){
             try{
-                await db.collection('resignRequests').doc(reqId).update({
+                await updatePendingResign(reqId,{
                     status:'rejected',
                     rejectedBy:'관리자',
                     rejectedAt:new Date().toISOString(),
                     updatedAt:new Date().toISOString()
-                });
-                if(window._deleteResignApp)window._deleteResignApp(req.department,req.name);/* [v9.58] 거부 시 신청서 문서도 삭제 */
+                },true);
                 showAdminDone('퇴사 신청 거부 완료',req.name+' ('+req.department+')','reject');
                 render();
             }catch(e){showToast('거부 실패: '+e.message,'error')}
@@ -5785,16 +5802,20 @@ async function submitResign(dept,name,resignDate,reason,address,phone){
     if(!navigator.onLine){showToast('인터넷 연결이 없습니다.','error');return}
     var existing=resignRequests.find(function(r){return r.department===dept&&r.name===name&&r.status==='pending'});
     if(existing){showToast('이미 퇴사 신청이 진행 중입니다','warning');return}
-    // ★ 예방: 새 퇴사 신청 처리 전 과거 잔여 approved 이력 자동 정리 (재등록한 경우)
-    try{await cleanupResignHistory(name,{onlyApproved:true})}catch(e){}
     try{
         var docId=dept+'_'+name+'_'+Date.now();
-        await db.collection('resignRequests').doc(docId).set({
+        var created=new Date().toISOString();
+        var form=db.collection('resignApplications').doc(dept+'_'+name);
+        var room=window._secureData.getRoomNumber(name)||'';
+        await db.runTransaction(async function(batch){
+        var prior=await batch.get(form);
+        if(prior.exists)throw Error(prior.data().status==='approved'?'이전 신청서의 PDF 출력이 남아 있습니다. 관리자에게 문의해 주세요.':'저장된 신청서가 있습니다. 관리자에게 확인해 주세요.');
+        batch.set(db.collection('resignRequests').doc(docId),{
             department:dept,name:name,reason:reason,resignDate:resignDate,
-            status:'pending',createdAt:new Date().toISOString()
+            status:'pending',createdAt:created,applicationRequired:true
         });
-        /* [v9.56] 퇴사신청서 문서 저장 — 관리자가 PDF 다운로드하면 서버에서 자동 삭제 (신청 기록 자체는 유지) */
-        try{var _room=window._secureData.getRoomNumber(name)||'';await db.collection('resignApplications').doc(dept+'_'+name).set({department:dept,name:name,room:_room,address:address||'',phone:phone||'',reason:reason,resignDate:resignDate,createdAt:new Date().toISOString(),status:'pending'})}catch(_ae){console.warn('[v9.56] 퇴사신청서 저장 실패:',_ae)}
+        batch.set(form,{requestId:docId,department:dept,name:name,room:room,address:address||'',phone:phone||'',reason:reason,resignDate:resignDate,createdAt:created,status:'pending'});
+        });
         showToast('퇴사 신청이 접수되었습니다','success');
         showSuccessAnimation('퇴사 신청 완료',name+' · 예정일 '+resignDate);
         render();
@@ -5829,10 +5850,7 @@ async function autoCleanResign(reqId){
     var req=resignRequests.find(function(r){return r.id===reqId});
     if(!req)return;
     try{
-        await db.collection('resignRequests').doc(reqId).update({
-            status:'approved',approvedDate:req.resignDate||getCurrentDate(),
-            approvedBy:'관리자 (수동 정리)',updatedAt:new Date().toISOString()
-        });
+        await commitResignation(req.department,req.name,req,null,true);
         showToast(req.name+' 퇴사신청 정리 완료','success');render();
     }catch(e){showToast('정리 실패','error')}
 }
@@ -7003,7 +7021,7 @@ async function deleteStudentAction(){
         '<i class="fas fa-exclamation-triangle" style="font-size:40px;color:white"></i>' +
         '</div>' +
         '<h3 class="text-xl font-bold text-danger-700 mb-2">⚠️ 교육생 완전 삭제</h3>' +
-        '<p class="text-sm text-gray-600">개인정보처리방침에 따라<br>모든 개인정보가 즉시 영구 삭제됩니다.</p>' +
+        '<p class="text-sm text-gray-600">승인하면 명단에서 제외하고 퇴사 이력을 남깁니다.<br>신청서 원본은 승인 후 PDF 다운로드를 위해 보존합니다.</p>' +
         '</div>' +
         '<div class="bg-surface-50 rounded-xl p-4 mb-4 text-left">' +
         '<div class="text-sm font-bold text-gray-700 mb-2">대상 학생</div>' +
@@ -7050,6 +7068,8 @@ async function executeStudentDelete(dept,name){
     var reasonInput=document.getElementById('deleteReasonInput');
     if(reasonInput)reason=reasonInput.value.trim();
     window.__pendingDeleteReason=reason||'관리자 직접 삭제';
+    if(resignRequests.some(function(r){return r.name===name&&r.department===dept&&r.status==='pending';})){showToast('학생이 신청한 건은 현황의 퇴사 신청에서 승인해 주세요.','warning');return false;}
+    try{await commitResignation(dept,name,null,reason);}catch(e){showToast('직접 퇴사 처리 미완료 — '+e.message,'error');return false;}
     
     closeModal();
     
@@ -7104,12 +7124,7 @@ async function executeStudentDelete(dept,name){
         deletedCount.photos=1;
         
         updateProgress(30,'학생 명단에서 제거 중...');
-        var deptDoc=await db.collection('students').doc(dept).get();
-        if(deptDoc.exists){
-            var deptList=(deptDoc.data().students||[]).filter(function(n){return n!==name});
-            await db.collection('students').doc(dept).set({students:deptList,updatedAt:new Date().toISOString()});
-            updateProgress(35,'학생 명단 정리 ✓');
-        }
+        updateProgress(35,'학생 명단 정리 및 퇴사 이력 저장 ✓');
         
                 var collections=[
             {col:'submissions',field:'name',label:'출결 이력',key:'submissions'},
@@ -7144,43 +7159,7 @@ async function executeStudentDelete(dept,name){
                 }
             }catch(e){console.log(c.col+' 삭제 실패:',e.message)}
         }
-                // === 퇴사 이력 보존 처리 (개인정보만 파기, 기록은 유지) ===
-        updateProgress(90,'퇴사 이력 보존 처리 중...');
-        try {
-            var resignSnap = await db.collection('resignRequests').where('name','==',name).get();
-            if (!resignSnap.empty) {
-                // 기존 기록이 있으면 update로 개인정보 파기 표시
-                var resignBatch = db.batch();
-                resignSnap.forEach(function(doc){
-                    resignBatch.update(doc.ref, {
-                        status: 'approved',
-                        approvedDate: getCurrentDate(), /* [v9.36] */
-                        registeredDate: (window._secureData.getRegisteredDate(name)||null),
-                        personalDataDeleted: true,
-                        personalDataDeletedAt: new Date().toISOString()
-                    });
-                });
-                await resignBatch.commit();
-                deletedCount.resigns = resignSnap.size;
-            } else {
-                // 기존 기록이 없으면 (관리자 직접 삭제) 새 기록 생성
-                var newDocId = (dept || '미배정') + '_' + name + '_' + Date.now();
-                await db.collection('resignRequests').doc(newDocId).set({
-                    name: name,
-                    department: dept || '미배정',
-                    status: 'approved',
-                    resignDate: getCurrentDate(),
-                    approvedDate: getCurrentDate(),
-                    approvedBy: '관리자',
-                    registeredDate: (window._secureData.getRegisteredDate(name)||null),
-                    reason: reason || '관리자 직접 삭제',
-                    personalDataDeleted: true,
-                    personalDataDeletedAt: new Date().toISOString(),
-                    createdAt: new Date().toISOString()
-                });
-                deletedCount.resigns = 1;
-            }
-            updateProgress(91,'퇴사 이력 보존 완료 ✓'); } catch(e) { console.warn('[퇴사 이력 보존] 비고 기록 실패:',e); showToast('⚠️ 비고(퇴사) 기록 실패: '+e.message,'error'); }
+        updateProgress(91,'퇴사 이력 보존 완료 ✓');
         
         // 서약서 데이터 및 서명 이미지 삭제 (개인정보처리방침 준수)
         updateProgress(88,'서약서 데이터 삭제 중...');
@@ -7252,11 +7231,13 @@ async function executeStudentDelete(dept,name){
             showToast(name + ' 개인정보 완전 파기 완료', 'success');
             render();
         },800);
+        return true;
         
     }catch(e){
         overlay.remove();
         showToast('파기 처리 실패: '+e.message,'error');
         console.error('교육생 파기 실패:',e);
+        return false;
     }
 }
 // ========== 학과 순서 변경 모달 ==========
@@ -10279,22 +10260,14 @@ async function showResignedStudentsModal(){
         reason: data.reason || '',
         approvedBy: data.approvedBy || '',
         approvedDate: data.approvedDate || '',
+        personalDataDeletedAt: data.personalDataDeletedAt || '',
+        processingType: data.processingType || '',
         createdAt: data.createdAt || ''
       });
     });
     
-    // [SEC-FIX v3.5] 직접 삭제된 교육생도 퇴사자 목록에 표시 (deletionLogs 병합)
-    try{
-      var dsnap = await db.collection('deletionLogs').get();
-      dsnap.forEach(function(d){
-        var x = d.data()||{};
-        var nm = x.name || x.studentName || '';
-        if(!nm) return;
-        var dp = x.department || x.dept || '';
-        if(list.some(function(e){return e.name===nm && e.department===dp})) return;
-        list.push({id:d.id, name:nm, department:dp, resignDate:String(x.deletedAt||x.date||x.createdAt||'').slice(0,10), reason:x.reason||('직접 삭제'), approvedBy:x.deletedBy||'관리자 직접삭제', approvedDate:'', createdAt:x.createdAt||''});
-      });
-    }catch(_de){console.warn('[SEC-FIX v3.5] deletionLogs 병합 실패:', _de && _de.message)}
+    var extra=await readResignLedgerRows(list);
+    list=list.concat(extra.map(function(r){return Object.assign({},r,{resignDate:r.processedDate,approvedBy:'파기 기록 확인',approvedDate:r.processedDate});}));
     list.sort(function(a,b){ return (b.resignDate||'').localeCompare(a.resignDate||''); });
     window._resignedList = list;
     
@@ -10373,6 +10346,7 @@ function renderResignedList(list){
       +'<div><i class="fas fa-graduation-cap text-gray-400 w-4 mr-1"></i>'+escapeHtml(r.department||'-')+'</div>'
       +'<div><i class="fas fa-calendar-times text-gray-400 w-4 mr-1"></i>퇴사일: <span class="font-semibold text-gray-800">'+escapeHtml(r.resignDate||'-')+'</span></div>'
       +(r.approvedBy ? '<div><i class="fas fa-user-check text-gray-400 w-4 mr-1"></i>처리: '+escapeHtml(r.approvedBy)+' ('+escapeHtml(r.approvedDate||'-')+')</div>' : '')
+      +(r.processingType?'<div>'+resignHistoryLabel(Object.assign({status:'approved'},r))+'</div>':'')
       +'</div></div>';
   }).join('');
 }
@@ -10790,17 +10764,44 @@ async function loadAttendance(){
     }catch(e){area.innerHTML='<div class="text-sm text-danger-500 text-center py-3 mt-3">조회 실패: '+escapeHtml(e.message)+'</div>'}
 }
 
+function resignLedgerRows(logs,history){
+    var existing=new Set(), seen=new Set();
+    function key(name,dept,day){return JSON.stringify([name,dept,day]);}
+    history.forEach(function(r){
+        if(r.status&&r.status!=='approved')return;
+        [r.approvedDate,r.personalDataDeletedAt].forEach(function(v){var d=_kstDay(v);if(d)existing.add(key(r.name,r.department,d));});
+    });
+    return logs.reduce(function(rows,d){
+        if(!d||d.dryRun||(d.type&&d.type!=='student')||(d.summary&&Number(d.summary.failedCount)>0))return rows;
+        var t=d.target||{}, n=String(t.name||t.studentName||t['이름']||d.name||d.studentName||'').trim(), p=String(t.dept||t.department||d.department||d.dept||'').trim();
+        var day=_kstDay(d.executedAt)||_kstDay(d.deletedAt)||_kstDay(d.date)||_kstDay(d.createdAt);
+        if(!n||n==='null'||!day)return rows;
+        var k=key(n,p,day);
+        if(existing.has(k)||seen.has(k))return rows;
+        seen.add(k);
+        rows.push({name:n,department:p,status:'ledger',processedDate:day,reason:String(d.reason||'')});
+        return rows;
+    },[]).sort(function(a,b){return b.processedDate.localeCompare(a.processedDate);});
+}
+async function readResignLedgerRows(history){
+    try{var snap=await db.collection('deletionLogs').get();return resignLedgerRows(snap.docs.map(function(d){return d.data();}),history);}
+    catch(e){showToast('파기 기록을 불러오지 못했습니다. 퇴사 신청·승인 기록만 표시합니다.','warning');return [];}
+}
+function resignHistoryLabel(r){return r.status==='ledger'?'파기 기록 확인':r.status==='approved'?(r.processingType==='direct'?'관리자 직접 처리':r.processingType==='application'?'신청 승인':r.processingType==='reconciled'?'기존 신청 정리':'퇴사 승인 (경로 미확인)'):r.status==='pending'?'대기':r.status==='rejected'?'거부':r.status==='cancelled'?'취소':'기타';}
+
 async function loadResignHistory(){
     var area=document.getElementById('resignHistoryResult');
     area.innerHTML='<div class="text-sm text-gray-400 text-center py-3">조회 중...</div>';
     try{
+        var ledger=await readResignLedgerRows(resignRequests);
+        area=document.getElementById('resignHistoryResult');if(!area)return;
         var approved=resignRequests.filter(function(r){return r.status==='approved'});
         var pending=resignRequests.filter(function(r){return r.status==='pending'});
 
         // ★ 중복 제거: 같은 학과+이름이면 교육생 직접 신청건 우선, 관리자 자동생성건 제거
         var uniqueMap={};
         approved.forEach(function(r){
-            var key=r.department+'_'+r.name;
+            var key=JSON.stringify([r.department,r.name,r.approvedDate||r.resignDate||r.id]);
             if(!uniqueMap[key]){
                 uniqueMap[key]=r;
             }else{
@@ -10820,7 +10821,7 @@ async function loadResignHistory(){
         });
         approved=Object.values(uniqueMap);
 
-        if(approved.length===0&&pending.length===0){
+        if(approved.length===0&&pending.length===0&&ledger.length===0){
             area.innerHTML='<div class="text-sm text-gray-400 text-center py-3">퇴사 이력이 없습니다</div>';
             return;
         }
@@ -10836,24 +10837,28 @@ async function loadResignHistory(){
             html+='<div><div class="text-sm font-bold text-gray-600 mb-2">승인 완료 '+approved.length+'건</div><div class="space-y-2">';
             approved.sort(function(a,b){return(b.approvedDate||'').localeCompare(a.approvedDate||'')});
             approved.forEach(function(r){
-                html+='<div class="flex items-center justify-between bg-surface-50 px-4 py-3 rounded-xl border border-surface-200"><div><span class="font-bold text-gray-700">'+escapeHtml(r.name)+'</span><span class="text-sm text-gray-500 ml-2">['+escapeHtml(r.department)+']</span><div class="text-xs text-gray-500 mt-1">퇴사일: '+escapeHtml(r.approvedDate||'')+' · 사유: '+escapeHtml(r.reason)+'</div></div><span class="text-xs font-bold text-gray-500">승인</span></div>';
+                html+='<div class="flex items-center justify-between bg-surface-50 px-4 py-3 rounded-xl border border-surface-200"><div><span class="font-bold text-gray-700">'+escapeHtml(r.name)+'</span><span class="text-sm text-gray-500 ml-2">['+escapeHtml(r.department)+']</span><div class="text-xs text-gray-500 mt-1">퇴사일: '+escapeHtml(r.approvedDate||'')+' · 사유: '+escapeHtml(r.reason)+'</div></div><span class="text-xs font-bold text-gray-500">'+resignHistoryLabel(r)+'</span></div>';
             });
             html+='</div></div>';
         }
+        if(ledger.length){
+            html+='<div class="mt-4 text-sm font-bold text-gray-700">파기 기록 확인 '+ledger.length+'건 (별도 출처)</div>';
+            ledger.forEach(function(r){html+='<div class="bg-surface-50 px-4 py-3 rounded-xl mt-2"><strong>'+escapeHtml(r.name)+'</strong> ['+escapeHtml(r.department||'학과 미기재')+']<div class="text-sm text-gray-600">처리일: '+escapeHtml(r.processedDate)+(r.reason?' · 사유: '+escapeHtml(r.reason):'')+'</div></div>';});
+        }
         area.innerHTML=html;
     }catch(e){
-        area.innerHTML='<div class="text-sm text-danger-500 text-center py-3">조회 실패</div>';
+        if(area)area.innerHTML='<div class="text-sm text-danger-500 text-center py-3">조회 실패</div>';
     }
 }
 async function downloadResignHistory(){
     try{
         await loadExcelJS();
-        var all=resignRequests.slice();
+        var all=resignRequests.slice();all=all.concat(await readResignLedgerRows(all));
         if(all.length===0){showToast('퇴사 이력이 없습니다','info');return}
         var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('퇴사이력');
-        ws.columns=[{header:'학과',key:'dept',width:25},{header:'이름',key:'name',width:15},{header:'상태',key:'status',width:10},{header:'퇴사예정일',key:'resignDate',width:15},{header:'승인일',key:'approvedDate',width:15},{header:'사유',key:'reason',width:30}];
+        ws.columns=[{header:'학과',key:'dept',width:25},{header:'이름',key:'name',width:15},{header:'상태·처리 구분',key:'status',width:26},{header:'퇴사예정일',key:'resignDate',width:15},{header:'처리일',key:'approvedDate',width:15},{header:'사유',key:'reason',width:30}];
         ws.getRow(1).font={bold:true};
-        all.forEach(function(r){ws.addRow({dept:r.department,name:r.name,status:r.status==='approved'?'승인':'대기',resignDate:r.resignDate||'',approvedDate:r.approvedDate||'',reason:r.reason||''})});
+        all.forEach(function(r){ws.addRow({dept:r.department,name:r.name,status:resignHistoryLabel(r),resignDate:r.resignDate||'',approvedDate:r.approvedDate||r.processedDate||'',reason:r.reason||''})});
         var buf=await wb.xlsx.writeBuffer();
         var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
         var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='퇴사이력_'+getCurrentDate()+'.xlsx';a.click();
@@ -12102,7 +12107,7 @@ h+='<div class="text-sm font-bold text-sky-700 mb-2"><i class="fas fa-file-pdf m
   var _apps=(window._resignApps||[]).filter(function(a){return a.status==='approved'});
   if(!_apps.length){h+='<div class="text-sm text-gray-400 py-1">출력 대기 중인 신청서가 없습니다</div>';return}
   _apps.forEach(function(a){
-    h+='<div class="flex items-center justify-between bg-white rounded-xl px-4 py-3 mb-2 border border-sky-100"><div class="font-bold text-gray-800 text-sm">'+escapeHtml(a.name||'')+' <span class="text-xs text-gray-500">['+escapeHtml(a.department||'')+']</span><span class="text-xs text-gray-400 ml-2">퇴사 예정일 '+escapeHtml(a.resignDate||'')+'</span></div><button onclick="downloadResignAppPdf(\''+safeAttr(a.name)+'\')" class="px-4 py-2 bg-indigo-50 rounded-xl text-sm font-bold btn-press flex-shrink-0" style="color:#4338ca;border:1.5px solid #c7d2fe"><i class="fas fa-file-pdf" style="font-size:11px;margin-right:4px"></i>퇴사신청서 PDF</button></div>';
+    h+='<div class="flex items-center justify-between bg-white rounded-xl px-4 py-3 mb-2 border border-sky-100"><div class="font-bold text-gray-800 text-sm">'+escapeHtml(a.name||'')+' <span class="text-xs text-gray-500">['+escapeHtml(a.department||'')+']</span><span class="text-xs text-gray-400 ml-2">퇴사 예정일 '+escapeHtml(a.resignDate||'')+'</span></div><button onclick="downloadResignAppPdf(\''+safeAttr(a.id)+'\')" class="px-4 py-2 bg-indigo-50 rounded-xl text-sm font-bold btn-press flex-shrink-0" style="color:#4338ca;border:1.5px solid #c7d2fe"><i class="fas fa-file-pdf" style="font-size:11px;margin-right:4px"></i>퇴사신청서 PDF</button></div>';
   });
 })();
 h+='</div>';
@@ -18998,7 +19003,7 @@ function fixDepartmentCounts(){
       }
       
       // 원본 삭제가 정상 완료된 후 익명화 수행
-      if(name){
+      if(result===true&&name){
         try {
           var anonResult = await window.anonymizeStudentInAssignments(name);
           if(anonResult && anonResult.updated > 0){
@@ -19998,7 +20003,7 @@ function fixDepartmentCounts(){
       }
 
       const queryCollections = [
-        'submissions', 'outings', 'resignRequests', 'hvacRequests',
+        'submissions', 'outings', 'hvacRequests',
         'facilityRequests', 'accessRequests', 'penaltyPoints',
         'noticeConfirmations', 'dormitoryAgreements', 'outingHistory',
         'passwordChangeLogs', 'loginLogs'
@@ -20045,6 +20050,10 @@ function fixDepartmentCounts(){
           });
         }
         return { success: true, dryRun: true, totalCount, targets, collectionCounts, durationMs };
+      }
+
+      if (targets.arrayItems.length) {
+        return { success: false, error: '현재 명단에 있는 교육생은 퇴사 신청 승인 또는 교육생 관리의 직접 퇴사 처리 메뉴를 사용해 주세요.' };
       }
 
       // 최종 확인
@@ -20158,6 +20167,7 @@ function fixDepartmentCounts(){
         return originalResult;
       }
 
+      if (originalResult !== true) return originalResult;
       if (!targetName) {
         console.warn('⚠️ 대상 이름 없음 → 완전 파기 건너뜀');
         return originalResult;
@@ -24202,8 +24212,8 @@ async function removeCustomHoliday(date){
   };
 
   // ---- 퇴사신청서 PDF 다운로드 → 성공 시 서버 삭제 ----
-  window.downloadResignAppPdf = async function(name){
-    var data=(window._resignApps||[]).find(function(a){return a.name===name&&a.status==='approved'})||(window._resignApps||[]).find(function(a){return a.name===name&&a.status==='pending'});/* [v9.76] 승인된 신청서 우선 조회 */
+  window.downloadResignAppPdf = async function(id){
+    var data=(window._resignApps||[]).find(function(a){return a.id===id&&a.status==='approved'});
     if(!data){showToast('신청서 데이터를 찾을 수 없습니다','error');return}
     try{
       await window._ensurePdfLibs();
@@ -25228,17 +25238,6 @@ window._secReloadAll=function(){try{(window._secReloaders||[]).forEach(function(
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
 
 
 
