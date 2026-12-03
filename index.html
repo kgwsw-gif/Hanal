@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v9.82</title>
+    <title>화성캠 행복관 인원관리 v9.84</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4668,6 +4668,18 @@ window.openAddrSearch=function(targetId){
 };
 
 var resignConfirmationText='상기 본인은 위와 같은 사유로 기숙사 퇴사를 신청하오며 청소 및 시설물의 원상 복구 등을 마무리하였습니다. 따라서 퇴사를 승인하여 주시기 바랍니다.';
+var resignTravelOptions=['전철','시내버스','기타'];
+var resignResidenceOptions=['본가','친척집','자취','하숙','기타'];
+function resignOptionsHtml(options){return '<option value="">선택하세요</option>'+options.map(function(s){return '<option value="'+s+'">'+s+'</option>'}).join('');}
+window._rsToggleCommute=function(){
+    var d=function(id){return document.getElementById(id)};
+    var mode=d('rsCommuteMode'),fields=d('rsCommuteFields'),travel=d('rsTravel'),residence=d('rsResidence'),other=d('rsTravelOther');
+    if(!mode||!fields||!travel||!residence||!other)return;
+    var commute=mode.value==='commute', useOther=commute&&travel.value==='기타';
+    fields.hidden=!commute;fields.disabled=!commute;
+    travel.required=commute;residence.required=commute;
+    other.hidden=!useOther;other.disabled=!useOther;other.required=useOther;
+};
 function showResignModal(dept,name){
     var minDate=getCurrentDate();/* [v9.62] 당일 퇴사 허용 — 기본값·최소 날짜를 오늘로 */
     openModal('<div class="p-6"><h3 class="text-lg font-bold text-gray-900 mb-2"><i class="fas fa-door-open text-danger-500 mr-2"></i>퇴사 신청 (퇴사신청서)</h3><p class="text-sm text-gray-500 mb-4">'+escapeHtml(name)+' · '+escapeHtml(dept)+'</p>'
@@ -4675,7 +4687,12 @@ function showResignModal(dept,name){
       +'<div><label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:4px">퇴사 희망일자</label><input type="date" id="rsDate" value="'+minDate+'" min="'+minDate+'" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-2xl text-base" style="font-size:16px"></div>'
       +'<div><label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:4px">퇴사 사유</label><textarea id="rsReason" rows="3" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-2xl text-base resize-none" style="font-size:16px" placeholder="퇴사 사유를 입력하세요"></textarea></div>'
       +'<div><label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:4px">주소</label><div style="display:flex;gap:8px"><input type="text" id="rsAddress" class="px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-2xl text-base" style="font-size:16px;flex:1;min-width:0" placeholder="거주지 주소"><button type="button" onclick="openAddrSearch(\'rsAddress\')" style="flex-shrink:0;padding:0 16px;background:#4338ca;color:#fff;border:none;border-radius:14px;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap">주소 검색</button></div></div>'
-      +'<div><label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:4px">전화번호</label><input type="text" id="rsPhone" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-2xl text-base" style="font-size:16px" placeholder="예: 010-1234-5678"></div>'
+       +'<div><label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:4px">전화번호</label><input type="text" id="rsPhone" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-2xl text-base" style="font-size:16px" placeholder="예: 010-1234-5678"></div>'
+      +'<div><label for="rsCommuteMode" class="block text-sm font-bold text-gray-700 mb-1">퇴사 후 통학 여부</label><select id="rsCommuteMode" onchange="window._rsToggleCommute()" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-2xl text-base"><option value="">선택하세요 (선택 사항)</option><option value="commute">통학</option><option value="notCommute">통학하지 않음</option></select></div>'
+      +'<fieldset id="rsCommuteFields" hidden disabled class="rounded-2xl border border-surface-200 bg-surface-50 p-4"><legend class="px-1 text-sm font-bold text-gray-700">퇴사 후 통학 정보</legend>'
+      +'<label for="rsTravel" class="block text-sm font-bold text-gray-700 mb-1">퇴사 후 통학방법</label><select id="rsTravel" onchange="window._rsToggleCommute()" class="w-full px-3 py-2 bg-white border border-surface-200 rounded-xl text-base">'+resignOptionsHtml(resignTravelOptions)+'</select>'
+      +'<input type="text" id="rsTravelOther" hidden disabled maxlength="60" aria-label="기타 통학방법" placeholder="기타 통학방법을 입력하세요" class="mt-2 w-full px-3 py-2 bg-white border border-surface-200 rounded-xl text-base">'
+      +'<label for="rsResidence" class="block mt-3 text-sm font-bold text-gray-700 mb-1">퇴사 후 거주형태</label><select id="rsResidence" class="w-full px-3 py-2 bg-white border border-surface-200 rounded-xl text-base">'+resignOptionsHtml(resignResidenceOptions)+'</select></fieldset>'
       +'</div>'
       +'<div class="mt-4 rounded-2xl border border-surface-200 bg-surface-50 p-4"><h4 class="text-sm font-bold text-gray-900 mb-2">제출 전 확인</h4><p id="rsConfirmationText" class="text-sm leading-relaxed text-gray-700">'+escapeHtml(resignConfirmationText)+'</p>'
       +'<label for="rsConfirmation" class="mt-3 flex items-start gap-2 text-sm font-bold text-gray-900 cursor-pointer"><input type="checkbox" id="rsConfirmation" aria-describedby="rsConfirmationText" class="mt-0.5 h-4 w-4 shrink-0" required> 위 내용을 확인했습니다. (필수)</label></div>'
@@ -4689,9 +4706,18 @@ window._rsSubmit=function(dept,name){
     if(!reason){showToast('퇴사 사유를 입력하세요','warning');return}
     if(date<getCurrentDate()){showToast('과거 날짜는 선택할 수 없습니다','warning');return}
     if(!addr){showToast('주소를 입력하세요','warning');return}
+    var commute=null;
+    if(d('rsCommuteMode')&&d('rsCommuteMode').value==='commute'){
+        var travel=d('rsTravel'),residence=d('rsResidence'),other=d('rsTravelOther');
+        if(!travel||resignTravelOptions.indexOf(travel.value)<0){showToast('퇴사 후 통학방법을 선택하세요','warning');if(travel)travel.focus();return;}
+        var detail=travel.value==='기타'&&other?other.value.trim().slice(0,60):'';
+        if(travel.value==='기타'&&!detail){showToast('기타 통학방법을 입력하세요','warning');if(other)other.focus();return;}
+        if(!residence||resignResidenceOptions.indexOf(residence.value)<0){showToast('퇴사 후 거주형태를 선택하세요','warning');if(residence)residence.focus();return;}
+        commute={method:travel.value,other:detail,residence:residence.value};
+    }
     var confirmation=d('rsConfirmation');
     if(!confirmation||!confirmation.checked){showToast('제출 전 안내 문구를 읽고 확인란에 체크해 주세요.','warning');if(confirmation)confirmation.focus();return}
-    closeModal();submitResign(dept,name,date,reason,addr,phone);
+    closeModal();submitResign(dept,name,date,reason,addr,phone,commute);
 };
 
 // ============ 인증 ============
@@ -5549,7 +5575,6 @@ async function approveResign(reqId){
         '<div class="text-sm font-bold text-danger-700 mb-2"><i class="fas fa-trash-alt mr-1"></i>삭제될 데이터 (복구 불가)</div>' +
         '<div class="text-xs text-danger-600 space-y-1">' +
         '<div>• 비밀번호, 호실, 차량번호</div>' +
-        '<div>• 사진 파일 (Storage 포함)</div>' +
         '<div>• 출결 이력 (잔류/외박/외출)</div>' +
         '<div>• 벌점, 메시지, 신청 내역</div>' +
         '<div>• 학생 명단에서 제거</div>' +
@@ -5803,7 +5828,7 @@ async function rejectResign(reqId){
         },'거부','취소');
 }
 
-async function submitResign(dept,name,resignDate,reason,address,phone){
+async function submitResign(dept,name,resignDate,reason,address,phone,commute){
     if(!navigator.onLine){showToast('인터넷 연결이 없습니다.','error');return}
     var existing=resignRequests.find(function(r){return r.department===dept&&r.name===name&&r.status==='pending'});
     if(existing){showToast('이미 퇴사 신청이 진행 중입니다','warning');return}
@@ -5819,7 +5844,9 @@ async function submitResign(dept,name,resignDate,reason,address,phone){
             department:dept,name:name,reason:reason,resignDate:resignDate,
             status:'pending',createdAt:created,applicationRequired:true
         });
-        batch.set(form,{requestId:docId,department:dept,name:name,room:room,address:address||'',phone:phone||'',reason:reason,resignDate:resignDate,createdAt:created,status:'pending'});
+        var application={requestId:docId,department:dept,name:name,room:room,address:address||'',phone:phone||'',reason:reason,resignDate:resignDate,createdAt:created,status:'pending'};
+        if(commute)application.commute=commute;
+        batch.set(form,application);
         });
         showToast('퇴사 신청이 접수되었습니다','success');
         showSuccessAnimation('퇴사 신청 완료',name+' · 예정일 '+resignDate);
@@ -24178,27 +24205,25 @@ async function removeCustomHoliday(date){
 
   // ---- 신청서 문서 HTML (미리보기·PDF 공용) [v9.57] ----
   window._resignAppHtml = function(data){
-    var v=function(x){return (x===undefined||x===null||x==='')?'':String(x)};
-    var box='border:1.5px solid #374151;padding:10px 14px;font-size:14px;';
-    var lab='background:#f3f4f6;font-weight:bold;width:120px;text-align:center;';
-    var _cd=new Date(v(data.createdAt));
-    var _dateStr=isNaN(_cd.getTime())?v(data.createdAt).slice(0,10):(_cd.getFullYear()+'년 '+(_cd.getMonth()+1)+'월 '+_cd.getDate()+'일');
-    return '<div style="width:100%;color:#111;">'
-      +'<h1 style="text-align:center;font-size:26px;font-weight:900;letter-spacing:8px;margin:10px 0 24px">기숙사 퇴사 신청서</h1>'
-      +'<table style="width:100%;border-collapse:collapse;margin-bottom:22px;">'
-      +'<tr><td colspan="4" style="background:#4338ca;color:#fff;padding:8px 14px;font-weight:bold;font-size:15px;">퇴사 신청자 인적사항</td></tr>'
-      +'<tr><td style="'+box+lab+'">성 명</td><td style="'+box+'">'+v(data.name)+'</td><td style="'+box+lab+'">소 속</td><td style="'+box+'">'+v(data.department)+'</td></tr>'
-      +'<tr><td style="'+box+lab+'">호 실</td><td style="'+box+'">'+v(data.room)+'</td><td style="'+box+lab+'">전화번호</td><td style="'+box+'">'+v(data.phone)+'</td></tr>'
-      +'<tr><td style="'+box+lab+'">주 소</td><td colspan="3" style="'+box+'">'+v(data.address)+'</td></tr>'
-      +'</table>'
-      +'<table style="width:100%;border-collapse:collapse;margin-bottom:22px;">'
-      +'<tr><td style="'+box+lab+'">퇴사 사유</td><td style="'+box+'min-height:60px">'+v(data.reason)+'</td></tr>'
-      +'<tr><td style="'+box+lab+'">퇴사 희망일자</td><td style="'+box+'">'+v(data.resignDate)+'</td></tr>'
-      +'</table>'
-      +'<div style="border:2px solid #4338ca;border-radius:8px;padding:16px 20px;font-size:14px;line-height:1.9;margin-bottom:26px;">'+escapeHtml(resignConfirmationText)+'</div>'
-      +'<div style="text-align:right;font-size:15px;margin-bottom:30px;">작성일: '+_dateStr+'</div>'
-      +'<div style="font-size:15px;font-weight:bold;margin-bottom:30px;">신청자 : '+v(data.name)+' <span style="font-weight:normal;color:#555">(서명 생략)</span></div>'
-      +'<div style="text-align:right;font-size:15px;font-weight:bold;margin-bottom:20px;">한국폴리텍대학 화성캠퍼스 지역대학장 귀하</div>'
+    var v=function(x){return x==null?'':escapeHtml(String(x));};
+    var day=function(x){return v(x).replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1. $2. $3.');};
+    var commute=data.commute;
+    var showCommute=!!commute&&resignTravelOptions.indexOf(commute.method)>=0&&resignResidenceOptions.indexOf(commute.residence)>=0;
+    var travel=showCommute?v(commute.method)+(commute.method==='기타'&&commute.other?' ('+v(commute.other)+')':''):'';
+    var box='border:1px solid #222;padding:10px 7px;font-size:15px;line-height:1.45;vertical-align:middle;overflow-wrap:anywhere;';
+    var lab='font-weight:bold;text-align:center;word-break:keep-all;';
+    var val='text-align:left;white-space:pre-wrap;';
+    return '<div style="width:100%;min-width:620px;box-sizing:border-box;padding-top:38px;color:#111;font-family:\'맑은 고딕\',\'Malgun Gothic\',\'Apple SD Gothic Neo\',\'Noto Sans CJK KR\',sans-serif;">'
+      +'<h1 style="text-align:center;font-size:34px;font-weight:bold;letter-spacing:3px;text-decoration:underline;text-underline-offset:7px;margin:0 0 46px">기숙사 퇴사 신청서</h1>'
+      +'<table style="width:100%;table-layout:fixed;border-collapse:collapse;border:2px solid #222;margin:0 0 52px;"><colgroup><col style="width:15%"><col style="width:9%"><col style="width:15%"><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:21%"></colgroup>'
+      +'<tr><th rowspan="2" scope="rowgroup" style="'+box+lab+'">퇴사 신청자<br>인적사항</th><th scope="row" style="'+box+lab+'">성 명</th><td style="'+box+val+'">'+v(data.name)+'</td><th scope="row" style="'+box+lab+'">소 속</th><td style="'+box+val+'">'+v(data.department)+'</td><th scope="row" style="'+box+lab+'">호 실</th><td style="'+box+val+'">'+v(data.room)+'</td></tr>'
+      +'<tr><th scope="row" style="'+box+lab+'">주 소</th><td colspan="3" style="'+box+val+'">'+v(data.address)+'</td><th scope="row" style="'+box+lab+'">전화번호</th><td style="'+box+val+'">'+v(data.phone)+'</td></tr>'
+      +'<tr><th scope="row" style="'+box+lab+'height:65px">퇴사 사유</th><td colspan="'+(showCommute?'3':'6')+'" style="'+box+val+'">'+v(data.reason)+'</td>'+(showCommute?'<th scope="row" style="'+box+lab+'">퇴사 후<br>통학방법</th><td colspan="2" style="'+box+val+'">'+travel+'</td>':'')+'</tr>'
+      +'<tr><th scope="row" style="'+box+lab+'height:58px">퇴사<br>희망일자</th><td colspan="'+(showCommute?'3':'6')+'" style="'+box+val+'">'+day(data.resignDate)+'</td>'+(showCommute?'<th scope="row" style="'+box+lab+'">퇴사 후<br>거주형태</th><td colspan="2" style="'+box+val+'">'+v(commute.residence)+'</td>':'')+'</tr></table>'
+      +'<p style="font-size:18px;line-height:1.85;word-break:keep-all;margin:0 0 50px">'+escapeHtml(resignConfirmationText)+'</p>'
+      +'<div style="text-align:center;font-size:20px;margin-bottom:37px;">'+day(_kstDay(data.createdAt)||'')+'</div>'
+      +'<div style="width:66%;margin:0 auto 46px;font-size:19px;"><span>신청자 : '+v(data.name)+'</span> <span style="white-space:nowrap;color:#555">(서명 생략)</span></div>'
+      +'<div style="text-align:center;font-size:23px;font-weight:bold;word-break:keep-all;">한국폴리텍대학 화성캠퍼스 지역대학장 귀하</div>'
       +'</div>';
   };
 
@@ -24208,10 +24233,10 @@ async function removeCustomHoliday(date){
     if(!data){showToast('신청서 데이터를 찾을 수 없습니다','error');return}
     var w=window.open('','_blank');
     if(!w){showToast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요','warning');return}
-    w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>퇴사신청서 미리보기 - '+escapeHtml(data.name)+'</title></head><body style="background:#f1f5f9;margin:0;font-family:\'맑은 고딕\',Malgun Gothic,sans-serif">'
+    w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>퇴사신청서 미리보기 - '+escapeHtml(data.name)+'</title></head><body style="background:#f1f5f9;margin:0;font-family:\'맑은 고딕\',Malgun Gothic,sans-serif">'
       +'<div style="max-width:820px;margin:20px auto;padding:0 16px">'
       +'<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:12px 18px;font-size:14px;color:#78350f;margin-bottom:14px"><b>미리보기</b> — 이 창에서는 삭제되지 않습니다. PDF는 승인 처리 후 관리 화면의 [3. 퇴사 이력 관리]에서 출력할 수 있습니다.</div>'
-      +'<div style="background:#fff;padding:40px 50px;">'+window._resignAppHtml(data)+'</div></div></body></html>');
+      +'<div style="background:#fff;overflow-x:auto;"><div style="box-sizing:border-box;min-width:720px;width:100%;max-width:794px;margin:auto;padding:40px 50px 56px;">'+window._resignAppHtml(data)+'</div></div></div></body></html>');
     w.document.close();
   };
 
@@ -24223,14 +24248,15 @@ async function removeCustomHoliday(date){
       await window._ensurePdfLibs();
       var h=window._resignAppHtml(data);
       var container=document.createElement('div');
-      container.style.cssText='position:fixed;left:-9999px;top:0;width:794px;background:#fff;padding:40px 50px;font-family:"Malgun Gothic","맑은 고딕",sans-serif;';
+      container.style.cssText='position:fixed;left:-9999px;top:0;box-sizing:border-box;width:794px;background:#fff;padding:40px 50px 56px;';
       container.innerHTML=h;
       document.body.appendChild(container);
-      var canvas=await html2canvas(container,{scale:2,backgroundColor:'#ffffff'});
-      document.body.removeChild(container);
+      var canvas;
+      try{canvas=await html2canvas(container,{scale:2,backgroundColor:'#ffffff'});}
+      finally{container.remove();}
       var pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-      var imgW=210,imgH=canvas.height*imgW/canvas.width;
-      pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',0,0,imgW,Math.min(imgH,297));
+      var scale=Math.min(210/canvas.width,287/canvas.height),imgW=canvas.width*scale,imgH=canvas.height*scale;
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',(210-imgW)/2,0,imgW,imgH);
       pdf.save('퇴사신청서_'+(data.name||'')+'_'+(data.resignDate||'')+'.pdf');/* [v9.76] 파일명 생성 오류(미정의 변수 v) 수정 */
       await db.collection('resignApplications').doc(data.id).delete();
       showToast('PDF 다운로드 완료 — 서버에서 신청서를 삭제했습니다','success');
@@ -25242,4 +25268,3 @@ window._secReloadAll=function(){try{(window._secReloaders||[]).forEach(function(
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
-
