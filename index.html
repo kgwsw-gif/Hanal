@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v10.07</title>
+    <title>화성캠 행복관 인원관리 v10.08</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24926,7 +24926,7 @@ async function removeCustomHoliday(date){
  *   - v1.9 카드 삽입 기능 완전 제거 (원본 index.html의 #adminSettingsTab에
  *     일반 관리자용 개인정보처리방침 카드가 이미 존재함을 확인)
  *   - v1.9가 삽입했던 잔여 카드 자동 정리
- *   - showPrivacyPolicyModal 모달 내용 개정(v1.8 로직)은 그대로 유지
+ * v10.08: 기존 카드 정리만 수행. 지침 조회 함수를 덮어쓰지 않는다.
  */
 (function() {
   'use strict';
@@ -24937,16 +24937,8 @@ async function removeCustomHoliday(date){
     return;
   }
   
-  if (typeof window.showPrivacyPolicyModal !== 'function') {
-    console.error('[PrivacyPolicyFix] showPrivacyPolicyModal 함수를 찾을 수 없음');
-    return;
-  }
-  
-  if (!window.showPrivacyPolicyModal_original) {
-    window.showPrivacyPolicyModal_original = window.showPrivacyPolicyModal;
-  }
-  
-  window.showPrivacyPolicyModal = function() {
+  // 구버전의 고정 문안은 현재 표시 경로와 연결하지 않는다.
+  function legacyPrivacyPolicyHtml() {
     var h = '<div class="p-6"><h3 class="text-xl font-bold text-gray-900 mb-4"><i class="fas fa-shield-alt text-primary-500 mr-2"></i>개인정보처리방침</h3>';
     h += '<div class="space-y-3 max-h-[70vh] overflow-y-auto">';
     
@@ -25040,8 +25032,8 @@ async function removeCustomHoliday(date){
     h += '</div>';
     h += '<button onclick="closeModal()" class="w-full mt-4 py-3 bg-surface-100 text-gray-500 rounded-2xl font-bold text-sm btn-press">닫기</button></div>';
     
-    openModal(h);
-  };
+    return h;
+  }
   
   // ============================================================
   // v1.10: v1.9가 삽입했던 카드 정리 (원본에 이미 있음을 확인)
@@ -25071,11 +25063,6 @@ async function removeCustomHoliday(date){
   
   window.PrivacyPolicyFix = {
     version: VERSION,
-    restore: function() {
-      if (window.showPrivacyPolicyModal_original) {
-        window.showPrivacyPolicyModal = window.showPrivacyPolicyModal_original;
-      }
-    },
     cleanupV19Cards: cleanupV19Cards
   };
   
