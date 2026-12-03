@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v10.00</title>
+    <title>화성캠 행복관 인원관리 v10.02</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12267,7 +12267,7 @@ h+='</div>';
 h+='<div id="sec-resign-history" style="display:'+(_open?'block':'none')+'">';
 h+='<div class="mt-4">';
 h+='<div class="bg-sky-50 border-2 border-sky-200 rounded-xl p-4 mb-4">';
-h+='<div class="text-sm font-bold text-sky-700 mb-2"><i class="fas fa-file-pdf mr-1"></i>승인된 퇴사신청서 PDF 출력 <span class="text-xs font-normal text-sky-600">— PDF 저장 성공 시 서버에서 자동 삭제됩니다</span></div>';
+h+='<div class="text-sm font-bold text-sky-700 mb-2"><i class="fas fa-file-pdf mr-1"></i>승인된 퇴사신청서 PDF 출력 <span class="text-xs font-normal text-sky-600">— 저장한 PDF를 확인하고 삭제를 누를 때만 서버 원본을 삭제합니다</span></div>';
 h+='<button type="button" onclick="refreshResignApps()" class="mb-2 px-3 py-1 rounded-lg bg-white border border-sky-200 text-sm font-bold text-sky-700">출력 대기 새로고침</button>';
 (function(){
   var _apps=(window._resignApps||[]).filter(function(a){return a.status==='approved'});
@@ -20297,6 +20297,8 @@ function fixDepartmentCounts(){
 (function() {
   'use strict';
 
+  const activeDeletionTargets = new Set();
+  let completeDeletionHookInstalled = false;
   function createCompleteDeletionHook(previousHook) {
     return async function() {
       // executeStudentDelete(dept, name) 훅 — 확인 모달에서 "삭제" 입력 후에만 실행됨
@@ -20306,6 +20308,12 @@ function fixDepartmentCounts(){
                        : ((typeof arguments[0] === 'string') ? arguments[0] : null);
 
 
+      const operationKey = JSON.stringify([targetDept,targetName]);
+      if(activeDeletionTargets.has(operationKey)) return false;
+      activeDeletionTargets.add(operationKey);
+      const input = document.getElementById('deleteReasonInput');
+      const reason = (input && input.value.trim()) || '관리자 직접 삭제';
+      try {
       let originalResult;
       try {
         originalResult = await previousHook.apply(this, arguments);
@@ -20328,7 +20336,7 @@ function fixDepartmentCounts(){
             try {
         const result = await window.completelyDeleteStudent(
           targetName, targetDept || null,
-          { skipConfirm: true, skipReasonPrompt: true, reason: window.__pendingDeleteReason || '관리자 직접 삭제' }
+          { skipConfirm: true, skipReasonPrompt: true, reason: reason }
         );
         if (result.success) {
           if (typeof showToast === 'function') {
@@ -20396,18 +20404,19 @@ function fixDepartmentCounts(){
       }
 
       return originalResult;
+      } finally {
+        activeDeletionTargets.delete(operationKey);
+      }
     };
   }
 
-  function isOurHook(fn) {
-    return typeof fn === 'function' && fn.toString().includes('[완전 파기 통합]');
-  }
-
   function applyHookIfNeeded() {
+    // 다른 기능이 이 함수를 감싸도 기존 파기 훅은 내부에 남는다.
+    if (completeDeletionHookInstalled) return true;
     if (typeof window.executeStudentDelete !== 'function') return false;
-    if (isOurHook(window.executeStudentDelete)) return true;
     const previousHook = window.executeStudentDelete;
     window.executeStudentDelete = createCompleteDeletionHook(previousHook);
+    completeDeletionHookInstalled = true;
     return true;
   }
 
@@ -20438,25 +20447,9 @@ function fixDepartmentCounts(){
   }
 
   waitForAppInit(() => {
-    const applied = applyHookIfNeeded();
-    if (applied && isOurHook(window.executeStudentDelete)) {
-    } else {
+    if (!applyHookIfNeeded()) {
       console.warn('⚠️ 완전 파기 훅 적용 실패');
     }
-
-    // 방어 감시: 이후 20초 동안 5초 간격으로 확인 (다른 훅이 추가로 덮어쓸 가능성 대비)
-    let watchCount = 0;
-    let reappliedCount = 0;
-    const guardian = setInterval(() => {
-      watchCount++;
-      if (!isOurHook(window.executeStudentDelete)) {
-        applyHookIfNeeded();
-        reappliedCount++;
-      }
-      if (watchCount >= 4) {
-        clearInterval(guardian);
-      }
-    }, 5000);
   });
 })();
 </script>
@@ -21107,7 +21100,8 @@ function fixDepartmentCounts(){
           executor: d.executor || {},
           collections: d.collections || {},
           summary: typeof d.summary === 'string' ? d.summary : '',
-          errors: d.errors || []
+          failedCount: Number(d.summary?.failedCount) || 0,
+          errors: Array.isArray(d.errors) ? d.errors : []
         });
       });
       
@@ -21220,6 +21214,20 @@ function fixDepartmentCounts(){
   // ============================================================
   // 3. 목록 렌더링
   // ============================================================
+  function renderLedgerErrorDetails(log) {
+    const errors = Array.isArray(log.errors) ? log.errors : [];
+    const count = Math.max(errors.length, log.failedCount || 0);
+    if (!count) return '';
+    const names = new Map(Object.entries({students:'교육생 명단',roomNumbers:'호실 정보',photos:'사진',vehicleNumbers:'차량 정보',passwords:'비밀번호 기록',submissions:'인원보고',outings:'외출 기록',resignRequests:'퇴사 요청',resignApplications:'퇴사신청서',dormitoryAgreements:'입사 서약서',agreementCompleted:'서약서 제출 확인',fcmTokens:'알림 등록',messages:'전달사항',accessLogs:'접속 기록',penaltyPoints:'벌점 기록'}));
+    const detail = errors.map(e => {
+      const item = String(e?.collection || (e?.dept ? 'students' : '항목 미기재'));
+      const message = String(e?.error || '오류 내용 미기재');
+      return '<li style="margin:4px 0"><strong>'+escapeHtml(names.get(item)||item)+'</strong>: '+escapeHtml(message)+'</li>';
+    }).join('');
+    return '<details style="margin-top:4px;max-width:320px"><summary style="cursor:pointer;color:#92400e;font-size:13px">⚠️ 오류 '+count+'건 보기</summary>'
+      +(detail?'<ul style="padding-left:16px;font-size:12px;overflow-wrap:anywhere">'+detail+'</ul>':'<div style="font-size:12px">저장된 오류 상세 내용이 없습니다.</div>')
+      +(errors.length&&count>errors.length?'<div style="font-size:12px">기록에 남은 상세 '+errors.length+'건만 표시합니다.</div>':'')+'</details>';
+  }
   window._renderLedgerList = async function() {
     const container = document.getElementById('ledgerListContainer');
     const summaryEl = document.getElementById('ledgerSummary');
@@ -21248,16 +21256,16 @@ function fixDepartmentCounts(){
       const targetName = log.target?._resolvedName || '(이름 미기재)';
       const executorName = log.executor?.name || log.executor?.email || '(알 수 없음)';
       const collectionCount = summarizeCollections(log.collections);
-      const errorMark = (log.errors && log.errors.length > 0) ? ' ⚠️' : '';
+      const errorDetails = renderLedgerErrorDetails(log);
       
       rows += `
         <tr style="border-bottom:1px solid #f3f4f6;">
           <td style="padding:12px 10px;text-align:center;font-size:13px;color:#666;">${log.seq}</td>
           <td style="padding:12px 10px;font-size:13px;font-family:monospace;color:#1e40af;">${log.docNo}</td>
           <td style="padding:12px 10px;font-size:14px;">${dt}</td>
-          <td style="padding:12px 10px;font-size:14px;font-weight:600;">${targetName}${errorMark}</td>
-          <td style="padding:12px 10px;font-size:14px;color:#374151;">${log.reason}</td>
-          <td style="padding:12px 10px;font-size:14px;color:#374151;">${executorName}</td>
+          <td style="padding:12px 10px;font-size:14px;font-weight:600;">${escapeHtml(targetName)}${errorDetails}</td>
+          <td style="padding:12px 10px;font-size:14px;color:#374151;">${escapeHtml(String(log.reason))}</td>
+          <td style="padding:12px 10px;font-size:14px;color:#374151;">${escapeHtml(String(executorName))}</td>
           <td style="padding:12px 10px;font-size:13px;text-align:center;color:#666;">${collectionCount}건</td>
         </tr>
       `;
@@ -22746,28 +22754,39 @@ JVBERi0xLjQKJaqrrK0KMTAgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovTWVkaWFC
       tx.delete(ref);
     });
   }
-  function showPledgeSaveDialog(data,blob,user,original){
+  function showPledgeSaveDialog(data,blob,user,original,resign){
     const existing=document.getElementById('pledgeSaveDialog');
+    if(existing&&existing.dataset.busy==='1')return;
     if(existing)existing.close();
     const dialog=document.createElement('dialog');dialog.id='pledgeSaveDialog';
     dialog.style.cssText='position:fixed;margin:auto;width:min(92vw,520px);max-height:90vh;overflow:auto;padding:22px;border:1px solid #cbd5e1;border-radius:16px;background:white;color:#0f172a;';
-    dialog.innerHTML='<h2 class="text-lg font-bold mb-2">입사 서약서 PDF 저장</h2><p class="mb-3 text-sm">먼저 PDF를 저장하고 열어 내용이 맞는지 확인하세요. 원본을 삭제하려면 저장한 파일을 선택한 뒤 아래 버튼을 누르세요. 파일 확인은 이 기기에서만 진행되며 서버에 업로드하지 않습니다.</p>'
+    dialog.innerHTML='<h2 class="text-lg font-bold mb-2">'+(resign?'퇴사신청서':'입사 서약서')+' PDF 저장</h2><p class="mb-3 text-sm">먼저 PDF를 저장하고 열어 내용이 맞는지 확인하세요. 원본을 삭제하려면 저장한 파일을 선택한 뒤 아래 버튼을 누르세요. 파일 확인은 이 기기에서만 진행되며 서버에 업로드하지 않습니다.</p>'
       +'<a data-save class="inline-block px-4 py-2 rounded-lg bg-indigo-700 text-white font-bold">PDF 저장</a><label class="block mt-4 mb-3 text-sm">저장한 PDF 선택<input data-file class="block max-w-full mt-1" type="file" accept=".pdf,application/pdf"></label>'
       +'<p data-status role="status" class="text-sm mb-3"></p><div class="flex flex-wrap gap-2"><button type="button" data-close class="px-3 py-2 rounded-lg border">원본 유지하고 닫기</button><button type="button" data-delete disabled class="px-3 py-2 rounded-lg bg-red-700 text-white disabled:opacity-50">저장 확인 및 원본 삭제</button></div>';
     const url=URL.createObjectURL(blob), link=dialog.querySelector('[data-save]'), input=dialog.querySelector('[data-file]');
     const status=dialog.querySelector('[data-status]'), remove=dialog.querySelector('[data-delete]'), close=dialog.querySelector('[data-close]');
     let busy=false;
-    link.href=url;link.download='기숙사_입사_서약서_'+String(data.name||'학생').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_')+'.pdf';
+    link.href=url;link.download=((resign?'퇴사신청서_':'기숙사_입사_서약서_')+(data.name||'학생')+(resign&&data.resignDate?'_'+data.resignDate:'')).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_')+'.pdf';
     input.onchange=function(){remove.disabled=!input.files.length||busy;status.textContent='';};
     close.onclick=function(){if(!busy)dialog.close();};
     dialog.addEventListener('cancel',function(e){if(busy)e.preventDefault();});
     dialog.addEventListener('close',function(){dialog.remove();setTimeout(function(){URL.revokeObjectURL(url);},60000);},{once:true});
     remove.onclick=async function(){
       if(busy||!input.files.length)return;
-      busy=true;remove.disabled=true;close.disabled=true;input.disabled=true;status.textContent='저장한 파일과 서버 원본을 확인하는 중입니다.';
-      try{await archiveVerifiedPledge(data,original,user,blob,input.files[0]);}
-      catch(e){status.textContent=e.message||'삭제를 확인하지 못했습니다. 목록에서 다시 확인해 주세요.';busy=false;remove.disabled=false;close.disabled=false;input.disabled=false;return;}
+      busy=true;dialog.dataset.busy='1';remove.disabled=true;close.disabled=true;input.disabled=true;status.textContent='저장한 파일과 서버 원본을 확인하는 중입니다.';
+      try{
+        if(resign)await deleteVerifiedResign(data,original,user,blob,input.files[0]);
+        else await archiveVerifiedPledge(data,original,user,blob,input.files[0]);
+      }
+      catch(e){status.textContent=e.message||'삭제를 확인하지 못했습니다. 목록에서 다시 확인해 주세요.';busy=false;delete dialog.dataset.busy;remove.disabled=false;close.disabled=false;input.disabled=false;return;}
       dialog.close();
+      if(resign){
+        window._resignApps=(window._resignApps||[]).filter(function(a){return a.id!==data.id;});
+        if(typeof window.refreshResignApps==='function')window.refreshResignApps();
+        if(typeof debouncedRender==='function')debouncedRender();
+        showToast('저장한 PDF를 확인했고 서버 원본을 삭제했습니다. 퇴사 승인 이력은 유지됩니다.','success');
+        return;
+      }
       if(window._agreementListCache)window._agreementListCache=window._agreementListCache.filter(function(a){return a.id!==data.id;});
       if(typeof window.renderAgreementList==='function')window.renderAgreementList();
       if(typeof debouncedRender==='function')debouncedRender();
@@ -22775,6 +22794,25 @@ JVBERi0xLjQKJaqrrK0KMTAgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovTWVkaWFC
     };
     document.body.appendChild(dialog);dialog.showModal();
   }
+  async function deleteVerifiedResign(data,original,user,blob,file){
+    if(pledgeAdminUser()!==user||!await pledgeSavedFileMatches(blob,file))throw Error('이번에 저장한 PDF와 일치하지 않습니다. 원본은 삭제하지 않았습니다.');
+    const ref=db.collection('resignApplications').doc(data.id);
+    await db.runTransaction(async function(tx){
+      const current=await tx.get(ref), record=current.exists?current.data():null;
+      if(pledgeAdminUser()!==user||!record||record.status!=='approved'||pledgeSnapshotKey(record)!==original)throw Error('신청서가 변경되었거나 관리자 세션이 종료되었습니다. 목록에서 다시 확인해 주세요.');
+      tx.delete(ref);
+    });
+  }
+  window.prepareResignPdfSave=async function(id,buildPdf){
+    const user=pledgeAdminUser();if(!user)return;
+    const snap=await db.collection('resignApplications').doc(id).get({source:'server'});
+    if(pledgeAdminUser()!==user)return;
+    const record=snap.exists?snap.data():null;
+    if(!record||record.status!=='approved')throw Error('출력 대기 중인 퇴사신청서 원본이 없습니다.');
+    const original=pledgeSnapshotKey(record),data=Object.assign({},record,{id:snap.id});
+    const blob=await buildPdf(data);
+    if(pledgeAdminUser()===user)showPledgeSaveDialog(data,blob,user,original,true);
+  };
   const _pledgePatchedDownload = async function(idOrData){
   try {
     const user=pledgeAdminUser();if(!user)return;
@@ -24480,11 +24518,10 @@ async function removeCustomHoliday(date){
     w.document.close();
   };
 
-  // ---- 퇴사신청서 PDF 다운로드 → 성공 시 서버 삭제 ----
+  // ---- 퇴사신청서 PDF 생성과 서버 원본 삭제 분리 ----
   window.downloadResignAppPdf = async function(id){
-    var data=(window._resignApps||[]).find(function(a){return a.id===id&&a.status==='approved'});
-    if(!data){showToast('신청서 데이터를 찾을 수 없습니다','error');return}
     try{
+      await window.prepareResignPdfSave(id,async function(data){
       await window._ensurePdfLibs();
       var h=window._resignAppHtml(data);
       var container=document.createElement('div');
@@ -24497,11 +24534,8 @@ async function removeCustomHoliday(date){
       var pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
       var scale=Math.min(210/canvas.width,287/canvas.height),imgW=canvas.width*scale,imgH=canvas.height*scale;
       pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',(210-imgW)/2,0,imgW,imgH);
-      pdf.save('퇴사신청서_'+(data.name||'')+'_'+(data.resignDate||'')+'.pdf');/* [v9.76] 파일명 생성 오류(미정의 변수 v) 수정 */
-      await db.collection('resignApplications').doc(data.id).delete();
-      window._resignApps=(window._resignApps||[]).filter(function(a){return a.id!==data.id;});
-      debouncedRender();
-      showToast('PDF 다운로드 완료 — 서버에서 신청서를 삭제했습니다','success');
+      return pdf.output('blob');
+      });
     }catch(e){console.error('[AppDocs] 다운로드 실패:',e);showToast('다운로드 실패 — 서버 데이터를 유지합니다: '+((e&&e.message)||e),'error')}
   };
 
