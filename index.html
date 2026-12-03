@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v9.98</title>
+    <title>화성캠 행복관 인원관리 v10.00</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17642,9 +17642,6 @@ window.viewAgreementDetail = function(docId) {
   // 필드 헬퍼
   const val = (v) => (v === undefined || v === null || v === '') ? '<span style="color:#9ca3af;">-</span>' : v;
   
-  // 슈퍼관리자 여부 판별
-  const isSuper = (typeof isSuperAdmin !== 'undefined' && isSuperAdmin) || 
-                  (typeof window.isSuperAdmin !== 'undefined' && window.isSuperAdmin);
   
   const sectionStyle = 'background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;';
   const titleStyle = 'font-weight:bold;font-size:15px;color:#4338ca;margin-bottom:10px;border-bottom:1px solid #e5e7eb;padding-bottom:6px;';
@@ -17703,9 +17700,6 @@ window.viewAgreementDetail = function(docId) {
 +   '<button onclick="closeAgreementDetail()" style="flex:1;min-width:120px;padding:12px;background:#f3f4f6;border:2px solid #e5e7eb;color:#374151;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;"><i class="fas fa-times"></i> 닫기</button>'
 +   (data.name && data.name.indexOf('(여)') !== -1 && data.fingerprintAgreed !== undefined && data.fingerprintAgreed !== null
   ? '<button onclick="downloadFingerprintAgreementPdf(\'' + data.id + '\')" style="flex:1;min-width:120px;padding:12px;background:#fef2f2;border:2px solid #fecaca;color:#dc2626;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;"><i class="fas fa-fingerprint"></i> 지문등록 동의서 PDF</button>'
-  : '')
-+   (isSuper 
-  ? '<button onclick="deleteAgreement(\'' + data.id + '\')" style="flex:1;min-width:120px;padding:12px;background:#fef2f2;border:2px solid #fecaca;color:#dc2626;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;"><i class="fas fa-trash-alt"></i> 삭제</button>'
   : '')
 + '</div>'
 + '</div>';
@@ -19890,21 +19884,7 @@ function fixDepartmentCounts(){
     return true;
   }
   
-  // ========== 버튼 자동 감지 (서약서 관리 패널 열릴 때마다) ==========
-  // 방법 1: 주기적 확인 (가장 안정적)
-  const checkInterval = setInterval(() => {
-    injectBulkDownloadButton();
-  }, 1000);
-  
-  // 방법 2: renderAgreementList 후크 (있으면 즉시 삽입)
-  const origRender = window.renderAgreementList;
-  if (typeof origRender === 'function') {
-    window.renderAgreementList = function(...args) {
-      const r = origRender.apply(this, args);
-      setTimeout(injectBulkDownloadButton, 100);
-      return r;
-    };
-  }
+  // [v9.99] 개별 PDF만 사용하므로 목록에 일괄 다운로드 버튼을 삽입하지 않는다.
   
   })();
 </script>
@@ -22738,32 +22718,73 @@ JVBERi0xLjQKJaqrrK0KMTAgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovTWVkaWFC
     return isFinite(n) ? n : (def !== undefined ? def : 0);
   }
 
+  function pledgeAdminUser(){
+    const user=firebase.auth().currentUser;
+    return isAdminLoggedIn&&!isGuestLoggedIn&&user&&!user.isAnonymous?user:null;
+  }
+  function pledgeSnapshotKey(value){
+    return JSON.stringify(value,function(k,v){
+      if(v&&Object.getPrototypeOf(v)===Object.prototype){
+        return Object.keys(v).sort().reduce(function(out,key){out[key]=v[key];return out;},Object.create(null));
+      }
+      return v;
+    });
+  }
+  async function pledgeSavedFileMatches(blob,file){
+    if(!file||file.size!==blob.size||!blob.size)return false;
+    const bytes=new Uint8Array(await blob.arrayBuffer()), saved=new Uint8Array(await file.arrayBuffer());
+    return bytes.every(function(value,i){return value===saved[i];});
+  }
+  async function archiveVerifiedPledge(data,original,user,blob,file){
+    if(pledgeAdminUser()!==user||!await pledgeSavedFileMatches(blob,file))throw Error('이번에 저장한 PDF와 일치하지 않습니다. 원본은 삭제하지 않았습니다.');
+    const ref=db.collection('dormitoryAgreements').doc(data.id);
+    await db.runTransaction(async function(tx){
+      const current=await tx.get(ref);
+      if(pledgeAdminUser()!==user||!current.exists||pledgeSnapshotKey(current.data())!==original)throw Error('서약서가 변경되었거나 관리자 세션이 종료되었습니다. 목록에서 다시 확인해 주세요.');
+      const record=current.data(), name=record.name||data.id;
+      tx.set(db.collection('agreementCompleted').doc(name),{name:name,submittedAt:record.submittedAt||record.submittedDate||new Date().toISOString()});
+      tx.delete(ref);
+    });
+  }
+  function showPledgeSaveDialog(data,blob,user,original){
+    const existing=document.getElementById('pledgeSaveDialog');
+    if(existing)existing.close();
+    const dialog=document.createElement('dialog');dialog.id='pledgeSaveDialog';
+    dialog.style.cssText='position:fixed;margin:auto;width:min(92vw,520px);max-height:90vh;overflow:auto;padding:22px;border:1px solid #cbd5e1;border-radius:16px;background:white;color:#0f172a;';
+    dialog.innerHTML='<h2 class="text-lg font-bold mb-2">입사 서약서 PDF 저장</h2><p class="mb-3 text-sm">먼저 PDF를 저장하고 열어 내용이 맞는지 확인하세요. 원본을 삭제하려면 저장한 파일을 선택한 뒤 아래 버튼을 누르세요. 파일 확인은 이 기기에서만 진행되며 서버에 업로드하지 않습니다.</p>'
+      +'<a data-save class="inline-block px-4 py-2 rounded-lg bg-indigo-700 text-white font-bold">PDF 저장</a><label class="block mt-4 mb-3 text-sm">저장한 PDF 선택<input data-file class="block max-w-full mt-1" type="file" accept=".pdf,application/pdf"></label>'
+      +'<p data-status role="status" class="text-sm mb-3"></p><div class="flex flex-wrap gap-2"><button type="button" data-close class="px-3 py-2 rounded-lg border">원본 유지하고 닫기</button><button type="button" data-delete disabled class="px-3 py-2 rounded-lg bg-red-700 text-white disabled:opacity-50">저장 확인 및 원본 삭제</button></div>';
+    const url=URL.createObjectURL(blob), link=dialog.querySelector('[data-save]'), input=dialog.querySelector('[data-file]');
+    const status=dialog.querySelector('[data-status]'), remove=dialog.querySelector('[data-delete]'), close=dialog.querySelector('[data-close]');
+    let busy=false;
+    link.href=url;link.download='기숙사_입사_서약서_'+String(data.name||'학생').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_')+'.pdf';
+    input.onchange=function(){remove.disabled=!input.files.length||busy;status.textContent='';};
+    close.onclick=function(){if(!busy)dialog.close();};
+    dialog.addEventListener('cancel',function(e){if(busy)e.preventDefault();});
+    dialog.addEventListener('close',function(){dialog.remove();setTimeout(function(){URL.revokeObjectURL(url);},60000);},{once:true});
+    remove.onclick=async function(){
+      if(busy||!input.files.length)return;
+      busy=true;remove.disabled=true;close.disabled=true;input.disabled=true;status.textContent='저장한 파일과 서버 원본을 확인하는 중입니다.';
+      try{await archiveVerifiedPledge(data,original,user,blob,input.files[0]);}
+      catch(e){status.textContent=e.message||'삭제를 확인하지 못했습니다. 목록에서 다시 확인해 주세요.';busy=false;remove.disabled=false;close.disabled=false;input.disabled=false;return;}
+      dialog.close();
+      if(window._agreementListCache)window._agreementListCache=window._agreementListCache.filter(function(a){return a.id!==data.id;});
+      if(typeof window.renderAgreementList==='function')window.renderAgreementList();
+      if(typeof debouncedRender==='function')debouncedRender();
+      showToast('저장한 PDF를 확인했고 서버 원본을 삭제했습니다. 제출 확인 기록은 유지됩니다.','success');
+    };
+    document.body.appendChild(dialog);dialog.showModal();
+  }
   const _pledgePatchedDownload = async function(idOrData){
   try {
-    // === 학생 데이터 확보 ===
-    let data = idOrData;
-    if (typeof idOrData === "string") {
-      // 1) 캐시에서 먼저 찾기 (id 또는 name 일치)
-      const cache = window._agreementListCache || [];
-      data = cache.find(x => x.id === idOrData || x.name === idOrData);
-
-      // 2) 캐시 miss면 Firestore에서 직접 조회
-      if (!data && typeof firebase !== "undefined" && firebase.firestore) {
-        try {
-          const doc = await firebase.firestore()
-            .collection("dormitoryAgreements").doc(idOrData).get();
-          if (doc.exists) data = { id: doc.id, ...doc.data() };
-        } catch(err){
-          console.warn("[pledge] Firestore 조회 실패:", err);
-        }
-      }
-
-      if (!data) {
-        alert("학생 데이터를 찾을 수 없습니다: " + idOrData);
-        return;
-      }
-    }
-
+    const user=pledgeAdminUser();if(!user)return;
+    const docId=typeof idOrData==='string'?idOrData:idOrData&&idOrData.id;
+    if(!docId)throw Error('신청서 문서 번호를 확인할 수 없습니다.');
+    const snapshot=await db.collection('dormitoryAgreements').doc(docId).get({source:'server'});
+    if(pledgeAdminUser()!==user)return;
+    if(!snapshot.exists)throw Error('서버에 출력할 서약서 원본이 없습니다.');
+    const original=pledgeSnapshotKey(snapshot.data());
+    const data=Object.assign({},snapshot.data(),{id:snapshot.id});
     if (!PLEDGE_TEMPLATE_B64 || PLEDGE_TEMPLATE_B64.length < 1000){
       alert("서약서 템플릿이 삽입되지 않았습니다.");
       return;
@@ -22870,20 +22891,7 @@ const dd = String(today.getDate());
 
       const pdfBytes = await pdfDoc.save();
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      var _pw=window.open(url, "_blank");
-       if(_pw){
-         try{
-           var archive=db.batch(), receiptName=data.name||data.id;
-           archive.set(db.collection('agreementCompleted').doc(receiptName),{name:receiptName,submittedAt:data.submittedAt||data.submittedDate||new Date().toISOString()});
-           archive.delete(db.collection('dormitoryAgreements').doc(data.id));
-           await archive.commit();
-            if(window._agreementListCache){window._agreementListCache=window._agreementListCache.filter(function(a){return a.id!==data.id});}
-            if(typeof window.renderAgreementList==='function')window.renderAgreementList();
-           if(typeof debouncedRender==='function')debouncedRender();
-           showToast('PDF 다운로드 완료 — 서버에서 서약서를 삭제했습니다','success');
-         }catch(_delE){console.warn('[pledge] 서버 삭제 실패:',_delE);showToast('PDF 다운로드는 완료됐지만 서약서 원본은 서버에 남아 있습니다.','warning');}
-       }
+      if(pledgeAdminUser()===user)showPledgeSaveDialog(data,blob,user,original);
     } catch(e){
       console.error("[downloadAgreementPdf] error:", e);
       alert("서약서 PDF 생성 실패: " + e.message);
@@ -24571,7 +24579,7 @@ async function removeCustomHoliday(date){
     openModal('<div class="p-6" style="max-height:80vh;overflow-y:auto">'
       +'<h3 style="font-size:20px;font-weight:900;color:#111827;margin-bottom:4px"><i class="fas fa-file-signature" style="color:#4338ca;margin-right:8px"></i>기숙사 입사 서약서 및 개인정보 수집·이용 동의서</h3>'
       +'<p style="font-size:13px;color:#6b7280;margin-bottom:14px">'+escapeHtml(name)+' · '+escapeHtml(dept)+(room?' · '+escapeHtml(room)+'호':'')+'</p>'
-      +'<div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#3730a3;margin-bottom:14px">주소·연락처·건강정보는 관리자가 <b>PDF로 내려받을 때 서버에서 즉시 삭제</b>되고 종이로만 보관됩니다. 서명은 출력물에 직접 하시면 됩니다.</div>'
+       +'<div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#3730a3;margin-bottom:14px">주소·연락처·건강정보가 담긴 서버 원본은 관리자가 <b>저장한 PDF를 확인하고 삭제할 때</b> 제거됩니다. 서명은 출력물에 직접 하시면 됩니다.</div>'
       +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
       +_fld('출생연도','agrBirth',by,'number')
       +_fld('휴대전화','agrMobile','예: 010-1234-5678')
@@ -24587,7 +24595,7 @@ async function removeCustomHoliday(date){
       +'<div style="margin-top:10px"><label style="display:block;font-size:13px;font-weight:700;color:#374151;margin-bottom:4px">건강 상태</label>'
       +'<select id="agrHealth" style="width:100%;padding:12px 14px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;font-size:15px"><option>건강</option><option>보통</option><option>허약</option><option>지병</option></select></div>'
       +'<div style="margin-top:10px">'+_fld('건강 특이사항 (선택)','agrHealthNotes','복용약물·알레르기 포함 기재')+'</div>'
-      +'<label style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:13px;color:#374151;cursor:pointer"><input type="checkbox" id="agrConsent" style="margin-top:2px"><span>상기 본인은 기숙사생으로서 생활지도 규칙을 준수하고, 교육 훈련에 매진하며, 제반 지시사항을 성실히 따를 것과 학생 상호 간의 예절을 지키고, 학생의 품위를 잃지 않도록 노력하며, 규칙위반·시설물 파손과 그에 따른 사고, 호실 내 청결 유지 등 손해 발생에 대해서는 본인이 책임질 것을 서약하며, 개인정보 수집·이용(관리 목적, 다운로드 후 즉시 파기)에 동의합니다.</span></label>'
+       +'<label style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:13px;color:#374151;cursor:pointer"><input type="checkbox" id="agrConsent" style="margin-top:2px"><span>상기 본인은 기숙사생으로서 생활지도 규칙을 준수하고, 교육 훈련에 매진하며, 제반 지시사항을 성실히 따를 것과 학생 상호 간의 예절을 지키고, 학생의 품위를 잃지 않도록 노력하며, 규칙위반·시설물 파손과 그에 따른 사고, 호실 내 청결 유지 등 손해 발생에 대해서는 본인이 책임질 것을 서약하며, 개인정보 수집·이용(관리 목적, PDF 저장 확인 후 서버 원본 파기)에 동의합니다.</span></label>'
       +'<div style="display:flex;gap:10px;margin-top:16px"><button onclick="closeModal()" style="flex:1;padding:13px;background:#f1f5f9;color:#475569;border:none;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer">취소</button>'
       +'<button onclick="window.ApplicationDocs.submitAgreement(\''+safeAttr(name)+'\',\''+safeAttr(dept)+'\')" style="flex:2;padding:13px;background:#4338ca;color:#fff;border:none;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer">제출</button></div>'
       +'</div>');
