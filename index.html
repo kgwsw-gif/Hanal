@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v10.11</title>
+    <title>화성캠 행복관 인원관리 v10.13</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -5775,7 +5775,7 @@ async function findResignApplication(request){
     if(linked.docs.length===1&&matchesResignApplication(linked.docs[0].data(),request,false)){
         return {ref:col.doc(linked.docs[0].id),data:linked.docs[0].data()};
     }
-    return {ref:null,message:linked.docs.length>1?'같은 신청 번호의 원본이 여러 건입니다.':snap.exists||linked.docs.length?'저장된 원본이 이 대기 신청과 일치하지 않습니다.':'기본 저장 위치에 신청서 원본이 없습니다.'};
+    return {ref:null,lookup:{primary:snap.exists?'있음 (불일치)':'없음',linked:linked.docs.length>=2?'2건 이상':String(linked.docs.length)+'건'},message:linked.docs.length>1?'같은 신청 번호의 원본이 여러 건입니다.':snap.exists||linked.docs.length?'저장된 원본이 이 대기 신청과 일치하지 않습니다.':'기본 저장 위치에 신청서 원본이 없습니다.'};
 }
 async function commitResignation(dept,name,request,reason,orphanOnly){
     var now=new Date().toISOString(), day=getCurrentDate();
@@ -6025,7 +6025,7 @@ async function submitResign(dept,name,resignDate,reason,address,phone,commute){
         if(prior.exists)throw Error(prior.data().status==='approved'?'이전 신청서의 PDF 출력이 남아 있습니다. 관리자에게 문의해 주세요.':'저장된 신청서가 있습니다. 관리자에게 확인해 주세요.');
         batch.set(db.collection('resignRequests').doc(docId),{
             department:dept,name:name,reason:reason,resignDate:resignDate,
-            status:'pending',createdAt:created,applicationRequired:true
+            status:'pending',createdAt:created,applicationRequired:true,applicationWriteMode:'atomic-v10.12'
         });
         var application={requestId:docId,department:dept,name:name,room:room,address:address||'',phone:phone||'',reason:reason,resignDate:resignDate,createdAt:created,status:'pending'};
         if(commute)application.commute=commute;
@@ -7498,6 +7498,13 @@ function renderDeptOrderModalContent(){
   modal.innerHTML = html;
   document.body.appendChild(modal);
 }
+async function assertNoPendingResignForRename(dept,name){
+  // 서버의 대기 신청으로 확인한다. 조회 실패 시에도 변경을 진행하지 않는다.
+  var snap=await db.collection('resignRequests').where('department','==',dept).get({source:'server'});
+  if(snap.docs.some(function(doc){var r=doc.data();return r.status==='pending'&&(!name||r.name===name);})){
+    throw Error('승인 대기 중인 퇴사 신청이 있습니다. 신청을 먼저 처리한 뒤 변경해 주세요.');
+  }
+}
 async function renameDepartment(oldName, newNameArg){
   var newName = (typeof newNameArg === 'string' && newNameArg.length > 0) ? newNameArg : prompt('"' + oldName + '" 학과의 새 이름을 입력하세요:', oldName);
   if(newName === null) return;  // 취소
@@ -7509,6 +7516,7 @@ async function renameDepartment(oldName, newNameArg){
   if(!confirm('학과명 변경:\n\n"' + oldName + '" → "' + newName + '"\n\n관련 학생 정보(호실/비밀번호/사진/차량번호)의 학과 정보도 함께 변경됩니다. 계속하시겠습니까?')) return;
   
   try {
+    await assertNoPendingResignForRename(oldName);
     showToast('학과명 변경 중...', 'info');
     
         // 1. 해당 학과 소속 학생 목록 확보 (Firestore 직접 조회 + 캐시 fallback)
@@ -11206,6 +11214,7 @@ async function updateStudentName(){
         '• 학생 명단<br>• 호실 정보<br>• 비밀번호<br>• 학과대표 (해당 시)',
         async function(){
             try{
+                await assertNoPendingResignForRename(dept,oldName);
                 showToast('이름 변경 중...','info');
                 
                 // 1. 기존 데이터 가져오기
@@ -11308,23 +11317,7 @@ async function updateStudentName(){
                     if(count2 > 0) await outBatch.commit();
                 }
                 
-                // 8. 퇴사 신청 업데이트
-                var resignSnap = await db.collection('resignRequests')
-                    .where('name','==',oldName)
-                    .where('department','==',dept)
-                    .get();
-                if(!resignSnap.empty){
-                    var resignBatch = db.batch();
-                    resignSnap.docs.forEach(function(doc){
-                        var data = doc.data();
-                        var newDocId = dept + '_' + newName;
-                        resignBatch.set(db.collection('resignRequests').doc(newDocId),
-                            Object.assign({}, data, {name: newName, updatedAt: new Date().toISOString()})
-                        );
-                        resignBatch.delete(doc.ref);
-                    });
-                    await resignBatch.commit();
-                }
+                // [v10.13] 퇴사 접수·승인 이력은 접수 당시 이름과 신청 번호를 보존한다.
                 
                 // 9. 냉난방 신청 업데이트
                 var hvacSnap = await db.collection('hvacRequests')
@@ -24665,15 +24658,23 @@ async function removeCustomHoliday(date){
   };
 
   // ---- 미리보기 (보기 전용 — 삭제 없음) [v9.57] ----
+  function resignPreviewDiagnosis(record,lookup){
+    var marker=record&&record.applicationRequired;
+    var mode=record&&record.applicationWriteMode;
+    var entry=mode==='atomic-v10.12'&&marker===true?'접수와 원본 동시 저장 (v10.12 방식)':marker===true?'원본 필수 표시 있음 (접수 버전 미기록)':'원본 필수 표시 없음 (접수 경로 미확인)';
+    var advice=mode==='atomic-v10.12'&&marker===true?'이 방식은 접수와 원본을 한 번에 저장합니다. 원본이 계속 조회되지 않으면 접수 이후의 삭제·변경 기록을 확인해야 합니다.':marker===true?'원본 필수 신청으로 기록돼 있지만, 이 접수 기록만으로 최초 저장 성공이나 이후 삭제 여부를 확정할 수 없습니다.':'원본을 함께 저장했는지 확인할 표시가 없습니다. 이전 접수 방식일 수 있지만, 이 정보만으로 원인을 확정할 수 없습니다.';
+    return '<details open style="margin-top:20px;padding:12px;border:1px solid #d1d5db;border-radius:8px"><summary style="cursor:pointer;font-weight:bold">원본 조회 점검</summary><ul><li>접수 방식: '+escapeHtml(entry)+'</li><li>기본 위치 원본: '+escapeHtml(lookup.primary)+'</li><li>신청 번호 검색: '+escapeHtml(lookup.linked)+'</li></ul><p>'+escapeHtml(advice)+'</p></details>';
+  }
   window.previewResignApp = async function(requestId){
     var user=resignAppAdmin();if(!user)return;
     var req=resignRequests.find(function(r){return r.id===requestId&&r.status==='pending';});
     if(!req){showToast('대기 중인 퇴사 신청을 찾을 수 없습니다','warning');return;}
     var w=window.open('','_blank');
     if(!w){showToast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요','warning');return}
-    var data=null, note='';
+    var data=null, note='', diagnosis='';
     try{
       var source=await findResignApplication(req);data=source.data||null;note=source.message||'';
+      if(!data&&source.lookup)diagnosis=resignPreviewDiagnosis(req,source.lookup);
     }catch(e){note='신청서 원본 조회 실패 — '+resignAppError(e);}
     if(resignAppAdmin()!==user){w.close();return;}
     if(w.closed)return;
@@ -24682,7 +24683,7 @@ async function removeCustomHoliday(date){
       if(!pending){w.close();showToast('신청 상태가 변경되었습니다. 목록에서 다시 확인해 주세요.','warning');return;}
       var line=function(label,value){return '<dt style="font-weight:bold;margin-top:12px">'+label+'</dt><dd style="margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHtml(String(value||'—'))+'</dd>';};
       var help=note==='기본 저장 위치에 신청서 원본이 없습니다.'?'<p>학생 화면의 ‘퇴사 신청 중 → 신청서 원본 확인·보완’에서 기존 신청에 원본만 보완한 뒤, 관리자 화면에서 미리보기를 다시 열어 주세요.</p>':'';
-      w.document.write('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>퇴사 신청 접수 요약</title><body style="font-family:sans-serif;padding:24px;max-width:640px;margin:auto"><h1>퇴사 신청 접수 요약</h1><p role="status" style="color:#92400e">'+escapeHtml(note)+' 아래 내용은 접수 기록이며 정식 신청서 원본이나 출력용 PDF가 아닙니다.</p>'+help+'<dl>'+line('이름',pending.name)+line('학과',pending.department)+line('퇴사 희망일',_kstDay(pending.resignDate))+line('퇴사 사유',pending.reason)+'</dl></body></html>');
+      w.document.write('<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>퇴사 신청 접수 요약</title><body style="font-family:sans-serif;padding:24px;max-width:640px;margin:auto"><h1>퇴사 신청 접수 요약</h1><p role="status" style="color:#92400e">'+escapeHtml(note)+' 아래 내용은 접수 기록이며 정식 신청서 원본이나 출력용 PDF가 아닙니다.</p>'+help+'<dl>'+line('이름',pending.name)+line('학과',pending.department)+line('퇴사 희망일',_kstDay(pending.resignDate))+line('퇴사 사유',pending.reason)+'</dl>'+diagnosis+'</body></html>');
       w.document.close();return;
     }
     if(!resignRequests.some(function(r){return r.id===requestId&&r.status==='pending';})){w.close();showToast('신청 상태가 변경되었습니다. 목록에서 다시 확인해 주세요.','warning');return;}
