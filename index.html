@@ -12,6 +12,7 @@
   ✅ 개인정보처리방침 모달 구현 및 보유기간 세분화
   ✅ [v10.14] 신청서 원본이 없어도 확인 후 승인 가능 (원본 없이 처리 기록)
   ✅ [v10.15] PDF 저장 후 파일 선택 없이 원본 삭제 (저장 완료 확인)
+  ✅ [v10.94] 메뉴제어에 '입사 신청 서약서 로그인 시 자동 표시' on/off 추가 (기본 켜짐)
   ✅ [v10.93] 버튼 호버 미리보기(hoverPreviewBox) 기능 완전 제거
   ✅ [v10.92] 입사자·퇴사자 조회 및 이력 패널의 우상단 × 버튼 삭제(하단 닫기만 유지)
   ✅ [v10.91] 이력 X를 모달과 동일한 ×(text-2xl) 글자로 교체
@@ -93,7 +94,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v10.93</title>
+    <title>화성캠 행복관 인원관리 v10.94</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4906,6 +4907,7 @@ function studentNeedsInitialPasswordChange(authResult,password){
 var studentLoginSequence=0;
 var studentAgreementState=null;
 function studentAgreementCard(){
+  if(menuControlSettings&&menuControlSettings.showAgreementOnLogin===false)return '';
   var s=studentAgreementState;
   if(!s||s.sequence!==studentLoginSequence||s.name!==currentStudent||currentMode!=='student')return '';
   if(s.status!=='required'&&s.status!=='error')return '';
@@ -4920,7 +4922,7 @@ function retryStudentAgreement(){
 async function afterStudentLogin(name){
   var sequence=++studentLoginSequence;
   var sameSession=function(){return sequence===studentLoginSequence&&currentMode==='student'&&currentStudent===name;};
-  var opened=window.checkAgreementSubmit?await window.checkAgreementSubmit(name,sameSession):false;
+  var opened=(!(menuControlSettings&&menuControlSettings.showAgreementOnLogin===false))&&window.checkAgreementSubmit?await window.checkAgreementSubmit(name,sameSession):false;
   if(!sameSession())return;
   var showNotice=function(){if(sameSession()&&typeof checkVacationNotice==='function')checkVacationNotice(false);};
   var modal=document.getElementById('modalSystem');
@@ -5010,7 +5012,7 @@ async function replyToAdminMessage(msgId){openInputModal('답변하기',[{label:
 var isOfficeLoggedIn=false;
 var officePassword='';/* [SEC-FIX] 기본 비밀번호 제거 */
 var hvacMode='heating';
-function loadMenuControl(){db.collection('settings').doc('menuControl').onSnapshot(function(doc){if(doc.exists){var data=doc.data();if(window._menuSaveAt&&Date.now()-window._menuSaveAt<30000&&data.showMealRequest!==undefined&&data.showMealRequest!==menuControlSettings.showMealRequest){if(data.showMealRequest===false&&menuControlSettings.showMealRequest===true&&!window._menuRestoreBusy){window._menuRestoreBusy=true;setTimeout(function(){db.collection('settings').doc('menuControl').set({showMealRequest:true},{merge:true}).then(function(){window._menuRestoreBusy=false;showToast('메뉴 설정이 자동 복원되었습니다','info');})['catch'](function(){window._menuRestoreBusy=false;});},500);}return;}menuControlSettings.showOfficeMenu=data.showOfficeMenu===true;menuControlSettings.showHvacTab=data.showHvacTab===true;menuControlSettings.showLeaderMessage=data.showLeaderMessage!==undefined?data.showLeaderMessage:true;menuControlSettings.showFacilityRequest=data.showFacilityRequest!==undefined?data.showFacilityRequest:true;menuControlSettings.showAccessRequest=data.showAccessRequest!==undefined?data.showAccessRequest:true;menuControlSettings.showLotteryEvent=data.showLotteryEvent!==undefined?data.showLotteryEvent:true;menuControlSettings.showUnsubmittedAlert=data.showUnsubmittedAlert!==undefined?data.showUnsubmittedAlert:true;menuControlSettings.showOutingRequest=data.showOutingRequest!==undefined?data.showOutingRequest:true;menuControlSettings.showVehicleNumber=data.showVehicleNumber!==undefined?data.showVehicleNumber:true;menuControlSettings.showPenaltySystem=data.showPenaltySystem!==undefined?data.showPenaltySystem:true;menuControlSettings.showDormDocuments=data.showDormDocuments!==undefined?data.showDormDocuments:true;menuControlSettings.showMealRequest=data.showMealRequest!==undefined?data.showMealRequest:true;window._staffRooms=data.staffRooms||['322'];if(Array.isArray(data.staffRooms)&&(data.staffRooms.length>1||data.staffRooms.some(function(x){return typeof x==='object'})))window._secKeepStaffRooms=data.staffRooms;window._repairRooms=data.repairRooms||[]}applyMenuControl();if(_loaded)debouncedRender()});db.collection('settings').doc('mealControl').onSnapshot(function(doc){mealControlState=doc.exists?(doc.data()||{}):{};if(!mealControlState.meals||!mealControlState.meals.length)mealControlState.meals=['아침','점심','저녁'];if(!Array.isArray(mealControlState.days))mealControlState.days=[];if(typeof mealControlState.memo!=='string')mealControlState.memo='';if(_loaded)debouncedRender()})}
+function loadMenuControl(){db.collection('settings').doc('menuControl').onSnapshot(function(doc){if(doc.exists){var data=doc.data();if(window._menuSaveAt&&Date.now()-window._menuSaveAt<30000&&data.showMealRequest!==undefined&&data.showMealRequest!==menuControlSettings.showMealRequest){if(data.showMealRequest===false&&menuControlSettings.showMealRequest===true&&!window._menuRestoreBusy){window._menuRestoreBusy=true;setTimeout(function(){db.collection('settings').doc('menuControl').set({showMealRequest:true},{merge:true}).then(function(){window._menuRestoreBusy=false;showToast('메뉴 설정이 자동 복원되었습니다','info');})['catch'](function(){window._menuRestoreBusy=false;});},500);}return;}menuControlSettings.showOfficeMenu=data.showOfficeMenu===true;menuControlSettings.showHvacTab=data.showHvacTab===true;menuControlSettings.showLeaderMessage=data.showLeaderMessage!==undefined?data.showLeaderMessage:true;menuControlSettings.showFacilityRequest=data.showFacilityRequest!==undefined?data.showFacilityRequest:true;menuControlSettings.showAccessRequest=data.showAccessRequest!==undefined?data.showAccessRequest:true;menuControlSettings.showLotteryEvent=data.showLotteryEvent!==undefined?data.showLotteryEvent:true;menuControlSettings.showUnsubmittedAlert=data.showUnsubmittedAlert!==undefined?data.showUnsubmittedAlert:true;menuControlSettings.showOutingRequest=data.showOutingRequest!==undefined?data.showOutingRequest:true;menuControlSettings.showVehicleNumber=data.showVehicleNumber!==undefined?data.showVehicleNumber:true;menuControlSettings.showPenaltySystem=data.showPenaltySystem!==undefined?data.showPenaltySystem:true;menuControlSettings.showDormDocuments=data.showDormDocuments!==undefined?data.showDormDocuments:true;menuControlSettings.showAgreementOnLogin=data.showAgreementOnLogin!==undefined?data.showAgreementOnLogin:true;menuControlSettings.showMealRequest=data.showMealRequest!==undefined?data.showMealRequest:true;window._staffRooms=data.staffRooms||['322'];if(Array.isArray(data.staffRooms)&&(data.staffRooms.length>1||data.staffRooms.some(function(x){return typeof x==='object'})))window._secKeepStaffRooms=data.staffRooms;window._repairRooms=data.repairRooms||[]}applyMenuControl();if(_loaded)debouncedRender()});db.collection('settings').doc('mealControl').onSnapshot(function(doc){mealControlState=doc.exists?(doc.data()||{}):{};if(!mealControlState.meals||!mealControlState.meals.length)mealControlState.meals=['아침','점심','저녁'];if(!Array.isArray(mealControlState.days))mealControlState.days=[];if(typeof mealControlState.memo!=='string')mealControlState.memo='';if(_loaded)debouncedRender()})}
 
 async function loadOfficePassword(){/* [SEC-FIX] 사무실 비밀번호는 클라이언트로 내려받지 않음 */}
 async function saveOfficePassword(newPw){try{await window._pwApi({action:'adminSetSecret',key:'officeControl',newPassword:newPw});showToast('운영사무실 비밀번호 변경 완료','success')}catch(e){showToast('저장 실패: '+window._pwApiErr(e),'error')}}
@@ -10472,6 +10474,7 @@ function _buildMenuControlHTML(){
     +_menuToggleRow('fa-gavel text-red-500','벌점 관리 시스템','togglePenaltySystem')
     +_menuToggleRow('fa-folder-open text-blue-400','기숙사 문서 안내','toggleDormDocuments')
     +_menuToggleRow('fa-utensils text-emerald-500','식사 신청','toggleMealRequest')
+    +_menuToggleRow('fa-file-signature text-indigo-500','입사 신청 서약서 (로그인 시 자동 표시)','toggleAgreementOnLogin')
 
     +'<div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-2xl"><h4 class="font-bold text-blue-700 mb-3"><i class="fas fa-folder-open text-blue-500 mr-1"></i> 기숙사 문서 관리</h4><div id="dormDocAdminArea"></div><button onclick="showAddDocumentModal()" class="w-full py-3 bg-info-500 text-white rounded-xl font-bold text-sm btn-press mt-2"><i class="fas fa-plus mr-1"></i>문서 등록</button></div>'
     +'<div class="mt-4 p-4 bg-purple-50 rounded-xl border border-purple-200"><div class="font-bold text-purple-700 mb-2"><i class="fas fa-user-shield mr-1"></i>관계자 호실 관리</div><div class="text-sm text-gray-600 mb-2">입실률·통계에서 제외됩니다</div><div id="staffRoomList" class="flex flex-wrap gap-2 mb-2"></div><div class="flex gap-2"><input type="text" id="newStaffRoom" placeholder="호실번호" class="w-20 px-3 py-2 border-2 border-purple-200 rounded-lg text-sm" style="font-size:16px"><input type="text" id="newStaffName" placeholder="이름" class="flex-1 px-3 py-2 border-2 border-purple-200 rounded-lg text-sm" style="font-size:16px"><input type="text" id="newStaffTitle" placeholder="직책" class="flex-1 px-3 py-2 border-2 border-purple-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addStaffRoom()" class="px-4 py-2 bg-purple-500 text-white rounded-lg text-sm font-bold">추가</button></div></div>'
@@ -10485,7 +10488,7 @@ function _buildMenuControlHTML(){
     +'<label class="flex items-center gap-3 cursor-pointer p-2 rounded-xl hover:bg-white"><input type="radio" name="submitMode" value="auto" '+(submitMode==='auto'?'checked':'')+' onchange="saveSubmitMode(this.value)" class="w-4 h-4"><span class="text-sm font-medium text-gray-700">자동 (금~일, 공휴일 전날~공휴일만)</span></label>'
     +'</div></div>';
 }
-function _menuToggleRow(icon,label,id){var _mv=menuControlSettings&&menuControlSettings[({toggleOfficeMenu:'showOfficeMenu',toggleHvacTab:'showHvacTab',toggleLeaderMessage:'showLeaderMessage',toggleFacilityRequest:'showFacilityRequest',toggleUnsubmittedAlert:'showUnsubmittedAlert',toggleOutingRequest:'showOutingRequest',toggleAccessRequest:'showAccessRequest',toggleLotteryEvent:'showLotteryEvent',toggleMealRequest:'showMealRequest',toggleVehicleNumber:'showVehicleNumber',togglePenaltySystem:'showPenaltySystem',toggleDormDocuments:'showDormDocuments'}[id]||'')];
+function _menuToggleRow(icon,label,id){var _mv=menuControlSettings&&menuControlSettings[({toggleOfficeMenu:'showOfficeMenu',toggleHvacTab:'showHvacTab',toggleLeaderMessage:'showLeaderMessage',toggleFacilityRequest:'showFacilityRequest',toggleUnsubmittedAlert:'showUnsubmittedAlert',toggleOutingRequest:'showOutingRequest',toggleAccessRequest:'showAccessRequest',toggleLotteryEvent:'showLotteryEvent',toggleMealRequest:'showMealRequest',toggleVehicleNumber:'showVehicleNumber',togglePenaltySystem:'showPenaltySystem',toggleDormDocuments:'showDormDocuments',toggleAgreementOnLogin:'showAgreementOnLogin'}[id]||'')];
     return '<div class="flex items-center justify-between p-3 bg-white rounded-xl border"><span class="font-semibold text-gray-700"><i class="fas '+icon+' mr-2"></i>'+label+'</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="'+id+'" class="sr-only peer" onchange="saveMenuControl()"'+(_mv===true?' checked':'')+'><div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-primary-500 after:content-[\'\'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div></label></div>';
 }
 
@@ -25904,6 +25907,22 @@ window._secReloadAll=function(){try{(window._secReloaders||[]).forEach(function(
 
 
 
+
+<script>
+/* [v10.94] 입사 신청 서약서 자동 표시 on/off 저장 (settings/menuControl.showAgreementOnLogin) */
+(function(){
+  function _saveAgr(){
+    var el=document.getElementById('toggleAgreementOnLogin'); if(!el)return;
+    var v=!!el.checked; menuControlSettings.showAgreementOnLogin=v; window._menuSaveAt=Date.now();
+    db.collection('settings').doc('menuControl').set({showAgreementOnLogin:v},{merge:true}).then(function(){
+      if(typeof showToast==='function')showToast('입사 신청 서약서 자동 표시: '+(v?'켜짐':'꺼짐'),'success');
+    })['catch'](function(e){console.error('agreement toggle save',e);});
+  }
+  document.addEventListener('change',function(e){
+    if(e.target&&e.target.id==='toggleAgreementOnLogin')setTimeout(_saveAgr,0);
+  });
+})();
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 <script>
