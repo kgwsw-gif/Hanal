@@ -64,7 +64,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v10.49</title>
+    <title>화성캠 행복관 인원관리 v10.32</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -507,16 +507,11 @@ box-shadow:inset 3px 0 0 0 #1f2937 !important;
 #adminSettingsTab .select-none:is([onclick*="toggleManageSection"],[onclick*="_submitRankOpen"],[onclick*="_agreementSubmitOpen"],[onclick*="_penaltyAdminOpen"]):not([onclick*="sec-ops-hub"]):not([onclick*="sec-manage-root"]):not([onclick*="sec-super"]):not([onclick*="sec-sound"]):has(+ div:not([style*="none"])) i[class*="fa-chevron"]{color:#1f2937 !important;}
 </style>
 <style>
-/* [v10.40] 조회·통계 바 크기 확대 + ∨ 중앙 하단 (구조 변경 없이 CSS만) */
-div[onclick*="sec-stats-hub"]{padding:3px 10px !important;text-align:center !important;position:relative !important;}
-div[onclick*="sec-stats-hub"] i.fa-chart-line{font-size:16px !important;margin-bottom:0 !important;}
-div[onclick*="sec-stats-hub"] .text-lg{font-size:22px !important;line-height:1.15 !important;}
-#secIcon-sec-stats-hub{display:block !important;margin:6px auto 0 !important;font-size:12px !important;text-align:center !important;}
-</style>
-<style>
-/* [v10.44] ∨ 위치 고정 */
-#secIcon-sec-stats-hub{position:static !important;right:auto !important;left:auto !important;float:none !important;transform:none !important;display:block !important;margin:0 auto !important;font-size:10px !important;}
-div[onclick*="sec-stats-hub"] > div:last-child{width:100% !important;text-align:center !important;display:block !important;}
+/* [v10.54] 조회·통계: CSS만으로 세로 정렬·크기 조정 (마크업 변경 없음) */
+div[onclick*="sec-stats-hub"]{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:1px !important;padding:6px 10px !important;text-align:center !important;}
+div[onclick*="sec-stats-hub"] h2{font-size:22px !important;line-height:1.15 !important;margin:0 !important;}
+div[onclick*="sec-stats-hub"] h2 i{font-size:16px !important;margin-right:5px !important;}
+#secIcon-sec-stats-hub{font-size:10px !important;margin:0 !important;}
 </style>
 </head>
 <body class="min-h-screen">
@@ -9805,7 +9800,7 @@ if(isWeekendOrHoliday(currentDate)){var autoData=getAutoOutSubmissions(currentDa
     var _downloadBox = '<div class="grid grid-cols-2 gap-2 mt-4"><button onclick="downloadExcel()" class="bg-white border-2 border-surface-200 text-gray-600 px-4 py-4 rounded-xl font-bold text-base btn-press flex items-center justify-center gap-2"><i class="fas fa-download"></i> 날짜 다운로드</button><button onclick="downloadAllData()" class="bg-white border-2 border-surface-200 text-gray-600 px-4 py-4 rounded-xl font-bold text-base btn-press flex items-center justify-center gap-2"><i class="fas fa-chart-bar"></i> 전체 다운로드</button></div>';
     var _hubOpen = (manageSectionState['sec-stats-hub']===true);
     return '<div style="'+_hideWhenRoom+'"><div style="display:contents">'
-      +'<div class="mt-4"><div class="text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_hubOpen?'bg-primary-50 border border-primary-200':'bg-surface-50 border border-surface-200')+'" onclick="toggleManageSection(\'sec-stats-hub\')" style="margin:6px 0;padding:10px;border-radius:16px"><i class="fas fa-chart-line '+(_hubOpen?'text-primary-500':'text-gray-500')+' text-2xl mb-1"></i><div class="text-lg font-bold '+(_hubOpen?'text-primary-600':'text-gray-700')+'">조회·통계</div><div style="text-align:center;width:100%;margin-top:6px"><i id="secIcon-sec-stats-hub" class="fas '+(_hubOpen?'fa-chevron-up':'fa-chevron-down')+' '+(_hubOpen?'text-primary-400':'text-gray-400')+' mt-1" style="font-size:10px"></i></div></div>'
+      +'<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-6 mb-5"><div class="text-center cursor-pointer select-none" onclick="toggleManageSection(\'sec-stats-hub\')" style="margin:6px 0;padding:10px;border-radius:16px;background:#F8FAFC;border:1px solid #E5E7EB"><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-chart-line text-primary-500 text-2xl"></i> <span>조회·통계</span></h2><i id="secIcon-sec-stats-hub" class="fas '+(_hubOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>'
       +'<div id="sec-stats-hub" style="display:'+(_hubOpen?'block':'none')+'">'
       +'<div class="grid grid-cols-2 gap-2 mb-4 mt-4">'
       +'<button onclick="window._statsHubTab=(window._statsHubTab===\'course\'?null:\'course\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_sTab==='course'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-graduation-cap '+(_sTab==='course'?'text-indigo-600':'text-indigo-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_sTab==='course'?'text-primary-600':'text-gray-500')+'">교육과정</div></button>'
@@ -9815,7 +9810,7 @@ if(isWeekendOrHoliday(currentDate)){var autoData=getAutoOutSubmissions(currentDa
       +'<div style="display:'+(_sTab==='course'?'block':'none')+'">'+_courseHtml+'</div>'
       +'<div style="display:'+(_sTab==='history'?'block':'none')+'">'+_historyBox+'</div>'
       +'<div style="display:'+(_sTab==='period'?'block':'none')+'">'+_periodBox+'</div>'
-      +'</div>'       +'<div id="hubDlWrap" style="display:'+(_hubOpen?'block':'none')+'">'+_downloadBox+'</div>'+'</div></div>';
+      +'</div>'       +'<div id="hubDlWrap" style="display:'+(_hubOpen?'block':'none')+'">'+_downloadBox+'</div>'+'</div></div></div>';
   })()+
     accessHtml+'<div class="rounded-2xl shadow-card border border-surface-200 p-6 mb-5 animate-fade-up" style="background:rgba(255,255,255,0.3);backdrop-filter:blur(10px)">'+(allFem.length>0?'<div class="bg-white rounded-2xl shadow-card border border-pink-200 p-6 mb-5"><div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleAdminSection(\'female\')"><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-female text-pink-700"></i> 여자교육생 ('+allFem.length+'명)</h2><i class="fas '+(adminSectionOpen.female?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>'+(adminSectionOpen.female?'<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4"><div class="bg-success-50 rounded-2xl p-5 border border-success-100"><div class="font-bold text-success-700 text-base mb-3">현재 '+femStay.length+'명</div>'+(femStay.length>0?'<div class="space-y-1.5">'+femStay.slice().sort(function(a,b){return parseInt(window._secureData.getRoomNumber(a.name)||'999')-parseInt(window._secureData.getRoomNumber(b.name)||'999')}).map(function(s){return'<div class="bg-white px-4 py-2.5 rounded-xl text-sm flex items-center min-h-[52px]"><span class="font-medium cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><span class="text-gray-600 ml-2 text-xs">['+escapeHtml(s.dept)+']</span></div>'}).join('')+'</div>':'<div class="text-sm text-gray-600 text-center py-3">없음</div>')+'</div><div class="bg-warning-50 rounded-2xl p-5 border border-warning-100"><div class="font-bold text-warning-700 text-base mb-3">외박 '+femOut.length+'명</div>'+(femOut.length>0?'<div class="space-y-1.5">'+femOut.slice().sort(function(a,b){return parseInt(window._secureData.getRoomNumber(a.name)||'999')-parseInt(window._secureData.getRoomNumber(b.name)||'999')}).map(function(s){return'<div class="bg-white px-4 py-2.5 rounded-xl text-sm flex items-center min-h-[52px]"><span class="font-medium cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><span class="text-gray-600 ml-2 text-xs">['+escapeHtml(s.dept)+']</span></div>'}).join('')+'</div>':'<div class="text-sm text-gray-600 text-center py-3">없음</div>')+'</div><div class="bg-danger-50 rounded-2xl p-5 border border-danger-100"><div class="font-bold text-danger-700 text-base mb-3">미제출 '+femNot.length+'명</div>'+(femNot.length>0?'<div class="space-y-1.5">'+femNot.slice().sort(function(a,b){return parseInt(window._secureData.getRoomNumber(a.name)||'999')-parseInt(window._secureData.getRoomNumber(b.name)||'999')}).map(function(s){return'<div class="bg-white px-4 py-2.5 rounded-xl text-sm flex items-center min-h-[52px]"><span class="font-medium text-danger-700 cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><span class="text-gray-600 ml-2 text-xs">['+escapeHtml(s.dept)+']</span></div>'}).join('')+'</div>':'<div class="text-sm text-gray-600 text-center py-3">전원 완료</div>')+'</div></div>':'')+'</div>':'')+
     '<div id="staySection">'+(stayList.length>0?'<div class="bg-white rounded-2xl shadow-card border border-success-200 p-6 mb-5"><div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleAdminSection(\'stay\')"><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-check-circle text-success-700"></i> 현재 ('+stayList.length+'명)</h2><i class="fas '+(adminSectionOpen.stay?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>'+(adminSectionOpen.stay?'<div class="flex items-center justify-between mt-4 mb-4">'+renderSortToggle('stay')+'</div><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">'+sortByMode(stayList,'stay').map(function(s){return'<div class="bg-success-50 border border-success-100 rounded-xl px-4 py-2.5 flex items-center justify-between"><div class="flex-1 min-w-0"><span class="text-sm font-medium text-success-800 cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><div class="text-xs text-success-600 opacity-70">'+escapeHtml(s.department)+(staySortMode==='time'&&s.timestamp?' · '+escapeHtml(s.timestamp):'')+'</div></div><button onclick="deleteSubmission(\''+safeAttr(s.id)+'\',\''+safeAttr(s.name)+'\')" class="text-danger-400 hover:text-danger-600 flex-shrink-0 ml-2" style="font-size:10px"><i class="fas fa-times"></i></button></div>'}).join('')+'</div><button onclick="scrollToTop()" class="w-full mt-3 py-3 bg-surface-100 text-gray-500 rounded-xl font-bold text-sm btn-press"><i class="fas fa-arrow-up mr-1"></i> 맨 위로</button>':'')+'</div>':'')+'</div>'+
@@ -25856,10 +25851,23 @@ window._secReloadAll=function(){try{(window._secReloaders||[]).forEach(function(
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 
-
-
-
-
+<script>
+/* [v10.54] 조회·통계 카드만 월간 입퇴사현황 박스 안으로 이동 */
+(function(){
+  function moveHub(){
+    try{
+      var hub=document.getElementById('sec-stats-hub'); if(!hub) return;
+      var card=hub.parentNode; while(card&&!(card.classList&&card.classList.contains('mt-4'))) card=card.parentNode;
+      var mm=document.getElementById('sec-monthly-move'); if(!mm||!card) return;
+      var root=mm.parentNode; while(root&&!(root.classList&&root.classList.contains('mt-4'))) root=root.parentNode;
+      if(!root) return; var t=root.parentNode; if(!t) return;
+      if(card.parentNode!==t||card.previousElementSibling!==root){ t.insertBefore(card, root.nextSibling); }
+    }catch(e){}
+  }
+  document.addEventListener('DOMContentLoaded',function(){moveHub();setTimeout(moveHub,300);setTimeout(moveHub,1200);});
+  window.addEventListener('load',function(){moveHub();setTimeout(moveHub,600);});
+})();
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 <script>
