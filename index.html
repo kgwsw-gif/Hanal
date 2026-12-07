@@ -12,6 +12,7 @@
   ✅ 개인정보처리방침 모달 구현 및 보유기간 세분화
   ✅ [v10.14] 신청서 원본이 없어도 확인 후 승인 가능 (원본 없이 처리 기록)
   ✅ [v10.15] PDF 저장 후 파일 선택 없이 원본 삭제 (저장 완료 확인)
+  ✅ [v11.19] 전화번호 입력 자동 하이픈 포맷(010-1234-5678) 적용
   ✅ [v11.18] 흰 테두리 제거 + 박스 테두리에 부드러운 음영 적용
   ✅ [v11.17] 외곽 박스를 앱 표준 카드 클래스(bg-white)로 변경 → 다른 카드와 색 자동 일치
   ✅ [v11.16] 외곽 박스 색을 참조 이미지 실측값(#e4eae5)으로 교체
@@ -118,7 +119,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v11.18</title>
+    <title>화성캠 행복관 인원관리 v11.19</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -26027,4 +26028,39 @@ document.addEventListener('click',function(e){
   },50);
 },true);
 </script>
+<script>
+/* [v11.19] 전화번호 자동 하이픈 입력 (입사 서약서 / 퇴사 신청서) */
+(function(){
+  var IDS={rsPhone:1,agrMobile:1,agrGPhone:1};
+  function isPhone(el){
+    if(!el||el.tagName!=='INPUT') return false;
+    if(el.id&&IDS[el.id]) return true;
+    if(el.getAttribute('data-phone')==='1') return true;
+    if((el.getAttribute('type')||'')==='tel') return true;
+    if((el.getAttribute('placeholder')||'').indexOf('010-')>=0) return true;
+    return false;
+  }
+  function fmt(v){
+    var d=String(v==null?'':v).replace(/[^0-9]/g,'');
+    if(!d) return '';
+    d=d.slice(0,11);
+    if(d.indexOf('02')===0){
+      if(d.length<=2) return d;
+      if(d.length<=5) return d.slice(0,2)+'-'+d.slice(2);
+      if(d.length<=9) return d.slice(0,2)+'-'+d.slice(2,d.length-4)+'-'+d.slice(d.length-4);
+      return d.slice(0,2)+'-'+d.slice(2,6)+'-'+d.slice(6,10);
+    }
+    if(d.length<=3) return d;
+    if(d.length<=7) return d.slice(0,3)+'-'+d.slice(3);
+    return d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(d.length-4);
+  }
+  function apply(el){
+    var cur=el.value, next=fmt(cur);
+    if(next!==cur){ el.value=next; try{ el.setSelectionRange(next.length,next.length); }catch(e){} }
+  }
+  document.addEventListener('input',function(e){ var t=e.target; if(isPhone(t)) apply(t); },true);
+  document.addEventListener('blur',function(e){ var t=e.target; if(isPhone(t)) apply(t); },true);
+})();
+</script>
+
 </html>
