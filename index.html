@@ -10,6 +10,8 @@
   ✅ Firestore 22개 컬렉션 인증 규칙 적용 (request.auth != null)
   ✅ 학생 사진 파일명 무작위 ID 변환 (157개)
   ✅ 개인정보처리방침 모달 구현 및 보유기간 세분화
+  ✅ [v10.14] 신청서 원본이 없어도 확인 후 승인 가능 (원본 없이 처리 기록)
+  ✅ [v10.15] PDF 저장 후 파일 선택 없이 원본 삭제 (저장 완료 확인)
   ✅ 퇴사 승인 시 개인정보 완전 파기 (approveResign)
   ✅ 개별 학생 삭제 시 완전 파기 (deleteStudentAction)
   ✅ 기수 전환 시 완전 파기 (doResetNewTerm) + 강제 입력 안전장치
@@ -47,7 +49,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v10.13</title>
+    <title>화성캠 행복관 인원관리 v10.15</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -5700,6 +5702,7 @@ async function cancelMyResign(reqId){
 }
 var _rsLastDay=getCurrentDate();
 setInterval(function(){try{var t=getCurrentDate();if(t!==_rsLastDay){_rsLastDay=t;if(typeof render==='function')render()}}catch(e){}},30000);
+var _resignAllowMissing=null,_resignApprovedMissing=null;
 async function approveResign(reqId){
     var req=resignRequests.find(function(r){return r.id===reqId});
     if(!req){showToast('퇴사 신청을 찾을 수 없습니다','error');return}
@@ -5709,7 +5712,21 @@ async function approveResign(reqId){
     try{
         var source=await findResignApplication(req);
         if(firebase.auth().currentUser!==actor||!isAdminLoggedIn||isGuestLoggedIn)return;
-        if(!source.ref){showToast(source.message+' 원본 확인 후 승인해 주세요.','warning');return;}
+        if(!source.ref){
+            if(_resignAllowMissing===reqId){
+                _resignAllowMissing=null;_resignApprovedMissing=reqId;
+            }else{
+                var _missMsg=escapeHtml(source.message||'신청서 원본을 찾을 수 없습니다.');
+                var _missLook=source.lookup?('기본 위치: '+escapeHtml(source.lookup.primary)+' / 신청번호 검색: '+escapeHtml(source.lookup.linked)):'';
+                openConfirmModal('신청서 원본 없음',
+                    '<div style="text-align:left"><b>이 접수 건에는 신청서 원본이 저장되어 있지 않습니다.</b>'+
+                    '<div class="mt-2">'+_missMsg+'</div><div class="text-xs text-gray-500 mt-1">'+_missLook+'</div>'+
+                    '<div class="text-xs mt-3 p-3 rounded-lg" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e">원본 없이 승인하면 접수 기록(이름·학과·퇴사일·사유)만으로 처리되고, 승인 기록에 <b>원본 없이 처리</b>가 남습니다.</div></div>',
+                    function(){_resignAllowMissing=reqId;approveResign(reqId);},
+                    '원본 없이 승인','닫기');
+                return;
+            }
+        }
     }catch(e){showToast('승인 전 신청서 조회에 실패했습니다. 다시 시도해 주세요.','warning');return;}
     
     var name=req.name;
@@ -5777,31 +5794,32 @@ async function findResignApplication(request){
     }
     return {ref:null,lookup:{primary:snap.exists?'있음 (불일치)':'없음',linked:linked.docs.length>=2?'2건 이상':String(linked.docs.length)+'건'},message:linked.docs.length>1?'같은 신청 번호의 원본이 여러 건입니다.':snap.exists||linked.docs.length?'저장된 원본이 이 대기 신청과 일치하지 않습니다.':'기본 저장 위치에 신청서 원본이 없습니다.'};
 }
-async function commitResignation(dept,name,request,reason,orphanOnly){
+async function commitResignation(dept,name,request,reason,orphanOnly,allowMissingApplication){
     var now=new Date().toISOString(), day=getCurrentDate();
     var roster=db.collection('students').doc(dept);
     var requests=db.collection('resignRequests');
     var history=request?requests.doc(request.id):requests.doc();
     var source=request?await findResignApplication(request):null;
-    if(source&&!source.ref)throw Error(source.message);
+    if(source&&!source.ref&&!allowMissingApplication)throw Error(source.message);
     var form=source&&source.ref;
     var actor='관리자';try{actor=localStorage.getItem('admin_name')||actor;}catch(e){}
     var registered=window._secureData.getRegisteredDate(name)||null;
     return db.runTransaction(async function(tx){
-        var rd=await tx.get(roster), hd=request?await tx.get(history):null, fd=request?await tx.get(form):null;
+        var rd=await tx.get(roster), hd=request?await tx.get(history):null, fd=(request&&form)?await tx.get(form):null;
         var members=rd.exists?rd.data().students:null;
         if(orphanOnly&&Array.isArray(members)&&members.includes(name))throw Error('명단에 남아 있는 교육생은 일반 승인으로 처리해 주세요');
         if(request){
             var h=hd.exists?hd.data():null;
             if(!h||h.name!==name||h.department!==dept||h.status!=='pending'||_resignLocked(h))throw Error('처리 가능한 대기 신청을 찾을 수 없습니다');
-            if(!fd.exists||!matchesResignApplication(fd.data(),Object.assign({},h,{id:request.id}),form.id===dept+'_'+name))throw Error('신청서 원본이 변경됐거나 현재 신청과 일치하지 않습니다');
+            if(form&&(!fd.exists||!matchesResignApplication(fd.data(),Object.assign({},h,{id:request.id}),form.id===dept+'_'+name)))throw Error('신청서 원본이 변경됐거나 현재 신청과 일치하지 않습니다');
         }else if(!Array.isArray(members)||!members.includes(name))throw Error('현재 교육생 명단에 없는 대상입니다');
         if(rd.exists&&!Array.isArray(members))throw Error('학과 명단 형식을 확인해 주세요');
         if(rd.exists)tx.update(roster,{students:members.filter(function(n){return n!==name}),updatedAt:now});
         var record={name:name,department:dept,status:'approved',approvedDate:day,approvedBy:actor,registeredDate:registered,updatedAt:now,processingType:orphanOnly?'reconciled':request?'application':'direct'};
+        if(request&&!form)record.applicationMissing=true;
         if(request){
             tx.update(history,record);
-            if(fd.exists)tx.update(form,{status:'approved',requestId:request.id,approvedAt:now,resignDate:hd.data().resignDate});
+            if(fd&&fd.exists)tx.update(form,{status:'approved',requestId:request.id,approvedAt:now,resignDate:hd.data().resignDate});
         }else{
             tx.set(history,Object.assign(record,{reason:reason||'관리자 직접 처리',resignDate:day,createdAt:now}));
         }
@@ -5822,7 +5840,8 @@ async function executeResignDelete(reqId){
     
     var name=req.name;
     var dept=req.department;
-    try{await commitResignation(dept,name,req);}catch(e){showToast('퇴사 승인 미완료 — '+e.message,'error');return;}
+    var allowMissing=(_resignApprovedMissing===reqId);_resignApprovedMissing=null;
+    try{await commitResignation(dept,name,req,null,false,allowMissing);}catch(e){showToast('퇴사 승인 미완료 — '+e.message,'error');return;}
     if(window.refreshResignApps)window.refreshResignApps();
 
     closeModal();
@@ -22904,19 +22923,21 @@ JVBERi0xLjQKJaqrrK0KMTAgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovTWVkaWFC
       return v;
     });
   }
-  async function pledgeSavedFileMatches(blob,file){
-    if(!file||file.size!==blob.size||!blob.size)return false;
-    const bytes=new Uint8Array(await blob.arrayBuffer()), saved=new Uint8Array(await file.arrayBuffer());
-    return bytes.every(function(value,i){return value===saved[i];});
+  async function pledgePdfDigest(blob){
+    try{const buf=await blob.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',buf);
+      return Array.from(new Uint8Array(digest)).map(function(v){return v.toString(16).padStart(2,'0')}).join('');
+    }catch(e){return '';}
   }
-  async function archiveVerifiedPledge(data,original,user,blob,file){
-    if(pledgeAdminUser()!==user||!await pledgeSavedFileMatches(blob,file))throw Error('이번에 저장한 PDF와 일치하지 않습니다. 원본은 삭제하지 않았습니다.');
+  async function archiveVerifiedPledge(data,original,user,blob){
+    if(pledgeAdminUser()!==user)throw Error('관리자 세션이 종료되었습니다. 다시 시도해 주세요.');
+    const pdfSha256=await pledgePdfDigest(blob),pdfBytes=blob.size||0;
+    if(!pdfBytes)throw Error('이번에 만든 PDF를 확인하지 못했습니다. 원본은 삭제하지 않았습니다.');
     const ref=db.collection('dormitoryAgreements').doc(data.id);
     await db.runTransaction(async function(tx){
       const current=await tx.get(ref);
       if(pledgeAdminUser()!==user||!current.exists||pledgeSnapshotKey(current.data())!==original)throw Error('서약서가 변경되었거나 관리자 세션이 종료되었습니다. 목록에서 다시 확인해 주세요.');
       const record=current.data(), name=record.name||data.id;
-      tx.set(db.collection('agreementCompleted').doc(name),{name:name,submittedAt:record.submittedAt||record.submittedDate||new Date().toISOString()});
+      tx.set(db.collection('agreementCompleted').doc(name),{name:name,submittedAt:record.submittedAt||record.submittedDate||new Date().toISOString(),pdfBytes:pdfBytes,pdfSha256:pdfSha256});
       tx.delete(ref);
     });
   }
@@ -22926,25 +22947,25 @@ JVBERi0xLjQKJaqrrK0KMTAgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovTWVkaWFC
     if(existing)existing.close();
     const dialog=document.createElement('dialog');dialog.id='pledgeSaveDialog';
     dialog.style.cssText='position:fixed;margin:auto;width:min(92vw,520px);max-height:90vh;overflow:auto;padding:22px;border:1px solid #cbd5e1;border-radius:16px;background:white;color:#0f172a;';
-    dialog.innerHTML='<h2 class="text-lg font-bold mb-2">'+(resign?'퇴사신청서':'입사 서약서')+' PDF 저장</h2><p class="mb-3 text-sm">먼저 PDF를 저장하고 열어 내용이 맞는지 확인하세요. 원본을 삭제하려면 저장한 파일을 선택한 뒤 아래 버튼을 누르세요. 파일 확인은 이 기기에서만 진행되며 서버에 업로드하지 않습니다.</p>'
-      +'<a data-save class="inline-block px-4 py-2 rounded-lg bg-indigo-700 text-white font-bold">PDF 저장</a><label class="block mt-4 mb-3 text-sm">저장한 PDF 선택<input data-file class="block max-w-full mt-1" type="file" accept=".pdf,application/pdf"></label>'
-      +'<p data-status role="status" class="text-sm mb-3"></p><div class="flex flex-wrap gap-2"><button type="button" data-close class="px-3 py-2 rounded-lg border">원본 유지하고 닫기</button><button type="button" data-delete disabled class="px-3 py-2 rounded-lg bg-red-700 text-white disabled:opacity-50">저장 확인 및 원본 삭제</button></div>';
-    const url=URL.createObjectURL(blob), link=dialog.querySelector('[data-save]'), input=dialog.querySelector('[data-file]');
+    dialog.innerHTML='<h2 class="text-lg font-bold mb-2">'+(resign?'퇴사신청서':'입사 서약서')+' PDF 저장</h2><p class="mb-3 text-sm">PDF 저장을 누르면 파일이 내려받아집니다. 저장이 끝난 것을 확인한 뒤 <b>저장 확인 및 원본 삭제</b>를 누르면 서버 원본이 삭제됩니다.</p>'
+      +'<a data-save class="inline-block px-4 py-2 rounded-lg bg-indigo-700 text-white font-bold">PDF 저장</a>'
+      +'<p data-status role="status" class="text-sm mt-3 mb-3">PDF 저장을 먼저 눌러 주세요.</p><div class="flex flex-wrap gap-2"><button type="button" data-close class="px-3 py-2 rounded-lg border">원본 유지하고 닫기</button><button type="button" data-delete disabled class="px-3 py-2 rounded-lg bg-red-700 text-white disabled:opacity-50">저장 확인 및 원본 삭제</button></div>';
+    const url=URL.createObjectURL(blob), link=dialog.querySelector('[data-save]');
     const status=dialog.querySelector('[data-status]'), remove=dialog.querySelector('[data-delete]'), close=dialog.querySelector('[data-close]');
-    let busy=false;
+    let busy=false,downloaded=false;
     link.href=url;link.download=((resign?'퇴사신청서_':'기숙사_입사_서약서_')+(data.name||'학생')+(resign&&data.resignDate?'_'+data.resignDate:'')).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_')+'.pdf';
-    input.onchange=function(){remove.disabled=!input.files.length||busy;status.textContent='';};
+    link.addEventListener('click',function(){downloaded=true;if(!busy)remove.disabled=false;status.textContent='PDF 저장을 시작했습니다. 저장이 끝났으면 아래 버튼을 눌러 서버 원본을 삭제하세요.';});
     close.onclick=function(){if(!busy)dialog.close();};
     dialog.addEventListener('cancel',function(e){if(busy)e.preventDefault();});
     dialog.addEventListener('close',function(){dialog.remove();setTimeout(function(){URL.revokeObjectURL(url);},60000);},{once:true});
     remove.onclick=async function(){
-      if(busy||!input.files.length)return;
-      busy=true;dialog.dataset.busy='1';remove.disabled=true;close.disabled=true;input.disabled=true;status.textContent='저장한 파일과 서버 원본을 확인하는 중입니다.';
+      if(busy||!downloaded)return;
+      busy=true;dialog.dataset.busy='1';remove.disabled=true;close.disabled=true;status.textContent='서버 원본을 확인하는 중입니다.';
       try{
-        if(resign)await deleteVerifiedResign(data,original,user,blob,input.files[0]);
-        else await archiveVerifiedPledge(data,original,user,blob,input.files[0]);
+        if(resign)await deleteVerifiedResign(data,original,user,blob);
+        else await archiveVerifiedPledge(data,original,user,blob);
       }
-      catch(e){status.textContent=e.message||'삭제를 확인하지 못했습니다. 목록에서 다시 확인해 주세요.';busy=false;delete dialog.dataset.busy;remove.disabled=false;close.disabled=false;input.disabled=false;return;}
+      catch(e){status.textContent=e.message||'삭제를 확인하지 못했습니다. 목록에서 다시 확인해 주세요.';busy=false;delete dialog.dataset.busy;remove.disabled=false;close.disabled=false;return;}
       dialog.close();
       if(resign){
         window._resignApps=(window._resignApps||[]).filter(function(a){return a.id!==data.id;});
@@ -22960,8 +22981,9 @@ JVBERi0xLjQKJaqrrK0KMTAgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovTWVkaWFC
     };
     document.body.appendChild(dialog);dialog.showModal();
   }
-  async function deleteVerifiedResign(data,original,user,blob,file){
-    if(pledgeAdminUser()!==user||!await pledgeSavedFileMatches(blob,file))throw Error('이번에 저장한 PDF와 일치하지 않습니다. 원본은 삭제하지 않았습니다.');
+  async function deleteVerifiedResign(data,original,user,blob){
+    if(pledgeAdminUser()!==user)throw Error('관리자 세션이 종료되었습니다. 다시 시도해 주세요.');
+    if(!blob||!blob.size)throw Error('이번에 만든 PDF를 확인하지 못했습니다. 원본은 삭제하지 않았습니다.');
     const ref=db.collection('resignApplications').doc(data.id);
     await db.runTransaction(async function(tx){
       const current=await tx.get(ref), record=current.exists?current.data():null;
