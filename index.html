@@ -12,7 +12,18 @@
   ✅ 개인정보처리방침 모달 구현 및 보유기간 세분화
   ✅ [v10.14] 신청서 원본이 없어도 확인 후 승인 가능 (원본 없이 처리 기록)
   ✅ [v10.15] PDF 저장 후 파일 선택 없이 원본 삭제 (저장 완료 확인)
-  ✅ [v10.30] 조회·통계를 월간 입퇴사현황과 같은 단일 흰 카드로
+  ✅ [v10.75] '조회/보안' 탭 라벨에 (비밀번호 변경) 부제 추가
+  ✅ [v10.74] '비밀번호 조회' 카드 제목 → '비밀번호 조회 및 변경'
+  ✅ [v10.73] 조회·통계 클릭 시 색상 즉시 반영(전체 render 대기 제거)
+  ✅ [v10.72] 조회·통계를 펼치면 탭처럼 선택 색상(bg-primary-50·테두리 primary-300)으로 변경
+  ✅ [v10.71] 조회·통계 내부 탭 3개(교육과정·날짜별 조회·기간별 통계)를 한 줄로 배치
+  ✅ [v10.70] 조회·통계 ∨ 화살표를 오른쪽 끝 → 가운데로 (secIcon 전역 absolute 규칙 예외 처리)
+  ✅ [v10.69] 월간 버튼 ↔ 조회·통계 간격 확대 (margin-top 6→18px)
+  ✅ [v10.68] 조회·통계를 큰 현황 카드 안(월간 박스 바로 아래)에 실제 배치 — 이동 스크립트 제거로 구조 고정
+  ✅ [v10.67] 조회·통계 버튼을 월간 박스와 같은 컨테이너 안(월간 헤더 바로 아래)으로 이동 + 세로 패딩 10→18px
+  ✅ [v10.66] 조회·통계 헤더를 월간 헤더와 동일한 마크업·클래스로 통일 (text-lg/700 · 아이콘 text-2xl · 패딩 10px · radius 16px)
+  ✅ [v10.65] 조회·통계 헤더를 월간 입사·퇴사 현황과 동일 규격으로 (18px/700 · 아이콘 24px · 패딩 10px · radius 16px · 폭 일치)
+  ✅ [v10.64] 조회·통계 헤더 미세조정: 글씨 13→15px, 아이콘 13→16px, 화살표 9→11px, 세로패딩 26→22px (높이 99→약 100px)
   ✅ [v10.29] 조회·통계 탭 2칸 배치
   ✅ [v10.28] 다운로드 버튼 위치 원복 + 접기 상태와 표시 동기화
   ✅ [v10.27] 조회·통계 접기 시 다운로드 버튼 숨김(영역 안으로 이동)
@@ -64,7 +75,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v10.32</title>
+    <title>화성캠 행복관 인원관리 v10.75</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -506,12 +517,9 @@ box-shadow:inset 3px 0 0 0 #1f2937 !important;
 }
 #adminSettingsTab .select-none:is([onclick*="toggleManageSection"],[onclick*="_submitRankOpen"],[onclick*="_agreementSubmitOpen"],[onclick*="_penaltyAdminOpen"]):not([onclick*="sec-ops-hub"]):not([onclick*="sec-manage-root"]):not([onclick*="sec-super"]):not([onclick*="sec-sound"]):has(+ div:not([style*="none"])) i[class*="fa-chevron"]{color:#1f2937 !important;}
 </style>
-<style>
-/* [v10.54] 조회·통계: CSS만으로 세로 정렬·크기 조정 (마크업 변경 없음) */
-div[onclick*="sec-stats-hub"]{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:1px !important;padding:6px 10px !important;text-align:center !important;}
-div[onclick*="sec-stats-hub"] h2{font-size:22px !important;line-height:1.15 !important;margin:0 !important;}
-div[onclick*="sec-stats-hub"] h2 i{font-size:16px !important;margin-right:5px !important;}
-#secIcon-sec-stats-hub{font-size:10px !important;margin:0 !important;}
+
+<style>/* [v10.70] 조회·통계 ∨ 아이콘 가운데 정렬 — 전역 [id^="secIcon-"] 오른쪽 고정 규칙 무력화 */
+#secIcon-sec-stats-hub{position:static!important;right:auto!important;top:auto!important;transform:none!important;margin:6px 0 0!important;display:block!important;width:100%!important;text-align:center!important;line-height:1!important;pointer-events:none!important}
 </style>
 </head>
 <body class="min-h-screen">
@@ -3949,6 +3957,24 @@ function toggleManageSection(id){
         manageSectionState[id] = false;
         if(icon)icon.className=icon.className.replace('fa-chevron-up','fa-chevron-down');
         if(id==='sec-messages-status') window._msgSectionOpen=false;
+    }
+    /* [v10.73] 조회·통계는 render() 없이 display만 토글되므로 색상도 즉시 반영 */
+    if(id==='sec-stats-hub'){
+        try{
+            var bar=icon&&icon.parentElement;
+            var on=(el.style.display!=='none');
+            if(bar){
+                bar.style.setProperty('background',on?'rgba(238,242,255,0.9)':'rgba(255,255,255,0.45)','important');
+                bar.style.setProperty('border',on?'2px solid #a5b4fc':'1px solid #e2e8f0','important');
+                var kids=bar.querySelectorAll('i,div');
+                for(var i=0;i<kids.length;i++){
+                    var k=kids[i];
+                    if(k.id==='secIcon-sec-stats-hub'){k.style.setProperty('color',on?'#818cf8':'#9ca3af','important');}
+                    else if(k.tagName==='I'){k.style.setProperty('color',on?'#6366f1':'#6b7280','important');}
+                    else{k.style.setProperty('color',on?'#4f46e5':'#374151','important');}
+                }
+            }
+        }catch(e){}
     }
 }
 function toggleAllManageSections(expand){
@@ -9791,7 +9817,7 @@ if(isWeekendOrHoliday(currentDate)){var autoData=getAutoOutSubmissions(currentDa
     var pendingResignCard = renderPendingResignCards(pR);
     return renderAdminPendingCards(pendingResignCard,window._agreementsCard()) + '<div class="rounded-2xl shadow-card border border-surface-200 p-5 mb-5 animate-fade-up"style="background:rgba(255,255,255,0.3);backdrop-filter:blur(10px)">'+renderRoomStatus()+'<div style="'+_hideWhenRoom+'">'+(stats.totalStudents>0?progressBar:'')+
     '<div class="grid gap-2 sm:gap-3 mb-5 animate-fade-up stagger-2 stat-grid-mobile" style="grid-template-columns:repeat('+(menuControlSettings.showOutingRequest!==false?'5':'4')+',minmax(0,1fr))"><div onclick="scrollToSection(\'deptStatusSection\')" class="bg-surface-50 border border-surface-200 rounded-2xl p-4 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press"><i class="fas fa-users text-gray-600 text-2xl mb-1"></i><div class="text-2xl font-black text-gray-700">'+stats.totalStudents+'<span class="text-base">/</span>'+stats.totalFemales+'</div><div class="text-sm font-bold text-gray-500">총원</div></div><div onclick="'+(stats.stayCount>0?'scrollToSection(\'staySection\')':'')+'" class="bg-success-50 border border-success-200 rounded-2xl p-4 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press"><i class="fas fa-check-circle text-success-500 text-2xl mb-1"></i><div class="text-2xl font-black text-success-700">'+stats.stayCount+'<span class="text-base">/</span>'+stats.femaleStayCount+'</div><div class="text-sm font-bold text-success-600">현재</div></div><div onclick="'+(stats.outCount>0?'scrollToSection(\'outSection\')':'')+'" class="bg-warning-50 border border-warning-200 rounded-2xl p-4 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press"><i class="fas fa-moon text-warning-500 text-2xl mb-1"></i><div class="text-2xl font-black text-warning-700">'+stats.outCount+'<span class="text-base">/</span>'+stats.femaleOutCount+'</div><div class="text-sm font-bold text-warning-600">외박</div></div>'+(menuControlSettings.showOutingRequest!==false?'<div onclick="'+(stats.outingCount>0?'scrollToSection(\'outingSection\')':'')+'" class="bg-info-50 border border-info-200 rounded-2xl p-4 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press"><i class="fas fa-walking text-info-500 text-2xl mb-1"></i><div class="text-2xl font-black text-info-700">'+stats.outingCount+'<span class="text-base">/</span>'+stats.femaleOutingCount+'</div><div class="text-sm font-bold text-info-600">외출</div></div>':'')+'<div onclick="'+(stats.notSubmitted>0?'scrollToSection(\'notSubmittedSection\')':'')+'" class="bg-danger-50 border border-danger-200 rounded-2xl p-4 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press"><i class="fas fa-exclamation-circle text-danger-500 text-2xl mb-1"></i><div class="text-2xl font-black text-danger-700">'+stats.notSubmitted+'<span class="text-base">/</span>'+stats.femaleNotSubmitted+'</div><div class="text-sm font-bold text-danger-600">미제출</div></div></div>'+
-    '<div class="grid grid-cols-2 gap-2 mb-3 animate-fade-up stagger-2"><button onclick="generateWorkLogPrompt()" class="bg-info-50 border-2 border-info-200 text-info-700 px-4 py-4 rounded-2xl font-bold text-base btn-press flex items-center justify-center gap-2" style="min-height:72px"><i class="fas fa-file-excel"></i> 근무일지</button><button onclick="generateStatusReportPrompt()" class="bg-success-50 border-2 border-success-200 text-success-700 px-4 py-4 rounded-2xl font-bold text-base btn-press flex items-center justify-center gap-2" style="min-height:72px"><i class="fas fa-file-excel"></i> 인원현황</button></div>'+renderMonthlyMoveBox(true)+'</div></div>'+
+    '<div class="grid grid-cols-2 gap-2 mb-3 animate-fade-up stagger-2"><button onclick="generateWorkLogPrompt()" class="bg-info-50 border-2 border-info-200 text-info-700 px-4 py-4 rounded-2xl font-bold text-base btn-press flex items-center justify-center gap-2" style="min-height:72px"><i class="fas fa-file-excel"></i> 근무일지</button><button onclick="generateStatusReportPrompt()" class="bg-success-50 border-2 border-success-200 text-success-700 px-4 py-4 rounded-2xl font-bold text-base btn-press flex items-center justify-center gap-2" style="min-height:72px"><i class="fas fa-file-excel"></i> 인원현황</button></div>'+renderMonthlyMoveBox(true)+'</div>'+
   (function(){
     var _sTab = window._statsHubTab || null;
     var _courseHtml = (typeof renderCourseAccordion==='function'?renderCourseAccordion():'');
@@ -9800,18 +9826,18 @@ if(isWeekendOrHoliday(currentDate)){var autoData=getAutoOutSubmissions(currentDa
     var _downloadBox = '<div class="grid grid-cols-2 gap-2 mt-4"><button onclick="downloadExcel()" class="bg-white border-2 border-surface-200 text-gray-600 px-4 py-4 rounded-xl font-bold text-base btn-press flex items-center justify-center gap-2"><i class="fas fa-download"></i> 날짜 다운로드</button><button onclick="downloadAllData()" class="bg-white border-2 border-surface-200 text-gray-600 px-4 py-4 rounded-xl font-bold text-base btn-press flex items-center justify-center gap-2"><i class="fas fa-chart-bar"></i> 전체 다운로드</button></div>';
     var _hubOpen = (manageSectionState['sec-stats-hub']===true);
     return '<div style="'+_hideWhenRoom+'"><div style="display:contents">'
-      +'<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-6 mb-5"><div class="text-center cursor-pointer select-none" onclick="toggleManageSection(\'sec-stats-hub\')" style="margin:6px 0;padding:10px;border-radius:16px;background:#F8FAFC;border:1px solid #E5E7EB"><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-chart-line text-primary-500 text-2xl"></i> <span>조회·통계</span></h2><i id="secIcon-sec-stats-hub" class="fas '+(_hubOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>'
+      +'<div><div class="text-center cursor-pointer btn-press '+(_hubOpen?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'" onclick="toggleManageSection(\'sec-stats-hub\')" style="margin:18px 0 6px;padding:18px 10px;border-radius:16px"><i class="fas fa-chart-line '+(_hubOpen?'text-primary-500':'text-gray-500')+' text-2xl mb-1"></i><div class="text-lg font-bold '+(_hubOpen?'text-primary-600':'text-gray-700')+'">조회·통계</div><i id="secIcon-sec-stats-hub" class="fas '+(_hubOpen?'fa-chevron-up':'fa-chevron-down')+' '+(_hubOpen?'text-primary-400':'text-gray-400')+' mt-1" style="font-size:10px"></i></div>'
       +'<div id="sec-stats-hub" style="display:'+(_hubOpen?'block':'none')+'">'
-      +'<div class="grid grid-cols-2 gap-2 mb-4 mt-4">'
-      +'<button onclick="window._statsHubTab=(window._statsHubTab===\'course\'?null:\'course\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_sTab==='course'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-graduation-cap '+(_sTab==='course'?'text-indigo-600':'text-indigo-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_sTab==='course'?'text-primary-600':'text-gray-500')+'">교육과정</div></button>'
-      +'<button onclick="window._statsHubTab=(window._statsHubTab===\'history\'?null:\'history\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_sTab==='history'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-history '+(_sTab==='history'?'text-cyan-600':'text-cyan-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_sTab==='history'?'text-primary-600':'text-gray-500')+'">날짜별 조회</div></button>'
-      +'<button onclick="window._statsHubTab=(window._statsHubTab===\'period\'?null:\'period\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_sTab==='period'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-chart-pie '+(_sTab==='period'?'text-emerald-600':'text-emerald-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_sTab==='period'?'text-primary-600':'text-gray-500')+'">기간별 통계</div></button>'
+      +'<div class="grid grid-cols-3 gap-1.5 mb-4 mt-4">'
+      +'<button onclick="window._statsHubTab=(window._statsHubTab===\'course\'?null:\'course\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_sTab==='course'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-graduation-cap '+(_sTab==='course'?'text-indigo-600':'text-indigo-400')+' text-xl mb-1.5"></i><div class="text-base font-bold whitespace-nowrap '+(_sTab==='course'?'text-primary-600':'text-gray-500')+'">교육과정</div></button>'
+      +'<button onclick="window._statsHubTab=(window._statsHubTab===\'history\'?null:\'history\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_sTab==='history'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-history '+(_sTab==='history'?'text-cyan-600':'text-cyan-400')+' text-xl mb-1.5"></i><div class="text-base font-bold whitespace-nowrap '+(_sTab==='history'?'text-primary-600':'text-gray-500')+'">날짜별 조회</div></button>'
+      +'<button onclick="window._statsHubTab=(window._statsHubTab===\'period\'?null:\'period\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_sTab==='period'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-chart-pie '+(_sTab==='period'?'text-emerald-600':'text-emerald-400')+' text-xl mb-1.5"></i><div class="text-base font-bold whitespace-nowrap '+(_sTab==='period'?'text-primary-600':'text-gray-500')+'">기간별 통계</div></button>'
       +'</div>'
       +'<div style="display:'+(_sTab==='course'?'block':'none')+'">'+_courseHtml+'</div>'
       +'<div style="display:'+(_sTab==='history'?'block':'none')+'">'+_historyBox+'</div>'
       +'<div style="display:'+(_sTab==='period'?'block':'none')+'">'+_periodBox+'</div>'
       +'</div>'       +'<div id="hubDlWrap" style="display:'+(_hubOpen?'block':'none')+'">'+_downloadBox+'</div>'+'</div></div></div>';
-  })()+
+  })()+'</div>'+
     accessHtml+'<div class="rounded-2xl shadow-card border border-surface-200 p-6 mb-5 animate-fade-up" style="background:rgba(255,255,255,0.3);backdrop-filter:blur(10px)">'+(allFem.length>0?'<div class="bg-white rounded-2xl shadow-card border border-pink-200 p-6 mb-5"><div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleAdminSection(\'female\')"><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-female text-pink-700"></i> 여자교육생 ('+allFem.length+'명)</h2><i class="fas '+(adminSectionOpen.female?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>'+(adminSectionOpen.female?'<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4"><div class="bg-success-50 rounded-2xl p-5 border border-success-100"><div class="font-bold text-success-700 text-base mb-3">현재 '+femStay.length+'명</div>'+(femStay.length>0?'<div class="space-y-1.5">'+femStay.slice().sort(function(a,b){return parseInt(window._secureData.getRoomNumber(a.name)||'999')-parseInt(window._secureData.getRoomNumber(b.name)||'999')}).map(function(s){return'<div class="bg-white px-4 py-2.5 rounded-xl text-sm flex items-center min-h-[52px]"><span class="font-medium cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><span class="text-gray-600 ml-2 text-xs">['+escapeHtml(s.dept)+']</span></div>'}).join('')+'</div>':'<div class="text-sm text-gray-600 text-center py-3">없음</div>')+'</div><div class="bg-warning-50 rounded-2xl p-5 border border-warning-100"><div class="font-bold text-warning-700 text-base mb-3">외박 '+femOut.length+'명</div>'+(femOut.length>0?'<div class="space-y-1.5">'+femOut.slice().sort(function(a,b){return parseInt(window._secureData.getRoomNumber(a.name)||'999')-parseInt(window._secureData.getRoomNumber(b.name)||'999')}).map(function(s){return'<div class="bg-white px-4 py-2.5 rounded-xl text-sm flex items-center min-h-[52px]"><span class="font-medium cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><span class="text-gray-600 ml-2 text-xs">['+escapeHtml(s.dept)+']</span></div>'}).join('')+'</div>':'<div class="text-sm text-gray-600 text-center py-3">없음</div>')+'</div><div class="bg-danger-50 rounded-2xl p-5 border border-danger-100"><div class="font-bold text-danger-700 text-base mb-3">미제출 '+femNot.length+'명</div>'+(femNot.length>0?'<div class="space-y-1.5">'+femNot.slice().sort(function(a,b){return parseInt(window._secureData.getRoomNumber(a.name)||'999')-parseInt(window._secureData.getRoomNumber(b.name)||'999')}).map(function(s){return'<div class="bg-white px-4 py-2.5 rounded-xl text-sm flex items-center min-h-[52px]"><span class="font-medium text-danger-700 cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><span class="text-gray-600 ml-2 text-xs">['+escapeHtml(s.dept)+']</span></div>'}).join('')+'</div>':'<div class="text-sm text-gray-600 text-center py-3">전원 완료</div>')+'</div></div>':'')+'</div>':'')+
     '<div id="staySection">'+(stayList.length>0?'<div class="bg-white rounded-2xl shadow-card border border-success-200 p-6 mb-5"><div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleAdminSection(\'stay\')"><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-check-circle text-success-700"></i> 현재 ('+stayList.length+'명)</h2><i class="fas '+(adminSectionOpen.stay?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>'+(adminSectionOpen.stay?'<div class="flex items-center justify-between mt-4 mb-4">'+renderSortToggle('stay')+'</div><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">'+sortByMode(stayList,'stay').map(function(s){return'<div class="bg-success-50 border border-success-100 rounded-xl px-4 py-2.5 flex items-center justify-between"><div class="flex-1 min-w-0"><span class="text-sm font-medium text-success-800 cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><div class="text-xs text-success-600 opacity-70">'+escapeHtml(s.department)+(staySortMode==='time'&&s.timestamp?' · '+escapeHtml(s.timestamp):'')+'</div></div><button onclick="deleteSubmission(\''+safeAttr(s.id)+'\',\''+safeAttr(s.name)+'\')" class="text-danger-400 hover:text-danger-600 flex-shrink-0 ml-2" style="font-size:10px"><i class="fas fa-times"></i></button></div>'}).join('')+'</div><button onclick="scrollToTop()" class="w-full mt-3 py-3 bg-surface-100 text-gray-500 rounded-xl font-bold text-sm btn-press"><i class="fas fa-arrow-up mr-1"></i> 맨 위로</button>':'')+'</div>':'')+'</div>'+
     '<div id="outSection">'+(outList.length>0?'<div class="bg-white rounded-2xl shadow-card border border-warning-200 p-6 mb-5"><div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleAdminSection(\'out\')"><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-moon text-warning-700"></i> 외박 ('+outList.length+'명)</h2><i class="fas '+(adminSectionOpen.out?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>'+(adminSectionOpen.out?'<div class="flex items-center justify-between mt-4 mb-4">'+renderSortToggle('out')+'</div><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">'+sortByMode(outList,'out').map(function(s){return'<div class="bg-warning-50 border border-warning-100 rounded-xl px-4 py-2.5 flex items-center justify-between"><div class="flex-1 min-w-0"><span class="text-sm font-medium text-warning-800 cursor-pointer hover:underline" onclick="event.stopPropagation();viewStudentPhoto(\''+safeAttr(s.name)+'\')">'+formatStudentName(s.name)+'</span><div class="text-xs text-warning-600 opacity-70">'+escapeHtml(s.department)+(outSortMode==='time'&&s.timestamp?' · '+escapeHtml(s.timestamp):'')+'</div></div><button onclick="deleteSubmission(\''+safeAttr(s.id)+'\',\''+safeAttr(s.name)+'\')" class="text-danger-400 hover:text-danger-600 flex-shrink-0 ml-2" style="font-size:10px"><i class="fas fa-times"></i></button></div>'}).join('')+'</div><button onclick="scrollToTop()" class="w-full mt-3 py-3 bg-surface-100 text-gray-500 rounded-xl font-bold text-sm btn-press"><i class="fas fa-arrow-up mr-1"></i> 맨 위로</button>':'')+'</div>':'')+'</div>'+
@@ -9924,7 +9950,7 @@ function renderAdminSettings(){
     +'<div class="text-base font-bold '+(studentManageTab==='edit'?'text-primary-600':'text-gray-500')+'">정보수정</div></button>'
     +'<button onclick="_smtClick(\'security\')" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(studentManageTab==='security'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'">'
     +'<i class="fas fa-key '+(studentManageTab==='security'?'text-teal-600':'text-teal-400')+' text-xl mb-1.5"></i>'
-    +'<div class="text-base font-bold '+(studentManageTab==='security'?'text-primary-600':'text-gray-500')+'">조회/보안</div></button>'
+    +'<div class="text-base font-bold '+(studentManageTab==='security'?'text-primary-600':'text-gray-500')+'">조회/보안<span style="display:block;font-size:10px;line-height:1.15;font-weight:700;opacity:.75;margin-top:1px">(비밀번호 변경)</span></div></button>'
     +'<button onclick="_smtClick(\'extra\')" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(studentManageTab==='extra'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'">'
     +'<i class="fas fa-ellipsis-h '+(studentManageTab==='extra'?'text-teal-600':'text-teal-400')+' text-xl mb-1.5"></i>'
     +'<div class="text-base font-bold '+(studentManageTab==='extra'?'text-primary-600':'text-gray-500')+'">부가기능</div></button>'
@@ -9973,7 +9999,7 @@ function renderAdminSettings(){
 
     // 탭3: 조회/보안
     manageSection += '<div style="display:'+(studentManageTab==='security'?'block':'none')+'">'
-    +'<div class="bg-surface-50 rounded-2xl p-6 border border-surface-200 mb-5"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-key text-teal-600"></i> 비밀번호 조회</h3><div class="space-y-3">'
+    +'<div class="bg-surface-50 rounded-2xl p-6 border border-surface-200 mb-5"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-key text-teal-600"></i> 비밀번호 조회 및 변경</h3><div class="space-y-3">'
     +'<select id="pwLookupDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" onchange="updatePwLookupList()" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select>'
     +'<select id="pwLookupName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">교육생 선택</option></select>'
     +'<button onclick="lookupPassword()" class="w-full py-3.5 bg-teal-50 border-2 border-teal-200 text-teal-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-search mr-1"></i> 조회</button>'
@@ -25851,23 +25877,9 @@ window._secReloadAll=function(){try{(window._secReloaders||[]).forEach(function(
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 
-<script>
-/* [v10.54] 조회·통계 카드만 월간 입퇴사현황 박스 안으로 이동 */
-(function(){
-  function moveHub(){
-    try{
-      var hub=document.getElementById('sec-stats-hub'); if(!hub) return;
-      var card=hub.parentNode; while(card&&!(card.classList&&card.classList.contains('mt-4'))) card=card.parentNode;
-      var mm=document.getElementById('sec-monthly-move'); if(!mm||!card) return;
-      var root=mm.parentNode; while(root&&!(root.classList&&root.classList.contains('mt-4'))) root=root.parentNode;
-      if(!root) return; var t=root.parentNode; if(!t) return;
-      if(card.parentNode!==t||card.previousElementSibling!==root){ t.insertBefore(card, root.nextSibling); }
-    }catch(e){}
-  }
-  document.addEventListener('DOMContentLoaded',function(){moveHub();setTimeout(moveHub,300);setTimeout(moveHub,1200);});
-  window.addEventListener('load',function(){moveHub();setTimeout(moveHub,600);});
-})();
-</script>
+
+
+
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 <script>
