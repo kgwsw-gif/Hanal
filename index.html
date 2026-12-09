@@ -12,6 +12,9 @@
   ✅ 개인정보처리방침 모달 구현 및 보유기간 세분화
   ✅ [v10.14] 신청서 원본이 없어도 확인 후 승인 가능 (원본 없이 처리 기록)
   ✅ [v10.15] PDF 저장 후 파일 선택 없이 원본 삭제 (저장 완료 확인)
+  ✅ [v11.31] 관리자→교육생 모드 퇴사신청: 비밀번호 확인 제거 + 관리자 허용 조건 보완
+  ✅ [v11.30] 관리자→교육생 모드에서 퇴사신청 시 비밀번호 확인 생략
+  ✅ [v11.29] 학과 인원이 0명이 돼도 당일 퇴사자 비고가 사라지지 않도록 수정(학과 삭제 시에만 숨김)
   ✅ [v11.28] 교육생 섹션의 '부가기능' 탭·패널 삭제
   ✅ [v11.27] 호실현황의 '자동 배정'을 교육생 섹션 5번 탭으로 이동
   ✅ [v11.25] 열린 카드 강조를 흐린(저채도) 하늘색으로 조정
@@ -127,7 +130,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v11.28</title>
+    <title>화성캠 행복관 인원관리 v11.31</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4901,7 +4904,7 @@ window._rsSubmit=function(dept,name){
 };
 
 // ============ 인증 ============
-function verifyAndSubmit(name,cb){window._pwApi({action:'verifyStudent',name:name}).then(function(res){var d=(res&&res.data)||{};if(d.noCheck){cb();return}openInputModal('본인 확인',[{label:'비밀번호',type:'password',placeholder:'비밀번호 입력',maxLength:20,center:true}],function(){var v=document.getElementById('modalInput0').value.trim();window._pwApi({action:'verifyStudent',name:name,password:v}).then(function(r2){var d2=(r2&&r2.data)||{};if(d2.ok){closeModal();cb()}else showToast('비밀번호 불일치','error')}).catch(function(e){showToast(window._pwApiErr(e),'error')})})}).catch(function(e){showToast(window._pwApiErr(e),'error')})}
+function verifyAndSubmit(name,cb){/* [v11.30] 관리자 로그인 상태에서 교육생 모드로 진입한 경우 본인확인(비밀번호) 생략 */try{if(typeof isAdminLoggedIn!=='undefined'&&isAdminLoggedIn){try{cb()}catch(e){console.error('[관리자→교육생] 제출 오류:',e)}return;}}catch(e){}window._pwApi({action:'verifyStudent',name:name}).then(function(res){var d=(res&&res.data)||{};if(d.noCheck){cb();return}openInputModal('본인 확인',[{label:'비밀번호',type:'password',placeholder:'비밀번호 입력',maxLength:20,center:true}],function(){var v=document.getElementById('modalInput0').value.trim();window._pwApi({action:'verifyStudent',name:name,password:v}).then(function(r2){var d2=(r2&&r2.data)||{};if(d2.ok){closeModal();cb()}else showToast('비밀번호 불일치','error')}).catch(function(e){showToast(window._pwApiErr(e),'error')})})}).catch(function(e){showToast(window._pwApiErr(e),'error')})}
 async function getIPAddress(){try{var r=await fetch('https://api.ipify.org?format=json');return(await r.json()).ip}catch(e){return'알 수 없음'}}
 async function saveLoginLog(info,success){var ip=await getIPAddress();try{await db.collection('loginLogs').add({timestamp:new Date().toISOString(),success:success,adminType:info,browser:navigator.userAgent.includes('Chrome')?'Chrome':'Other',device:/Mobile|Android|iPhone/i.test(navigator.userAgent)?'Mobile':'PC',ip:ip})}catch(e){}}
 
@@ -5768,7 +5771,7 @@ function deleteMyVehicle(){
     },'삭제');
 }
 function handleStudentResign(){var d=currentStudentDept(),n=currentStudent;if(d)verifyAndSubmit(n,function(){openStudentResignApplication(d,n);});}
-function currentResignStudent(dept,name){return currentMode==='student'&&!isGuestLoggedIn&&!isAdminLoggedIn&&!isLeaderLoggedIn&&currentStudent===name&&currentStudentDept()===dept;}
+function currentResignStudent(dept,name){var _studentCtx=(currentMode==='student')||(typeof isAdminLoggedIn!=='undefined'&&isAdminLoggedIn&&window.currentStudent===name);return _studentCtx&&!isGuestLoggedIn&&!isLeaderLoggedIn&&currentStudent===name&&currentStudentDept()===dept;}
 async function openStudentResignApplication(dept,name){
     if(!currentResignStudent(dept,name))return;
     var pending=resignRequests.filter(function(r){return r.name===name&&r.department===dept&&r.status==='pending';});
@@ -10236,7 +10239,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="flex gap-2"><input type="text" id="newRepairRoom" placeholder="호실번호 (예: 301)" class="flex-1 px-3 py-2 border-2 border-surface-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addRepairRoom()" class="px-4 py-3 bg-sky-50 border-2 border-sky-200 text-sky-700 rounded-xl font-bold text-sm btn-press">추가</button></div>'
       +     '</div></div>'
       +     '</div></div>'
-      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v11.28</div>'
+      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v11.31</div>'
       +   '</div>'
       +   '<div style="display:'+(_opTab==='rule'?'block':'none')+'">'
       +     (menuControlSettings.showPenaltySystem!==false?renderPenaltyAdmin():'<div class="text-center text-gray-400 py-6 text-sm">벌점 관리 기능이 비활성화되어 있습니다.</div>')
@@ -23879,6 +23882,7 @@ function _wlDocOrder(dd){
 //  · 퇴사일 = 예정일(resignDate)과 승인 시각(personalDataDeletedAt·approvedDate) 중 빠른 날 — 오늘 승인했으면 오늘 표시 [v6.9a]
 //  · [v9.35] 변경: 퇴사일 = 승인한 날(승인 기록 없으면 예정일). 어제 날짜 신청을 오늘 승인하면 오늘 비고에 표시
 //  · 1명 입·퇴사와 소규모 다수는 모두 표시 / '월간 현황 제외' 인물은 계속 비고에서 제외
+function _deptGone(k){try{if(typeof departments==='undefined'||!departments||!departments.length)return false;return !departments.some(function(d){var a=String(d),b=String(k);return a===b||a.indexOf(b)===0||b.indexOf(a)===0;});}catch(e){return false}}
 function _worklogRemarks(targetDate,monIn){
     var out={};
     try{
@@ -23934,7 +23938,7 @@ function _worklogRemarks(targetDate,monIn){
         Object.keys(markOut).forEach(function(k){
             var mem=roster[k]||[];
             var remaining=mem.filter(function(m){return m.reg<=targetDate&&(!dep[m.name]||dep[m.name]>targetDate)}).length;
-            if(markOut[k].length>=2&&remaining===0){ return; /* 학과 폐지(전원 퇴소) */ }
+            if(markOut[k].length>=2&&remaining===0&&_deptGone(k)){ return; /* 학과 폐지(전원 퇴소) */ }
             out[k]=(out[k]||[]).concat(markOut[k]);
         });
         var fin={};
