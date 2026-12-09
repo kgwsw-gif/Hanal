@@ -6,6 +6,7 @@
   📋 보안 강화 이력 (2026년 5월)
   
   [완료된 보안 작업]
+  ✅ [v12.20] 정보수정 탭 카드가 내용 높이에 맞게 줄어들도록 늘어남(stretch) 해제
   ✅ [v12.19] 4번 박스를 카드3과 동일 구조로: 제목 "4 학과 순서 변경" + 내부 버튼 "학과 순서 변경"
   ✅ [v12.18] 학과/교육생 하위 줄(h3)에도 열림 강조 적용
   ✅ [v12.17] 모든 설정 카드 헤더에 열림 강조(파란 톤) 통일 적용
@@ -189,7 +190,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v12.19</title>
+    <title>화성캠 행복관 인원관리 v12.20</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -639,14 +640,15 @@ box-shadow:inset 3px 0 0 0 #1f2937 !important;
 #smtEditGrid,#smtSecGrid{grid-row-gap:20px;margin-top:18px;margin-bottom:8px}
 #smtEditGrid>div,#smtSecGrid>div{margin-bottom:0!important;padding-top:2rem!important}
 @media(max-width:767px){#smtEditGrid,#smtSecGrid{grid-template-columns:1fr!important}}
-#smtRegGrid,#smtEditGrid,#smtSecGrid{align-items:stretch}
-#smtEditGrid{grid-auto-rows:1fr;grid-row-gap:30px;grid-column-gap:20px}
-#smtEditGrid>div{align-self:stretch!important;height:auto!important;margin-top:0!important;margin-bottom:0!important;padding-top:2rem!important}
+#smtRegGrid,#smtSecGrid{align-items:stretch}
+#smtEditGrid{grid-auto-rows:auto;grid-row-gap:30px;grid-column-gap:20px;align-items:start}
+#smtEditGrid>div{align-self:start!important;height:auto!important;margin-top:0!important;margin-bottom:0!important;padding-top:2rem!important}
 #smtSecGrid{grid-auto-rows:1fr;grid-row-gap:30px;grid-column-gap:20px}
 #smtSecGrid>div{align-self:stretch!important;height:auto!important;margin-top:0!important;margin-bottom:0!important;padding-top:2rem!important}
-#smtEditGrid>div>button,#smtSecGrid>div>button{margin-top:auto!important;margin-bottom:0!important}
+#smtSecGrid>div>button{margin-top:auto!important;margin-bottom:0!important}
 #smtEditGrid>div>div:last-of-type,#smtSecGrid>div>div:last-of-type{margin-bottom:14px!important}
-#smtRegGrid>div,#smtEditGrid>div,#smtSecGrid>div{height:100%;display:flex;flex-direction:column;justify-content:flex-start}
+#smtRegGrid>div,#smtSecGrid>div{height:100%;display:flex;flex-direction:column;justify-content:flex-start}
+#smtEditGrid>div{height:auto!important;display:block!important}
 #smtRegGrid{grid-row-gap:20px;margin-top:18px;margin-bottom:8px}
 #smtRegGrid>div{margin-bottom:0!important;padding-top:2rem!important}
 @media(max-width:767px){#smtRegGrid{grid-template-columns:1fr!important}}
@@ -10385,7 +10387,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="flex gap-2"><input type="text" id="newRepairRoom" placeholder="호실번호 (예: 301)" class="flex-1 px-3 py-2 border-2 border-surface-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addRepairRoom()" class="px-4 py-3 bg-sky-50 border-2 border-sky-200 text-sky-700 rounded-xl font-bold text-sm btn-press">추가</button></div>'
       +     '</div></div>'
       +     '</div></div>'
-      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v12.19</div>'
+      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v12.20</div>'
       +   '</div>'
       +   '<div style="display:'+(_opTab==='rule'?'block':'none')+'">'
       +     (menuControlSettings.showPenaltySystem!==false?renderPenaltyAdmin():'<div class="text-center text-gray-400 py-6 text-sm">벌점 관리 기능이 비활성화되어 있습니다.</div>')
