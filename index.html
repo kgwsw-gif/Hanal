@@ -12,6 +12,7 @@
   ✅ 개인정보처리방침 모달 구현 및 보유기간 세분화
   ✅ [v10.14] 신청서 원본이 없어도 확인 후 승인 가능 (원본 없이 처리 기록)
   ✅ [v10.15] PDF 저장 후 파일 선택 없이 원본 삭제 (저장 완료 확인)
+  ✅ [v11.36] 퇴사신청서 안내 문구를 '설정화면의 운영관리-제출문서'로 변경
   ✅ [v11.35] 비밀번호 삭제 실패 시 자동 재시도 + 경고 토스트
   ✅ [v11.34] 삭제·퇴사 처리된 교육생의 로그인 차단(명단 존재 검증)
   ✅ [v11.33] 관리자 미리보기 플래그를 교육생 로그인·로그아웃 시 해제(일반 교육생은 비밀번호 유지)
@@ -134,7 +135,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v11.35</title>
+    <title>화성캠 행복관 인원관리 v11.36</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -10244,7 +10245,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="flex gap-2"><input type="text" id="newRepairRoom" placeholder="호실번호 (예: 301)" class="flex-1 px-3 py-2 border-2 border-surface-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addRepairRoom()" class="px-4 py-3 bg-sky-50 border-2 border-sky-200 text-sky-700 rounded-xl font-bold text-sm btn-press">추가</button></div>'
       +     '</div></div>'
       +     '</div></div>'
-      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v11.35</div>'
+      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v11.36</div>'
       +   '</div>'
       +   '<div style="display:'+(_opTab==='rule'?'block':'none')+'">'
       +     (menuControlSettings.showPenaltySystem!==false?renderPenaltyAdmin():'<div class="text-center text-gray-400 py-6 text-sm">벌점 관리 기능이 비활성화되어 있습니다.</div>')
@@ -24959,7 +24960,7 @@ async function removeCustomHoliday(date){
     if(!resignRequests.some(function(r){return r.id===requestId&&r.status==='pending';})){w.close();showToast('신청 상태가 변경되었습니다. 목록에서 다시 확인해 주세요.','warning');return;}
     w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>퇴사신청서 미리보기 - '+escapeHtml(data.name)+'</title></head><body style="background:#f1f5f9;margin:0;font-family:\'맑은 고딕\',Malgun Gothic,sans-serif">'
       +'<div style="max-width:820px;margin:20px auto;padding:0 16px">'
-      +'<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:12px 18px;font-size:14px;color:#78350f;margin-bottom:14px"><b>미리보기</b> — 이 창에서는 삭제되지 않습니다. PDF는 승인 처리 후 관리 화면의 [3. 퇴사 이력 관리]에서 출력할 수 있습니다.</div>'
+      +'<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:12px 18px;font-size:14px;color:#78350f;margin-bottom:14px"><b>미리보기</b> — 이 창에서는 삭제되지 않습니다. PDF는 승인 처리 후 설정화면의 운영관리-제출문서에서 출력할 수 있습니다.</div>'
       +'<div style="background:#fff;overflow-x:auto;"><div style="box-sizing:border-box;min-width:720px;width:100%;max-width:794px;margin:auto;padding:40px 50px 56px;">'+window._resignAppHtml(data)+'</div></div></div></body></html>');
     w.document.close();
   };
