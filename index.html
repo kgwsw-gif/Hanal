@@ -6,7 +6,7 @@
   📋 보안 강화 이력 (2026년 5월)
   
   [완료된 보안 작업]
-<!-- ✅ [v12.86] 학과·교육생 헤더도 표준 카드 헤더와 동일 규격으로 — 모서리 14px·패딩 14px 16px·1px 테두리·열림 시 좌측 3px 인디케이터 */
+<!-- ✅ [v12.88] 교육생 하위 탭(등록·관리/정보수정/조회·보안/자동 배정) 선택 시에도 동일한 검정 좌측 바 적용 */
   ✅ [v12.83] v12.82에서 _erPaint 교체 정규식이 인접 함수 19개를 함께 삭제한 문제 복구 — v12.81 기준 재빌드 후 중괄호 매칭으로 _erPaint만 교체
   ✅ [v12.82] 부가기능 카드(관계자·수리중)를 다른 카드와 동일 톤으로 — _erPaint 인라인 배경/테두리 제거 + 표준 열림 강조(#e2e8f0·#cbd5e1·좌측 3px) + 호실 칩 색 통일
   ✅ [v12.81] v12.80의 과대 적용 정정 — 버튼 색은 부가기능 2곳만 유지(제출·퇴사이력 원복), p-4 축소는 학생 화면과 클래스 공유라 원복
@@ -247,7 +247,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v12.86</title>
+    <title>화성캠 행복관 인원관리 v12.88</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -765,10 +765,14 @@ box-shadow:inset 3px 0 0 0 #1f2937 !important;
 /* [v12.82] 부가기능(관계자·수리중) 카드 헤더도 다른 카드와 동일한 열림 강조 */
 #adminSettingsTab .select-none[onclick*="toggleExtraRoomCard"]:has(+ div:not([style*="none"])){background:#e2e8f0!important;border-color:#cbd5e1!important;box-shadow:inset 3px 0 0 0 #1f2937!important;}
 #adminSettingsTab .select-none[onclick*="toggleExtraRoomCard"]:has(+ div:not([style*="none"])) i[class*="fa-chevron"]{color:#4f46e5!important;}
-/* [v12.86] 학과·교육생 헤더도 임시공휴일/부가기능 헤더와 동일 규격 — 모서리 14px·패딩 14px 16px·1px 테두리, 열림은 회청색+좌측 3px 인디케이터 */
+/* [v12.88] 학과·교육생 헤더도 임시공휴일/부가기능 헤더와 동일 규격 — 모서리 14px·패딩 14px 16px·1px 테두리, 열림은 회청색+좌측 3px 인디케이터 */
 #adminSettingsTab #sec-manage-root .select-none:is([onclick*="sec-departments"],[onclick*="sec-students"]){background:#f8fafc!important;border:1px solid #e2e8f0!important;border-radius:14px!important;padding:14px 16px!important;box-shadow:none!important;}
 #adminSettingsTab #sec-manage-root .select-none:is([onclick*="sec-departments"],[onclick*="sec-students"]):has(+ div:not([style*="none"])){background:#e2e8f0!important;border:1px solid #cbd5e1!important;border-radius:14px!important;padding:14px 16px!important;box-shadow:inset 3px 0 0 0 #1f2937!important;}
-/* [v12.86] 부가기능(관계자·수리중) 헤더를 657·668행 표준 섹션 헤더 규칙에 편입 — 모서리 14px·패딩 14px 16px·테두리 1px #e2e8f0 동일. 열림은 색만 변경 */
+/* [v12.88] 학과 하위 탭(학과 관리 / 학과대표) 선택 시 학과 헤더와 동일한 검정 좌측 바 */
+#adminSettingsTab #sec-departments button.bg-primary-50.border-primary-300{box-shadow:inset 3px 0 0 0 #1f2937!important;}
+/* [v12.88] 교육생 하위 탭 선택 시에도 동일한 검정 좌측 바 */
+#adminSettingsTab #sec-students button.bg-primary-50.border-primary-300{box-shadow:inset 3px 0 0 0 #1f2937!important;}
+/* [v12.88] 부가기능(관계자·수리중) 헤더를 657·668행 표준 섹션 헤더 규칙에 편입 — 모서리 14px·패딩 14px 16px·테두리 1px #e2e8f0 동일. 열림은 색만 변경 */
 </style></head>
 <body class="min-h-screen">
 <div id="offlineBanner" class="offline-banner"><i class="fas fa-wifi mr-2"></i> 네트워크 연결이 끊어졌습니다</div>
@@ -10538,7 +10542,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="flex gap-2"><input type="text" id="newRepairRoom" placeholder="호실번호 (예: 301)" class="flex-1 px-3 py-2 border-2 border-surface-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addRepairRoom()" class="px-4 py-3 bg-[#dbe7ff] border-2 border-[#c7d2fe] text-[#4338ca] rounded-xl font-bold text-sm btn-press">추가</button></div>'
       +     '</div></div>'
       +     '</div></div>'
-      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v12.86</div>'
+      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v12.88</div>'
       +   '</div>'
       +   '<div class="acc-panel" style="display:'+(_opTab==='rule'?'block':'none')+'">'
       +     renderCustomHolidayAdmin()
