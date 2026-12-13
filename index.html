@@ -6,7 +6,7 @@
   📋 보안 강화 이력 (2026년 5월)
   
   [완료된 보안 작업]
-<!-- ✅ [v13.12] 이력 조회/닫기 버튼 상호 교체 노출 — 조회 전에는 이력 조회만, 결과창이 열리면 닫기만 */
+<!-- ✅ [v13.69] 운영관리 탭 내부 카드 바탕을 연한 하늘색(#eff6ff)/테두리 #a5b4fc로 통일 */
   ✅ [v12.83] v12.82에서 _erPaint 교체 정규식이 인접 함수 19개를 함께 삭제한 문제 복구 — v12.81 기준 재빌드 후 중괄호 매칭으로 _erPaint만 교체
   ✅ [v12.82] 부가기능 카드(관계자·수리중)를 다른 카드와 동일 톤으로 — _erPaint 인라인 배경/테두리 제거 + 표준 열림 강조(#e2e8f0·#cbd5e1·좌측 3px) + 호실 칩 색 통일
   ✅ [v12.81] v12.80의 과대 적용 정정 — 버튼 색은 부가기능 2곳만 유지(제출·퇴사이력 원복), p-4 축소는 학생 화면과 클래스 공유라 원복
@@ -247,7 +247,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v13.12</title>
+    <title>화성캠 행복관 인원관리 v13.69</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -454,10 +454,58 @@ html.dark button[onclick*="deleteStudentAction"],html.dark button[onclick*="dele
 /* ===== 설정창 반투명 박스 - 테두리 없음 (2026-09-19) ===== */
 #adminSettingsTab{background:rgba(255,255,255,0.3) !important;backdrop-filter:blur(10px) !important;-webkit-backdrop-filter:blur(10px) !important;border:none !important;border-radius:1.25rem !important;padding:16px 16px 4px 16px !important;}
 
-/* [v13.12] 3번 펼침 시 1·2번 카드가 행 높이에 맞춰 늘어나지 않도록 */
-#adminSettingsTab #smtSecGrid{align-items:start!important;grid-auto-rows:min-content!important;}
-#adminSettingsTab #smtSecGrid>div:nth-child(1),
-#adminSettingsTab #smtSecGrid>div:nth-child(2){align-self:start!important;height:auto!important;min-height:0!important;}
+
+/* [v13.69] 스마트폰에서 관리자 설정 카드가 화면 폭을 넘지 않도록 전역 가드 */
+@media (max-width:768px){
+  #adminSettingsTab{overflow-x:hidden!important;max-width:100vw!important;}
+  #adminSettingsTab div,
+  #adminSettingsTab table,
+  #adminSettingsTab input,
+  #adminSettingsTab select,
+  #adminSettingsTab textarea,
+  #adminSettingsTab button{max-width:100%!important;box-sizing:border-box!important;}
+  #adminSettingsTab [style*="min-width"]{min-width:0!important;}
+  #adminSettingsTab table{display:block!important;width:100%!important;overflow-x:auto!important;}
+  #adminSettingsTab td,#adminSettingsTab th{white-space:normal!important;}
+}
+
+/* [v13.69] 스마트폰: 등록·관리/정보수정/조회·보안/자동 배정 탭 줄 2열 접기 */
+@media (max-width:768px){
+  #smtTabRow{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+  #smtTabRow>button{padding:10px 6px!important;}
+  #smtTabRow>button i{font-size:16px!important;margin-bottom:4px!important;}
+  #smtTabRow>button .text-base{font-size:13px!important;line-height:1.25!important;}
+  #smtTabRow>button div{word-break:keep-all!important;}
+  #smtTabRow .smt-auto-panel{grid-column:1/-1!important;}
+}
+
+/* [v13.69] 탭 3개 구성: 스마트폰에서 3번째 탭은 한 줄 전체 사용 */
+@media (max-width:768px){
+  #smtTabRow>button:nth-child(3){grid-column:1/-1!important;}
+}
+
+/* [v13.69] 등록·관리 2열 카드가 행 높이에 늘어나 생기던 내부 공백 제거 */
+#adminSettingsTab #smtRegGrid{align-items:start!important;grid-auto-rows:min-content!important;}
+#adminSettingsTab #smtRegGrid>div{align-self:start!important;height:auto!important;min-height:0!important;}
+
+/* [v13.69] 등록·관리 2열을 masonry(다단) 방식으로 — 카드 높이가 달라도 세로 공백 없이 채움 */
+@media (min-width:768px){
+  #adminSettingsTab #smtRegGrid{display:block!important;column-count:2!important;column-gap:20px!important;}
+  #adminSettingsTab #smtRegGrid>div{display:inline-block!important;width:100%!important;vertical-align:top!important;
+    break-inside:avoid!important;-webkit-column-break-inside:avoid!important;page-break-inside:avoid!important;
+    margin:0 0 20px 0!important;order:0!important;}
+}
+
+/* [v13.69] 등록·관리 2열 고정 배치 — 1·2 위 / 3·4 아래, 각 줄 좌우 높이 일치 */
+@media (min-width:768px){
+  #adminSettingsTab #smtRegGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:20px!important;}
+  #adminSettingsTab #smtRegGrid>div{align-self:stretch!important;height:auto!important;min-height:0!important;
+    margin-bottom:0!important;display:flex!important;flex-direction:column!important;}
+  #adminSettingsTab #smtRegGrid>div[style*="order:1"]{grid-column:1!important;grid-row:1!important;}
+  #adminSettingsTab #smtRegGrid>div[style*="order:2"]{grid-column:2!important;grid-row:1!important;}
+  #adminSettingsTab #smtRegGrid>div[style*="order:3"]{grid-column:1!important;grid-row:2!important;}
+  #adminSettingsTab #smtRegGrid>div[style*="order:4"]{grid-column:2!important;grid-row:2!important;}
+}
 </style>
 
 <script>
@@ -770,15 +818,76 @@ box-shadow:inset 3px 0 0 0 #1f2937 !important;
 /* [v12.82] 부가기능(관계자·수리중) 카드 헤더도 다른 카드와 동일한 열림 강조 */
 #adminSettingsTab .select-none[onclick*="toggleExtraRoomCard"]:has(+ div:not([style*="none"])){background:#e2e8f0!important;border-color:#cbd5e1!important;box-shadow:inset 3px 0 0 0 #1f2937!important;}
 #adminSettingsTab .select-none[onclick*="toggleExtraRoomCard"]:has(+ div:not([style*="none"])) i[class*="fa-chevron"]{color:#4f46e5!important;}
-/* [v13.12] 학과·교육생 헤더도 임시공휴일/부가기능 헤더와 동일 규격 — 모서리 14px·패딩 14px 16px·1px 테두리, 열림은 회청색+좌측 3px 인디케이터 */
+/* [v13.69] 학과·교육생 헤더도 임시공휴일/부가기능 헤더와 동일 규격 — 모서리 14px·패딩 14px 16px·1px 테두리, 열림은 회청색+좌측 3px 인디케이터 */
 #adminSettingsTab #sec-manage-root .select-none:is([onclick*="sec-departments"],[onclick*="sec-students"]){background:#f8fafc!important;border:1px solid #e2e8f0!important;border-radius:14px!important;padding:14px 16px!important;box-shadow:none!important;}
 #adminSettingsTab #sec-manage-root .select-none:is([onclick*="sec-departments"],[onclick*="sec-students"]):has(+ div:not([style*="none"])){background:#e2e8f0!important;border:1px solid #cbd5e1!important;border-radius:14px!important;padding:14px 16px!important;box-shadow:inset 3px 0 0 0 #1f2937!important;}
-/* [v13.12] 학과 하위 탭(학과 관리 / 학과대표) 선택 시 학과 헤더와 동일한 검정 좌측 바 */
+/* [v13.69] 학과 하위 탭(학과 관리 / 학과대표) 선택 시 학과 헤더와 동일한 검정 좌측 바 */
 #adminSettingsTab #sec-departments button.bg-primary-50.border-primary-300{box-shadow:inset 3px 0 0 0 #1f2937!important;}
-/* [v13.12] 교육생 하위 탭 선택 시에도 동일한 검정 좌측 바 */
+/* [v13.69] 교육생 하위 탭 선택 시에도 동일한 검정 좌측 바 */
 #adminSettingsTab #sec-students button.bg-primary-50.border-primary-300{box-shadow:inset 3px 0 0 0 #1f2937!important;}
-/* [v13.12] 부가기능(관계자·수리중) 헤더를 657·668행 표준 섹션 헤더 규칙에 편입 — 모서리 14px·패딩 14px 16px·테두리 1px #e2e8f0 동일. 열림은 색만 변경 */
-</style></head>
+/* [v13.69] 부가기능(관계자·수리중) 헤더를 657·668행 표준 섹션 헤더 규칙에 편입 — 모서리 14px·패딩 14px 16px·테두리 1px #e2e8f0 동일. 열림은 색만 변경 */
+</style>
+<style>
+/* [v13.69] 조회·보안 카드 높이 독립 — 한 카드가 열려도 위/옆 카드가 같이 늘어나지 않게 */
+#smtSecGrid{align-items:start!important;grid-auto-rows:auto!important;align-content:start!important;row-gap:20px!important;}
+#smtSecGrid>div{align-self:start!important;height:auto!important;}
+#sec-manage-root button[onclick*="showPenaltyModal"]{margin-bottom:16px!important;}
+#sec-manage-root button[onclick*="downloadPenaltyExcel"]{margin-bottom:16px!important;}
+/* [v13.69] 정보수정 탭 카드 높이 일치 */
+#smtEditGrid{align-items:stretch!important;grid-auto-rows:auto!important;row-gap:20px!important;}
+#smtEditGrid>div{align-self:stretch!important;height:auto!important;}
+/* [v13.69] 탭 선택 표시의 검정 inset 그림자 제거 → 재설정 버튼 바탕색(#dbe7ff) 표시 */
+#smtTabRow>button,#smtTabRow>button *{box-shadow:none!important;outline:none!important;text-shadow:none!important;}
+
+/* [v13.69] 학과 관리·학과 대표 카드 좌측 표시: 검정 제거 + 얇은 진한 하늘색(3px) */
+#sec-departments [class*="border-l-4"]{
+  border-left:0!important;
+  box-shadow:inset 3px 0 0 #0ea5e9!important;
+}
+/* [v13.69] 학과 관리·학과 대표 카드 헤더 좌측 줄 완전 제거 */
+#adminSettingsTab [onclick*="sec-departments"],
+#adminSettingsTab [onclick*="sec-students"]{
+  border-left:0!important;
+  box-shadow:none!important;
+}
+/* [v13.69] 학과 하위 탭 좌측 검정 바 제거 / 교육생 하위 탭은 진한 하늘색 3px */
+html body #adminSettingsTab #sec-departments button.bg-primary-50.border-primary-300{
+  box-shadow:none!important;
+}
+html body #adminSettingsTab #sec-students button.bg-primary-50.border-primary-300{
+  box-shadow:none!important;
+}
+/* [v13.69] 탭 선택 표시 = B 밑줄 + D 체크 배지 (교육생·학과·운영관리 탭) */
+#smtTabRow>button,
+#adminSettingsTab [onclick*="_opHubTab"],
+#adminSettingsTab [onclick*="deptManageTab"]{
+  border-radius:16px!important;
+}
+#smtTabRow>button.bg-primary-50,
+#adminSettingsTab [onclick*="_opHubTab"].bg-primary-50,
+#adminSettingsTab [onclick*="deptManageTab"].bg-primary-50{
+  position:relative!important;
+  background:#eff6ff!important;
+  border:1.5px solid #a5b4fc!important;
+  border-bottom:3px solid #0ea5e9!important;
+}
+#smtTabRow>button.bg-primary-50::after,
+#adminSettingsTab [onclick*="_opHubTab"].bg-primary-50::after,
+#adminSettingsTab [onclick*="deptManageTab"].bg-primary-50::after{
+  content:'✓';
+  position:absolute;top:6px;right:7px;width:16px;height:16px;border-radius:9999px;
+  background:#0ea5e9;color:#fff;font-size:10px;line-height:16px;font-weight:900;text-align:center;
+}
+/* [v13.69] 운영관리 탭 카드 바탕을 교육생·학과 카드와 동일한 연한 하늘색으로 */
+#sec-ops-hub .acc-panel > div.bg-white,
+#sec-ops-hub .acc-panel > div.bg-surface-50,
+#sec-ops-hub .acc-panel > div > div.bg-white,
+#sec-ops-hub .acc-panel > div > div.bg-surface-50{
+  background:#eff6ff!important;
+  border-color:#a5b4fc!important;
+}
+</style>
+</head>
 <body class="min-h-screen">
 <div id="offlineBanner" class="offline-banner"><i class="fas fa-wifi mr-2"></i> 네트워크 연결이 끊어졌습니다</div>
 <div id="accessAlarmBanner" class="fixed top-0 left-0 right-0 z-[65] text-white text-center py-3 font-bold text-lg cursor-pointer" style="display:none;background:#dc2626;animation:accessBlink 1s infinite" onclick="scrollToAccessSection()"><i class="fas fa-door-open mr-2"></i>기숙사 출입 신청 <span id="accessAlarmCount">0</span>건 대기 중! (터치하여 확인)</div>
@@ -7678,7 +7787,7 @@ async function loadCourses(){
 async function loadDateHistory(){var date=document.getElementById('historyDateInput').value;if(!date){showToast('날짜를 선택하세요','warning');return}var area=document.getElementById('historyResult');var sc=area;while(sc){if(sc.classList&&sc.classList.contains('section-content')){sc.style.maxHeight='none';sc.style.opacity='1';var ch=sc.parentElement.querySelector('.section-chevron');if(ch)ch.style.transform='rotate(0deg)';break}sc=sc.parentElement}area.innerHTML='<div class="text-sm text-gray-400 text-center py-3 mt-3">조회 중...</div>';try{var subSnap=await db.collection('submissions').where('date','==',date).get();var outSnap=await db.collection('outings').where('date','==',date).get();var subs=subSnap.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(s){return s.status!=='cancelled'});var _memS=submissions.filter(function(s){return s.date===date});var _ids={};subs.forEach(function(s){_ids[s.id]=1});_memS.forEach(function(s){if(!_ids[s.id]&&s.status!=='cancelled'){subs.push(s);_ids[s.id]=1}});var outs=outSnap.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(o){return !o.status||o.status!=='cancelled'});var _memO=outings.filter(function(o){return o.date===date});var _oids={};outs.forEach(function(o){_oids[o.id]=1});_memO.forEach(function(o){if(!_oids[o.id]&&(!o.status||o.status!=='cancelled')){outs.push(o);_oids[o.id]=1}});var isAutoOut=isWeekendOrHoliday(date);if(isAutoOut){var submittedNames=new Set();subs.forEach(function(s){submittedNames.add(s.department+'_'+s.name)});outs.forEach(function(o){submittedNames.add(o.department+'_'+o.name)});departments.forEach(function(dept){var deptStudents=(students[dept]||[]).filter(function(name){var regDate=window._secureData.getRegisteredDate(name);return !regDate||regDate<=date});deptStudents.forEach(function(name){var key=dept+'_'+name;if(!submittedNames.has(key)&&!(window._excludedAuto&&(window._excludedAuto.indexOf('auto_'+dept+'_'+name)!==-1||window._excludedAuto.indexOf('auto_'+date+'_'+dept+'_'+name)!==-1))){subs.push({id:'auto_'+date+'_'+dept+'_'+name,department:dept,name:name,status:'out',date:date,timestamp:'자동처리',isAuto:true})}})})}var stayList2=subs.filter(function(s){return s.status==='stay'}),outList2=subs.filter(function(s){return s.status==='out'});var di=formatDateWithDay(date);var dateLabel='<span class="'+(di.isHoliday?'text-danger-600':di.isWeekend?'text-info-600':'text-gray-700')+' font-bold">'+di.text+'</span>'+(isAutoOut?' <span class="text-xs text-warning-600">(미신청→자동외박)</span>':'');if(subs.length===0&&outs.length===0){area.innerHTML='<div class="text-sm text-gray-400 text-center py-3 mt-3">'+dateLabel+' - 제출 이력 없음</div>';return}area.innerHTML='<div class="mt-3"><div class="text-sm mb-3">'+dateLabel+'</div><div class="grid grid-cols-3 gap-2 mb-3"><div class="text-center p-2 bg-success-50 rounded-xl"><div class="text-lg font-black text-success-600">'+stayList2.length+'</div><div class="text-xs text-success-600 font-bold">잔류</div></div><div class="text-center p-2 bg-warning-50 rounded-xl"><div class="text-lg font-black text-warning-600">'+outList2.length+'</div><div class="text-xs text-warning-600 font-bold">외박</div></div><div class="text-center p-2 bg-info-50 rounded-xl"><div class="text-lg font-black text-info-600">'+outs.length+'</div><div class="text-xs text-info-600 font-bold">외출</div></div></div><div class="space-y-2 max-h-60 overflow-y-auto">'+departments.map(function(dept){var ds=subs.filter(function(s){return s.department===dept});var do2=outs.filter(function(o){return o.department===dept});if(ds.length===0&&do2.length===0)return'';var stayN=sortStudentsByRoom(ds.filter(function(s){return s.status==='stay'}).map(function(s){return s.name})).map(function(s){return formatStudentNameRaw(s)}).join(', ');var outN=sortStudentsByRoom(ds.filter(function(s){return s.status==='out'}).map(function(s){return s.name})).map(function(s){return formatStudentNameRaw(s)}).join(', ');var outingN=sortStudentsByRoom(do2.map(function(o){return o.name})).map(function(s){return formatStudentNameRaw(s)}).join(', ');return'<div class="bg-surface-50 rounded-xl p-3 border border-surface-200"><div class="font-bold text-gray-700 text-sm mb-1">'+escapeHtml(dept)+'</div>'+(stayN?'<div class="text-sm text-success-600">잔류: '+escapeHtml(stayN)+'</div>':'')+(outN?'<div class="text-sm text-warning-600">외박: '+escapeHtml(outN)+'</div>':'')+(outingN?'<div class="text-sm text-info-600">외출: '+escapeHtml(outingN)+'</div>':'')+'</div>'}).filter(function(x){return x}).join('')+'</div></div>'}catch(e){area.innerHTML='<div class="text-sm text-danger-500 text-center py-3 mt-3">조회 실패: '+(e&&e.message?e.message:'')+'</div>'}}
 function setStatRange(days){var end=new Date(),start=new Date();start.setDate(start.getDate()-days+1);document.getElementById('statStartDate').value=start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-'+String(start.getDate()).padStart(2,'0');document.getElementById('statEndDate').value=end.getFullYear()+'-'+String(end.getMonth()+1).padStart(2,'0')+'-'+String(end.getDate()).padStart(2,'0');loadPeriodStats()}
 async function loadPeriodStats(){var startD=document.getElementById('statStartDate').value,endD=document.getElementById('statEndDate').value,area=document.getElementById('periodStatsResult');var sc=area;while(sc){if(sc.classList&&sc.classList.contains('section-content')){sc.style.maxHeight='none';sc.style.opacity='1';var ch=sc.parentElement.querySelector('.section-chevron');if(ch)ch.style.transform='rotate(0deg)';break}sc=sc.parentElement}if(!startD||!endD){showToast('기간을 선택하세요','warning');return}if(startD>endD){showToast('시작일이 종료일보다 큽니다','warning');return}area.innerHTML='<div class="text-sm text-gray-400 text-center py-3">조회 중...</div>';try{var subSnap=await db.collection('submissions').where('date','>=',startD).where('date','<=',endD).get();var outSnap=await db.collection('outings').where('date','>=',startD).where('date','<=',endD).get();var subs=subSnap.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(s){return s.status!=='cancelled'});var outs=outSnap.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(o){return !o.status||o.status!=='cancelled'});var allDatesInRange=[];var curDate=new Date(startD+'T00:00:00');var endDate2=new Date(endD+'T00:00:00');while(curDate<=endDate2){allDatesInRange.push(curDate.getFullYear()+'-'+String(curDate.getMonth()+1).padStart(2,'0')+'-'+String(curDate.getDate()).padStart(2,'0'));curDate.setDate(curDate.getDate()+1)}allDatesInRange.forEach(function(dateStr){if(!isWeekendOrHoliday(dateStr))return;var daySubs=subs.filter(function(s){return s.date===dateStr});var dayOuts=outs.filter(function(o){return o.date===dateStr});var submittedNames=new Set();daySubs.forEach(function(s){submittedNames.add(s.department+'_'+s.name)});dayOuts.forEach(function(o){submittedNames.add(o.department+'_'+o.name)});departments.forEach(function(dept){var deptStudents=(students[dept]||[]).filter(function(name){var regDate=window._secureData.getRegisteredDate(name);return !regDate||regDate<=dateStr});deptStudents.forEach(function(name){var key=dept+'_'+name;if(!submittedNames.has(key)&&!(window._excludedAuto&&window._excludedAuto.indexOf('auto_'+dept+'_'+name)!==-1)){subs.push({id:'auto_'+dateStr+'_'+dept+'_'+name,department:dept,name:name,status:'out',date:dateStr,timestamp:'자동처리',isAuto:true})}})})});var dates=new Set();subs.forEach(function(s){dates.add(s.date)});outs.forEach(function(o){dates.add(o.date)});var sortedDates=Array.from(dates).sort();var totalDays=sortedDates.length;var totalStay=subs.filter(function(s){return s.status==='stay'}).length;var totalOut=subs.filter(function(s){return s.status==='out'}).length;var totalOuting=outs.length;var avgStay=totalDays>0?(totalStay/totalDays).toFixed(1):'0';var avgOut=totalDays>0?(totalOut/totalDays).toFixed(1):'0';var avgOuting=totalDays>0?(totalOuting/totalDays).toFixed(1):'0';var deptStats={};departments.forEach(function(dept){var ds=subs.filter(function(s){return s.department===dept});var do2=outs.filter(function(o){return o.department===dept});deptStats[dept]={stay:ds.filter(function(s){return s.status==='stay'}).length,out:ds.filter(function(s){return s.status==='out'}).length,outing:do2.length}});var dailyHtml='';sortedDates.slice(-14).forEach(function(date){var ds=subs.filter(function(s){return s.date===date});var do2=outs.filter(function(o){return o.date===date});var st=ds.filter(function(s){return s.status==='stay'}).length;var ot=ds.filter(function(s){return s.status==='out'}).length;var og=do2.length;var total2=st+ot+og;var di=formatDateWithDay(date);var dateClass=di.isHoliday?'text-danger-600':di.isWeekend?'text-info-600':'text-gray-600';dailyHtml+='<div class="flex items-center gap-2 py-1.5 border-b border-surface-100"><span class="text-sm font-medium '+dateClass+' w-20 flex-shrink-0">'+date.substring(5)+(di.holiday?' '+di.holiday:'')+'</span><span class="text-sm font-bold text-success-600 w-10 text-center">'+(st||'-')+'</span><span class="text-sm font-bold text-warning-600 w-10 text-center">'+(ot||'-')+'</span><span class="text-sm font-bold text-info-600 w-10 text-center">'+(og||'-')+'</span><div class="flex-1 flex gap-0.5 h-4">'+(st>0?'<div class="bg-success-400 rounded-sm h-full" style="flex:'+st+'"></div>':'')+(ot>0?'<div class="bg-warning-400 rounded-sm h-full" style="flex:'+ot+'"></div>':'')+(og>0?'<div class="bg-info-400 rounded-sm h-full" style="flex:'+og+'"></div>':'')+'</div><span class="text-sm text-gray-400 w-10 text-right">'+total2+'</span></div>'});var deptHtml='';Object.keys(deptStats).forEach(function(dept){var d=deptStats[dept];var dTotal=d.stay+d.out+d.outing;if(dTotal===0)return;var dStayPct=Math.round(d.stay/dTotal*100);var dOutPct=Math.round(d.out/dTotal*100);var dOutingPct=Math.round(d.outing/dTotal*100);deptHtml+='<div class="py-2 border-b border-surface-100"><div class="flex items-center justify-between"><span class="text-sm font-medium text-gray-700 truncate flex-1">'+escapeHtml(dept)+'</span><div class="flex gap-3 text-xs"><span class="w-16 text-center text-success-600 font-bold text-sm">'+d.stay+' <span class="text-xs font-bold opacity-100">('+dStayPct+'%)</span></span><span class="w-16 text-center text-warning-600 font-bold text-sm">'+d.out+' <span class="text-xs font-bold opacity-100">('+dOutPct+'%)</span></span><span class="w-16 text-center text-info-600 font-bold text-sm">'+d.outing+' <span class="text-xs font-bold opacity-100">('+dOutingPct+'%)</span></span></div></div><div class="flex gap-0.5 h-2 mt-1 rounded-full overflow-hidden">'+(d.stay>0?'<div class="bg-success-400 h-full rounded-sm" style="flex:'+d.stay+'"></div>':'')+(d.out>0?'<div class="bg-warning-400 h-full rounded-sm" style="flex:'+d.out+'"></div>':'')+(d.outing>0?'<div class="bg-info-400 h-full rounded-sm" style="flex:'+d.outing+'"></div>':'')+'</div></div>'});var weekendHtml='';var weekendDates=allDatesInRange.filter(function(d){var dd=new Date(d+'T00:00:00');var day=dd.getDay();if(day===0||day===5||day===6)return true;if(isHoliday(d))return true;var nextDay=new Date(dd);nextDay.setDate(nextDay.getDate()+1);var nextStr=nextDay.getFullYear()+'-'+String(nextDay.getMonth()+1).padStart(2,'0')+'-'+String(nextDay.getDate()).padStart(2,'0');if(isHoliday(nextStr))return true;return false});if(weekendDates.length>0){var wdeptStats={};departments.forEach(function(dept){var wStay=0,wTotal=0;weekendDates.forEach(function(dateStr){var original=window._secureData.getStudentsByDept(dept)||[];var approvedBefore=resignRequests.filter(function(r){return r.status==='approved'&&r.department===dept&&r.approvedDate&&r.approvedDate<=dateStr});var active=original.filter(function(nm){return !approvedBefore.some(function(r){return r.name===nm})}).filter(function(nm){var regDate=window._secureData.getRegisteredDate(nm);return !regDate||regDate<=dateStr});wTotal+=active.length;var dayStayCount=0;active.forEach(function(nm){
-var found=subs.find(function(s){return s.date===dateStr&&s.department===dept&&s.name===nm&&s.status==='stay'});if(found)dayStayCount++});wStay+=dayStayCount});wdeptStats[dept]={stay:wStay,out:Math.max(0,wTotal-wStay),total:wTotal}});var wTotalAll=0,wStayAll=0,wOutAll=0;Object.keys(wdeptStats).forEach(function(dept){wTotalAll+=wdeptStats[dept].total;wStayAll+=wdeptStats[dept].stay;wOutAll+=wdeptStats[dept].out});var wStayPctAll=wTotalAll>0?Math.round(wStayAll/wTotalAll*100):0;var wOutPctAll=wTotalAll>0?Math.round(wOutAll/wTotalAll*100):0;weekendHtml='<div class="mb-4"><div class="text-sm font-bold text-gray-700 mb-2"><i class="fas fa-calendar-check text-info-500 mr-1"></i>주말/공휴일 잔류율 ('+weekendDates.length+'일)</div><div class="bg-surface-50 rounded-xl p-3 border border-surface-200"><div class="flex items-center justify-between p-3 mb-2 bg-white rounded-xl border border-surface-200"><div class="text-sm font-bold text-gray-700">전체 평균</div><div class="flex gap-4"><span class="text-sm font-bold text-success-600">잔류 '+wStayPctAll+'%</span><span class="text-sm font-bold text-warning-600">외박 '+wOutPctAll+'%</span></div></div><div class="flex gap-0.5 h-3 mb-3 rounded-full overflow-hidden">'+(wStayAll>0?'<div class="bg-success-400 h-full" style="flex:'+wStayAll+'"></div>':'')+(wOutAll>0?'<div class="bg-warning-400 h-full" style="flex:'+wOutAll+'"></div>':'')+'</div><div class="flex items-center py-1.5 mb-1"><span class="text-xs text-gray-400 flex-1"></span><div class="flex gap-3 text-xs text-gray-400"><span class="w-16 text-center font-bold text-sm">잔류</span><span class="w-16 text-center font-bold text-sm">외박</span><span class="w-16 text-center font-bold text-sm">잔류율</span></div></div>';Object.keys(wdeptStats).forEach(function(dept){var wd=wdeptStats[dept];if(wd.total===0)return;var stayPct=Math.round(wd.stay/wd.total*100);weekendHtml+='<div class="py-2 border-b border-surface-100"><div class="flex items-center justify-between"><span class="text-sm font-medium text-gray-700 truncate flex-1">'+escapeHtml(dept)+'</span><div class="flex gap-3 text-xs"><span class="w-16 text-center text-success-600 font-bold text-sm">'+wd.stay+'</span><span class="w-16 text-center text-warning-600 font-bold text-sm">'+wd.out+'</span><span class="w-16 text-center font-bold text-sm '+(stayPct>=50?'text-success-600':'text-warning-600')+'">'+stayPct+'%</span></div></div><div class="flex gap-0.5 h-2 mt-1 rounded-full overflow-hidden">'+(wd.stay>0?'<div class="bg-success-400 h-full rounded-sm" style="flex:'+wd.stay+'"></div>':'')+(wd.out>0?'<div class="bg-warning-400 h-full rounded-sm" style="flex:'+wd.out+'"></div>':'')+'</div></div>'});weekendHtml+='</div></div>'}area.innerHTML='<div class="mt-3"><div class="grid grid-cols-4 gap-2 mb-4"><div class="text-center p-3 bg-surface-50 rounded-xl"><div class="text-xl font-black text-gray-700">'+totalDays+'</div><div class="text-xs text-gray-500 font-bold">조회일수</div></div><div class="text-center p-3 bg-success-50 rounded-xl"><div class="text-xl font-black text-success-600">'+totalStay+'</div><div class="text-xs text-success-600 font-bold">잔류(일평균'+avgStay+')</div></div><div class="text-center p-3 bg-warning-50 rounded-xl"><div class="text-xl font-black text-warning-600">'+totalOut+'</div><div class="text-xs text-warning-600 font-bold">외박(일평균'+avgOut+')</div></div><div class="text-center p-3 bg-info-50 rounded-xl"><div class="text-xl font-black text-info-600">'+totalOuting+'</div><div class="text-xs text-info-600 font-bold">외출(일평균'+avgOuting+')</div></div></div><div class="mb-4"><div class="text-sm font-bold text-gray-700 mb-2">일별 추이 ('+sortedDates.length+'일)</div><div class="bg-surface-50 rounded-xl p-3 border border-surface-200"><div class="flex gap-2 text-xs text-gray-400 mb-2"><span class="w-20"></span><span class="w-10 text-center text-success-500 font-bold text-sm">잔류</span><span class="w-10 text-center text-warning-500 font-bold text-sm">외박</span><span class="w-10 text-center text-info-500 font-bold text-sm">외출</span><span class="flex-1"></span><span class="w-10 text-right text-sm">합계</span></div>'+dailyHtml+'</div></div>'+weekendHtml+'<div><div class="text-sm font-bold text-gray-700 mb-2">학과별 누적</div><div class="bg-surface-50 rounded-xl p-3 border border-surface-200"><div class="flex items-center py-1.5"><span class="text-xs text-gray-400 flex-1"></span><div class="flex gap-3 text-xs text-gray-400"><span class="w-16 text-center font-bold text-sm">잔류</span><span class="w-16 text-center font-bold text-sm">외박</span><span class="w-16 text-center font-bold text-sm">외출</span></div></div>'+deptHtml+'</div></div></div>'}catch(e){area.innerHTML='<div class="text-sm text-danger-500 text-center py-3">조회 실패: '+escapeHtml(e.message)+'</div>'}}async function resetStudentPassword(){var dept=document.getElementById('pwLookupDept').value,name=document.getElementById('pwLookupName').value,newPw=document.getElementById('pwResetValue').value.trim();if(!dept||!name){showToast('교육생을 먼저 조회하세요','warning');return}if(!newPw||newPw.length<4){showToast('4자리 이상 비밀번호를 입력하세요','warning');return}openConfirmModal('비밀번호 초기화',escapeHtml(name)+'의 비밀번호를<br><b>'+escapeHtml(newPw)+'</b>로 초기화하시겠습니까?',async function(){try{await window._pwApi({action:'adminSetPassword',name:name,newPassword:newPw,department:dept});showToast(name+' 비밀번호 초기화 완료','success');document.getElementById('pwResetValue').value='';lookupPassword()}catch(e){showToast('초기화 실패','error')}},'초기화')}
+var found=subs.find(function(s){return s.date===dateStr&&s.department===dept&&s.name===nm&&s.status==='stay'});if(found)dayStayCount++});wStay+=dayStayCount});wdeptStats[dept]={stay:wStay,out:Math.max(0,wTotal-wStay),total:wTotal}});var wTotalAll=0,wStayAll=0,wOutAll=0;Object.keys(wdeptStats).forEach(function(dept){wTotalAll+=wdeptStats[dept].total;wStayAll+=wdeptStats[dept].stay;wOutAll+=wdeptStats[dept].out});var wStayPctAll=wTotalAll>0?Math.round(wStayAll/wTotalAll*100):0;var wOutPctAll=wTotalAll>0?Math.round(wOutAll/wTotalAll*100):0;weekendHtml='<div class="mb-4"><div class="text-sm font-bold text-gray-700 mb-2"><i class="fas fa-calendar-check text-info-500 mr-1"></i>주말/공휴일 잔류율 ('+weekendDates.length+'일)</div><div class="bg-surface-50 rounded-xl p-3 border border-surface-200"><div class="flex items-center justify-between p-3 mb-2 bg-white rounded-xl border border-surface-200"><div class="text-sm font-bold text-gray-700">전체 평균</div><div class="flex gap-4"><span class="text-sm font-bold text-success-600">잔류 '+wStayPctAll+'%</span><span class="text-sm font-bold text-warning-600">외박 '+wOutPctAll+'%</span></div></div><div class="flex gap-0.5 h-3 mb-3 rounded-full overflow-hidden">'+(wStayAll>0?'<div class="bg-success-400 h-full" style="flex:'+wStayAll+'"></div>':'')+(wOutAll>0?'<div class="bg-warning-400 h-full" style="flex:'+wOutAll+'"></div>':'')+'</div><div class="flex items-center py-1.5 mb-1"><span class="text-xs text-gray-400 flex-1"></span><div class="flex gap-3 text-xs text-gray-400"><span class="w-16 text-center font-bold text-sm">잔류</span><span class="w-16 text-center font-bold text-sm">외박</span><span class="w-16 text-center font-bold text-sm">잔류율</span></div></div>';Object.keys(wdeptStats).forEach(function(dept){var wd=wdeptStats[dept];if(wd.total===0)return;var stayPct=Math.round(wd.stay/wd.total*100);weekendHtml+='<div class="py-2 border-b border-surface-100"><div class="flex items-center justify-between"><span class="text-sm font-medium text-gray-700 truncate flex-1">'+escapeHtml(dept)+'</span><div class="flex gap-3 text-xs"><span class="w-16 text-center text-success-600 font-bold text-sm">'+wd.stay+'</span><span class="w-16 text-center text-warning-600 font-bold text-sm">'+wd.out+'</span><span class="w-16 text-center font-bold text-sm '+(stayPct>=50?'text-success-600':'text-warning-600')+'">'+stayPct+'%</span></div></div><div class="flex gap-0.5 h-2 mt-1 rounded-full overflow-hidden">'+(wd.stay>0?'<div class="bg-success-400 h-full rounded-sm" style="flex:'+wd.stay+'"></div>':'')+(wd.out>0?'<div class="bg-warning-400 h-full rounded-sm" style="flex:'+wd.out+'"></div>':'')+'</div></div>'});weekendHtml+='</div></div>'}area.innerHTML='<div class="mt-3"><div class="grid grid-cols-4 gap-2 mb-4"><div class="text-center p-3 bg-surface-50 rounded-xl"><div class="text-xl font-black text-gray-700">'+totalDays+'</div><div class="text-xs text-gray-500 font-bold">조회일수</div></div><div class="text-center p-3 bg-success-50 rounded-xl"><div class="text-xl font-black text-success-600">'+totalStay+'</div><div class="text-xs text-success-600 font-bold">잔류(일평균'+avgStay+')</div></div><div class="text-center p-3 bg-warning-50 rounded-xl"><div class="text-xl font-black text-warning-600">'+totalOut+'</div><div class="text-xs text-warning-600 font-bold">외박(일평균'+avgOut+')</div></div><div class="text-center p-3 bg-info-50 rounded-xl"><div class="text-xl font-black text-info-600">'+totalOuting+'</div><div class="text-xs text-info-600 font-bold">외출(일평균'+avgOuting+')</div></div></div><div class="mb-4"><div class="text-sm font-bold text-gray-700 mb-2">일별 추이 ('+sortedDates.length+'일)</div><div class="bg-surface-50 rounded-xl p-3 border border-surface-200"><div class="flex gap-2 text-xs text-gray-400 mb-2"><span class="w-20"></span><span class="w-10 text-center text-success-500 font-bold text-sm">잔류</span><span class="w-10 text-center text-warning-500 font-bold text-sm">외박</span><span class="w-10 text-center text-info-500 font-bold text-sm">외출</span><span class="flex-1"></span><span class="w-10 text-right text-sm">합계</span></div>'+dailyHtml+'</div></div>'+weekendHtml+'<div><div class="text-sm font-bold text-gray-700 mb-2">학과별 누적</div><div class="bg-surface-50 rounded-xl p-3 border border-surface-200"><div class="flex items-center py-1.5"><span class="text-xs text-gray-400 flex-1"></span><div class="flex gap-3 text-xs text-gray-400"><span class="w-16 text-center font-bold text-sm">잔류</span><span class="w-16 text-center font-bold text-sm">외박</span><span class="w-16 text-center font-bold text-sm">외출</span></div></div>'+deptHtml+'</div></div></div>'}catch(e){area.innerHTML='<div class="text-sm text-danger-500 text-center py-3">조회 실패: '+escapeHtml(e.message)+'</div>'}}async function resetStudentPassword(){var dept=document.getElementById('pwLookupDept').value,name=document.getElementById('pwLookupName').value,newPw=document.getElementById('pwResetValue').value.trim();if(!dept||!name){showToast('교육생을 먼저 선택하세요','warning');return}if(!newPw||newPw.length<4){showToast('4자리 이상 비밀번호를 입력하세요','warning');return}openConfirmModal('비밀번호 초기화',escapeHtml(name)+'의 비밀번호를<br><b>'+escapeHtml(newPw)+'</b>로 초기화하시겠습니까?',async function(){try{await window._pwApi({action:'adminSetPassword',name:name,newPassword:newPw,department:dept});showToast(name+' 비밀번호 초기화 완료','success');document.getElementById('pwResetValue').value='';lookupPassword()}catch(e){showToast('초기화 실패','error')}},'초기화')}
 function showManageTab(tab){['students','departments','leaders','passwords','danger','resign'].forEach(function(t){var el=document.getElementById('manage-'+t);if(el)el.style.display='none';var btn=document.getElementById('manage-btn-'+t);if(btn)btn.className='px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap bg-surface-100 text-gray-500 btn-press transition-all'});var el=document.getElementById('manage-'+tab);if(el)el.style.display='block';var btn=document.getElementById('manage-btn-'+tab);if(btn)btn.className='px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap bg-primary-500 text-white btn-press transition-all shadow-button'}
 
 async function addStudent(){var dept=document.getElementById('addStudentDept').value,name=document.getElementById('addStudentName').value.trim(),room=document.getElementById('addStudentRoom').value.trim(),pw=document.getElementById('addStudentPw').value.trim(),birthYear=document.getElementById('addStudentBirthYear')?document.getElementById('addStudentBirthYear').value.trim():'';if(!dept||!name||!pw){showToast('학과,이름,비밀번호 필수','warning');return}if(pw.length<4){showToast('비밀번호는 4자리 이상','warning');return}if(students[dept]&&students[dept].includes(name)){showToast('이미 존재','warning');return}if(room){var _rc=0;departments.forEach(function(d2){(students[d2]||[]).forEach(function(n2){if(window._secureData.getRoomNumber(n2)===room)_rc++})});if(_rc>=2){showToast(room+'호는 이미 2명이 배정되어 있습니다','warning');return}}try{var batch=db.batch();var todayDate=getCurrentDate();var ageVal=null;if(birthYear){var by=parseInt(birthYear);if(by>=1950&&by<=2015){ageVal=new Date().getFullYear()-by}else if(by>=0&&by<=99){var fullYear=by<=30?2000+by:1900+by;ageVal=new Date().getFullYear()-fullYear}}var roomData={department:dept,registeredDate:todayDate,status:'active',updatedAt:new Date().toISOString()};if(room)roomData.room=room;if(ageVal)roomData.age=ageVal;batch.set(db.collection('roomNumbers').doc(name),roomData,{merge:true});
@@ -9045,7 +9154,7 @@ if(accessNotice){
     if(menuControlSettings.showVehicleNumber!==false){
         var myVehicle=vehicleNumbers[currentStudent]||'';
         html += '<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-6 mb-4 animate-fade-up stagger-5">';
-        html += '<h3 class="font-bold text-gray-800 text-lg mb-4"><i class="fas fa-car text-blue-500 mr-1"></i> 차량번호 등록</h3>';
+        html += '<h3 class="font-bold text-gray-800 text-lg mb-4"><i class="fas fa-car text-blue-500 mr-1"></i> 차량번호</h3>';
         if(myVehicle){
             html += '<div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center gap-3 mb-3">';
             html += '<i class="fas fa-car text-blue-500 text-2xl"></i>';
@@ -10259,7 +10368,7 @@ function renderAdminSettings(){
     // ===== 고정 공지 관리 섹션 (운영 관리 허브 > 공지·일정 탭으로 이동) =====
     var announceSection = '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
     +'<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-announce\')">'
-    +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-bullhorn text-indigo-600"></i> 고정 공지 편집</h2>'
+    +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-bullhorn text-indigo-600"></i> 상단 공지</h2>'
     +'<i id="secIcon-sec-announce" class="fas '+_si('sec-announce',false)+' text-gray-400"></i></div>'
     +'<div id="sec-announce" style="display:'+_sd('sec-announce',false)+'">'
     +'<div class="mt-4"><p class="text-xs text-gray-500 mb-3 leading-relaxed">문법: <b>**진하게**</b> · <b>{{빨강:글자}}</b> 색 강조(빨강·파랑·초록·주황·보라) · 크기 <b>{{작게:글자}}</b>·<b>{{크게:글자}}</b> — 입력하면 아래 미리보기에 자동 반영됩니다</p>'
@@ -10282,7 +10391,7 @@ function renderAdminSettings(){
     // ===== 팝업 공지 관리 섹션 =====
     var vacationNoticeSection = '<div id="vacationNoticeAdminPanel" class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up stagger-1">'
     +'<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-vacation\')">'
-    +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-bullhorn text-indigo-600"></i> 팝업 공지 편집</h2>'
+    +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-bullhorn text-indigo-600"></i> 팝업 공지</h2>'
     +'<i id="secIcon-sec-vacation" class="fas '+_si('sec-vacation',false)+' text-gray-400"></i></div>'
     +'<div id="sec-vacation" style="display:'+_sd('sec-vacation',false)+'">'
     +'<div id="vacationNoticeAdminBody" class="mt-4"><div class="text-center text-gray-400 py-8"><i class="fas fa-spinner fa-spin mr-2"></i>불러오는 중...</div></div>'
@@ -10308,27 +10417,26 @@ function renderAdminSettings(){
     +'</div>'
 
     +'<div style="display:'+(deptManageTab==='manage'?'block':'none')+'">'
-
-    +'<div class="grid grid-cols-1 md:grid-cols-2 gap-5">'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-plus-square text-indigo-600"></i> 학과 추가</h3><input type="text" id="addDeptName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base mb-3" placeholder="학과명" style="font-size:16px"><button onclick="addDepartment()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-plus-circle mr-1"></i> 추가</button></div>'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-minus-square text-indigo-600"></i> 학과 삭제</h3><select id="delDeptName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base mb-3" style="font-size:16px"><option value="">선택</option>'+deptOpts+'</select><button onclick="deleteDepartmentAction()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-trash-alt mr-1"></i> 삭제</button></div>'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 md:col-span-2"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-edit text-indigo-600"></i> 학과명 변경</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-3"><select id="renameDeptSelect" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">변경할 학과 선택</option>'+deptOpts+'</select><input type="text" id="renameDeptNewName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="새 학과명" style="font-size:16px"></div><button onclick="renameDepartmentFromCard()" class="w-full mt-3 py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-pen mr-1"></i> 학과명 변경</button></div>'
-+'</div>'
-    +'<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 mt-5">'
-    +'<h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">4</span><i class="fas fa-sort text-indigo-600"></i> 학과 순서 변경</h3>'
-    +'<button onclick="showDeptOrderModal()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-sort mr-1"></i> 학과 순서 변경</button>'
+    +'<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6">'
+    +'<h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-building text-indigo-600"></i> 학과 관리</h3>'
+    +'<div class="space-y-5">'
+    +'<div><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-plus"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">학과 추가</span></div><div class="flex gap-2"><input type="text" id="addDeptName" class="flex-1 px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="학과명" style="font-size:16px"><button onclick="addDepartment()" class="px-4 py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press" style="min-width:96px"><i class="fas fa-plus-circle mr-1"></i>추가</button></div></div>'
+    +'<div><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-trash-alt"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">학과 삭제</span></div><div class="flex gap-2"><select id="delDeptName" class="flex-1 px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">선택</option>'+deptOpts+'</select><button onclick="deleteDepartmentAction()" class="px-4 py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press" style="min-width:96px"><i class="fas fa-trash-alt mr-1"></i>삭제</button></div></div>'
+    +'<div><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-pen"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">학과명 변경</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3"><select id="renameDeptSelect" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">변경할 학과 선택</option>'+deptOpts+'</select><input type="text" id="renameDeptNewName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="새 학과명" style="font-size:16px"></div><button onclick="renameDepartmentFromCard()" class="w-full mt-4 py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-pen mr-1"></i>학과명 변경</button></div>'
     +'</div>'
-+'</div>'
-
-
-    +'<div style="display:'+(deptManageTab==='leader'?'block':'none')+'">'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 mb-3"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-user-tie text-indigo-600"></i> 학과대표 지정</h3><div class="space-y-3">'
-    +'<select id="setLeaderDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" onchange="updateLeaderStudentList()" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select>'
-    +'<select id="setLeaderStudent" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">교육생 선택</option></select>'
-    +'<input type="text" id="setLeaderPw" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="학과대표 비밀번호" style="font-size:16px">'
-    +'<button onclick="setLeaderAction()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-user-check mr-1"></i> 지정</button>'
-    +'</div></div>'+'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 mb-3"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-key text-indigo-600 mr-1"></i> 비밀번호 초기화</h3><select id="resetLeaderDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base mb-2" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select><button onclick="resetLeaderPassword()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-redo mr-1"></i> 초기화 (임시 비밀번호 1111)</button><p class="text-xs text-gray-500 mt-2">초기화하면 비밀번호가 1111로 바뀌고, 학과대표가 다음 로그인 때 새 비밀번호로 변경해야 합니다.</p></div>'
+    +'<button onclick="showDeptOrderModal()" class="w-full mt-4 py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-sort mr-1"></i>학과 순서 변경</button>'
+    +'</div>'
+    +'</div>'
++'<div style="display:'+(deptManageTab==='leader'?'block':'none')+'">'
+    +'<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 mb-3">'
+    +'<h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-user-tie text-indigo-600"></i> 학과대표</h3>'
+    +'<div class="space-y-3">'
+    +'<div><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-user-check"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">대표 지정</span></div><select id="setLeaderDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base mb-2" onchange="updateLeaderStudentList()" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select><select id="setLeaderStudent" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base mb-2" style="font-size:16px"><option value="">교육생 선택</option></select><input type="text" id="setLeaderPw" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base mb-2" placeholder="학과대표 비밀번호" style="font-size:16px"><button onclick="setLeaderAction()" class="w-full py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-user-check mr-1"></i>대표 지정</button></div>'
+    +'<div class="pt-3 border-t border-primary-200"><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#fef3c7;color:#b45309;font-size:12px;flex:0 0 auto"><i class="fas fa-key"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">비밀번호 초기화 (1111)</span></div><div class="flex gap-2"><select id="resetLeaderDept" class="flex-1 px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select><button onclick="resetLeaderPassword()" class="px-4 py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press" style="min-width:96px"><i class="fas fa-redo mr-1"></i>초기화</button></div><p class="text-xs text-gray-500 mt-2">초기화하면 비밀번호가 1111로 바뀌고, 학과대표가 다음 로그인 때 새 비밀번호로 변경해야 합니다.</p></div>'
+    +'</div>'
+    +'</div>'
     +leaderList+'</div>'
+
 
     +'</div></div>';
 
@@ -10340,7 +10448,7 @@ function renderAdminSettings(){
     +'<div id="sec-students" class="mt-3" style="display:'+_sd('sec-students',false)+'">';
 
     // 탭 버튼 4개
-    manageSection += '<div class="grid grid-cols-4 gap-2">'
+    manageSection += '<div id="smtTabRow" class="grid grid-cols-3 gap-2">'
     +'<button onclick="_smtClick(\'register\')" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(studentManageTab==='register'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'">'
     +'<i class="fas fa-user-plus '+(studentManageTab==='register'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i>'
     +'<div class="text-base font-bold '+(studentManageTab==='register'?'text-primary-600':'text-gray-500')+'">등록·관리</div></button>'
@@ -10350,35 +10458,30 @@ function renderAdminSettings(){
     +'<button onclick="_smtClick(\'security\')" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(studentManageTab==='security'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'">'
     +'<i class="fas fa-key '+(studentManageTab==='security'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i>'
     +'<div class="text-base font-bold '+(studentManageTab==='security'?'text-primary-600':'text-gray-500')+'">조회·보안</div></button>'
-    +'<button onclick="_smtClick(\'auto\')" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(studentManageTab==='auto'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'">'
-    +'<i class="fas fa-magic '+(studentManageTab==='auto'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i>'
-    +'<div class="text-base font-bold '+(studentManageTab==='auto'?'text-primary-600':'text-gray-500')+'">자동 배정</div></button>'
-    +'<div class="smt-auto-panel" style="display:'+(studentManageTab==='auto'?'block':'none')+';grid-column:1/-1">'
-    +'<div class="bg-primary-50 rounded-2xl p-6 md:p-8 border border-primary-300 mb-5" style="margin-top:10px"><h3 class="font-bold text-gray-800 text-lg mb-4"><i class="fas fa-magic text-sky-600"></i> 호실 자동 배정</h3><p class="text-sm text-gray-600 mb-4">엑셀 명단을 업로드하면 학과별 층/호실 설정에 따라 신규 교육생의 호실을 자동으로 배정합니다.</p><button onclick="showAutoAssignModal()" class="mb-0 w-full bg-primary-500 border-2 border-primary-500 text-white rounded-xl font-bold text-base btn-press" style="height:56px;margin-top:24px;display:flex;align-items:center;justify-content:center;padding:0 16px"><i class="fas fa-magic mr-2"></i>자동 배정 시작</button></div>'
-    +'</div>'
+    
     +'</div>';
 
     // 탭1: 등록/관리
     manageSection += '<div style="display:'+(studentManageTab==='register'?'block':'none')+'">'
     +'<div id="smtRegGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 mb-5"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-user-plus text-indigo-600"></i> 교육생 등록</h3><div class="space-y-3">'
+    +'<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 mb-5" style="order:1"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-user-plus text-indigo-600"></i> 교육생 추가</h3><div class="space-y-3">'
     +'<select id="addStudentDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select>'
     +'<input type="text" id="addStudentName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="이름" style="font-size:16px">'
     +'<input type="text" id="addStudentRoom" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="호실(선택)" style="font-size:16px">'
     +'<input type="text" id="addStudentPw" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="비밀번호(4자리이상)" maxlength="20" style="font-size:16px">'
     +'<input type="text" id="addStudentBirthYear" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="생년(선택) 예: 1997 또는 97" maxlength="4" style="font-size:16px">'
-    +'<button onclick="addStudent()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-plus-circle mr-1"></i> 추가</button>'
+    +'<button onclick="addStudent()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-plus-circle mr-1"></i> 교육생 추가</button>'
     
     +'</div></div>'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 mb-5"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-car mr-1 text-indigo-600"></i> 차량번호 등록·조회</h3><p class="text-sm text-gray-600 mb-3 leading-relaxed">학과·교육생을 선택해 차량을 등록하고, 차량번호 칸에 번호를 입력하면 <b>등록 여부가 자동으로 조회</b>됩니다. 결과는 입력란 아래에 표시됩니다.</p><div class="flex gap-2 mb-4"><button onclick="showAllVehicles()" class="px-4 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press"><i class="fas fa-search mr-1"></i>조회</button><button onclick="downloadVehicleExcel()" class="px-4 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press"><i class="fas fa-download mr-1"></i>다운로드</button><button onclick="uploadVehicleExcel()" class="px-4 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press"><i class="fas fa-upload mr-1"></i>업로드</button></div><div class="space-y-3">'
+    +'<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 mb-5" style="order:2"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-car mr-1 text-indigo-600"></i> 차량번호</h3><p class="text-sm text-gray-600 mb-3 leading-relaxed">학과·교육생을 선택해 차량을 등록하고, 차량번호 칸에 번호를 입력하면 <b>등록 여부가 자동으로 조회</b>됩니다. 결과는 입력란 아래에 표시됩니다.</p><div class="flex gap-2 mb-4"><button onclick="showAllVehicles()" class="px-4 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press"><i class="fas fa-search mr-1"></i>차량 조회</button><button onclick="downloadVehicleExcel()" class="px-4 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press"><i class="fas fa-download mr-1"></i>엑셀 내려받기</button><button onclick="uploadVehicleExcel()" class="px-4 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press"><i class="fas fa-upload mr-1"></i>엑셀 올리기</button></div><div class="space-y-3">'
     +'<select id="vehicleDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px" onchange="updateVehicleStudentList();showVehicleSearch()"><option value="">학과 선택</option><option value="_all">전체 학과</option>'+deptOpts+'</select>'
     +'<select id="vehicleStudent" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">교육생 선택</option></select>'
-    +'<div class="flex gap-2"><input type="text" id="vehicleNumberInput" class="flex-1 px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="차량번호 입력 (예: 12가 3456)" style="font-size:16px" oninput="clearTimeout(window._vehSearchTimer);window._vehSearchTimer=setTimeout(showVehicleSearch,300)"><button onclick="adminSaveVehicle()" class="px-6 py-3 bg-primary-500 text-white rounded-xl font-bold text-sm btn-press">저장</button></div>'
+    +'<div class="flex gap-2"><input type="text" id="vehicleNumberInput" class="flex-1 px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" placeholder="차량번호 입력 (예: 12가 3456)" style="font-size:16px" oninput="clearTimeout(window._vehSearchTimer);window._vehSearchTimer=setTimeout(showVehicleSearch,300)"><button onclick="adminSaveVehicle()" class="px-6 py-3 bg-primary-500 text-white rounded-xl font-bold text-sm btn-press">차량 저장</button></div>'
     +'</div><div id="vehicleListResult" class="mt-4"></div></div>'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 mb-5"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-user-secret text-indigo-600"></i> 게스트 등록·관리</h3><button onclick="addGuest()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press mb-3"><i class="fas fa-user-secret mr-1"></i> 게스트 추가</button><div id="guestListArea"></div></div>'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 mb-5"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">4</span><i class="fas fa-file-excel text-indigo-600"></i> 엑셀 일괄 등록</h3><div class="flex gap-3">'
-    +'<button onclick="downloadStudentTemplate()" class="flex-1 py-3.5 bg-white text-primary-700 rounded-xl font-bold text-base btn-press border-2 border-primary-300"><i class="fas fa-download mr-1"></i> 템플릿</button>'
-    +'<button onclick="uploadStudentsExcel()" class="flex-1 py-3.5 bg-primary-100 text-primary-700 rounded-xl font-bold text-base btn-press border-2 border-primary-300"><i class="fas fa-upload mr-1"></i> 업로드</button>'
+    +'<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 mb-5" style="order:4"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">4</span><i class="fas fa-user-secret text-indigo-600"></i> 게스트</h3><button onclick="addGuest()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press mb-3"><i class="fas fa-user-secret mr-1"></i> 게스트 추가</button><div id="guestListArea"></div></div>'
+    +'<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 mb-5" style="order:3"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-file-excel text-indigo-600"></i> 엑셀 일괄 등록</h3><div class="flex gap-3">'
+    +'<button onclick="downloadStudentTemplate()" class="flex-1 py-3.5 bg-white text-primary-700 rounded-xl font-bold text-base btn-press border-2 border-primary-300"><i class="fas fa-download mr-1"></i> 양식 내려받기</button>'
+    +'<button onclick="uploadStudentsExcel()" class="flex-1 py-3.5 bg-primary-100 text-primary-700 rounded-xl font-bold text-base btn-press border-2 border-primary-300"><i class="fas fa-upload mr-1"></i> 엑셀 올리기</button>'
     +'</div></div>'
         +'</div>'
     +'</div>';
@@ -10386,28 +10489,26 @@ function renderAdminSettings(){
     // 탭2: 정보수정
     manageSection += '<div style="display:'+(studentManageTab==='edit'?'block':'none')+'">'
     +'<div id="smtEditGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300" style="margin-top:0;order:3"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-user-edit text-indigo-600"></i> 교육생 정보 수정</h3><div class="space-y-3">'
+    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300" style="margin-top:0;order:1"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-user-edit text-indigo-600"></i> 교육생 정보</h3><div class="space-y-3">'
     +'<select id="editStudentDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" onchange="updateEditStudentList()" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select>'
     +'<select id="editStudentName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" onchange="loadStudentInfo()" style="font-size:16px"><option value="">교육생 선택</option></select>'
     +'<div id="editStudentInfo" style="display:none"><div class="bg-white rounded-xl p-4 border-2 border-primary-200 space-y-3">'
     +'<div id="editStudentPhotoArea" class="mb-2"></div>'
-    +'<div><label class="block text-sm font-semibold text-gray-600 mb-1">이름 변경</label><div class="flex gap-2"><input type="text" id="editStudentNewName" class="flex-1 px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" placeholder="새 이름 입력" style="font-size:16px"><button onclick="updateStudentName()" class="px-5 py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-sm btn-press whitespace-nowrap"><i class="fas fa-user-edit mr-1"></i>변경</button></div></div>'
-    +'<div class="border-t border-surface-200 pt-3"><label class="block text-sm font-semibold text-gray-600 mb-1">호실 변경</label><input type="text" id="editStudentRoom" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" placeholder="새 호실 번호" style="font-size:16px"></div>'
-    +'<button onclick="updateStudentRoom()" class="w-full py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-sm btn-press"><i class="fas fa-home mr-1"></i> 호실 변경</button>'
-    +'<div class="border-t border-surface-200 pt-3"><label class="block text-sm font-semibold text-gray-600 mb-1">입사일 변경</label><div class="flex gap-2"><input type="date" id="editStudentRegDate" class="flex-1 px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><button onclick="updateStudentRegDate()" class="px-5 py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-sm btn-press whitespace-nowrap"><i class="fas fa-calendar-check mr-1"></i>변경</button></div></div>'
-+'<div class="border-t border-surface-200 pt-3"><label class="block text-sm font-semibold text-gray-600 mb-1">입사일 변경</label><div class="flex gap-2"><input type="date" id="editStudentRegDate" class="flex-1 px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><button onclick="updateStudentRegDate()" class="px-5 py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-sm btn-press whitespace-nowrap"><i class="fas fa-calendar-check mr-1"></i>변경</button></div></div>'
-+'<div class="border-t border-surface-200 pt-3"><label class="block text-sm font-semibold text-gray-600 mb-1">생년 (나이 계산용)</label><div class="flex gap-2"><input type="text" id="editStudentBirthYear2" class="flex-1 px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" placeholder="예: 1997 또는 97" maxlength="4" style="font-size:16px"><button onclick="updateStudentAge()" class="px-5 py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-sm btn-press whitespace-nowrap"><i class="fas fa-birthday-cake mr-1"></i>저장</button></div><div class="text-xs text-gray-400 mt-1">생년만 입력하면 나이(숫자)로 변환 저장됩니다.</div></div>'
-    +'<div class="border-t border-surface-200 pt-3"><label class="block text-sm font-semibold text-gray-600 mb-1">학과 이동</label><select id="editStudentNewDept" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">이동할 학과 선택</option>'+deptOpts+'</select></div>'
-    +'<button onclick="moveStudentDept()" class="w-full py-3 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-sm btn-press"><i class="fas fa-exchange-alt mr-1"></i> 학과 이동</button>'
+    +'<div><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-user-edit"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">이름 변경</span></div><div class="flex gap-2"><input type="text" id="editStudentNewName" class="flex-1 px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" placeholder="새 이름 입력" style="font-size:16px"></div></div>'
+    +'<div class="border-t border-surface-200 pt-3"><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-home"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">호실 변경</span></div><input type="text" id="editStudentRoom" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" placeholder="새 호실 번호" style="font-size:16px"></div>'
+    +'<div class="border-t border-surface-200 pt-3"><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-calendar-check"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">입사일 변경</span></div><div class="flex gap-2"><input type="date" id="editStudentRegDate" class="flex-1 px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"></div></div>'
++'<div class="border-t border-surface-200 pt-3"><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-birthday-cake"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">생년 (나이 계산용)</span></div><div class="flex gap-2"><input type="text" id="editStudentBirthYear2" class="flex-1 px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" placeholder="예: 1997 또는 97" maxlength="4" style="font-size:16px"></div><div class="text-xs font-bold text-gray-600 mt-1">생년만 입력하면 나이(숫자)로 변환 저장됩니다.</div></div>'
+    +'<div class="border-t border-surface-200 pt-3"><div class="flex items-center gap-2 mb-2"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:#ccfbf1;color:#0f766e;font-size:12px;flex:0 0 auto"><i class="fas fa-exchange-alt"></i></span><span style="font-size:15px;font-weight:800;color:#334155;letter-spacing:-0.01em">학과 이동</span></div><select id="editStudentNewDept" class="w-full px-4 py-3 bg-surface-50 border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">이동할 학과 선택</option>'+deptOpts+'</select></div>'
+    +'<div class="border-t border-surface-200 pt-3 flex gap-2"><button onclick="loadStudentInfo()" class="flex-1 py-3 bg-white border-2 border-surface-200 text-gray-700 rounded-xl font-bold text-sm btn-press"><i class="fas fa-sync-alt mr-1"></i>정보 불러오기</button><button onclick="saveStudentInfoAll()" class="flex-1 py-3 bg-primary-500 text-white rounded-xl font-bold text-sm btn-press"><i class="fas fa-save mr-1"></i>저장</button><button onclick="closeStudentInfoPanel()" class="px-4 py-3 bg-gray-100 border-2 border-gray-200 text-gray-500 rounded-xl font-bold text-sm btn-press" title="닫기"><i class="fas fa-times"></i></button></div>'
     +'</div></div></div></div>'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 " style="order:1;margin-top:0"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-key text-indigo-600"></i> 비밀번호 변경</h3><div class="space-y-3">'
+    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300 " style="order:2;margin-top:0"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-key text-indigo-600"></i> 비밀번호 설정</h3><div class="space-y-3">'
     +'<select id="pwLookupDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" onchange="updatePwLookupList()" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select>'
     +'<select id="pwLookupName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">교육생 선택</option></select>'
-    +'<button onclick="lookupPassword()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-search mr-1"></i> 조회</button>'
+    +'<button onclick="lookupPassword()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-search mr-1"></i> 재설정</button>'
     +'</div><div id="pwLookupResult"></div>'
-    +'<div id="pwResetArea" style="display:none" class="mt-4 p-4 bg-warning-50 rounded-xl border border-warning-200"><div class="flex items-center justify-between"><div><div class="text-sm font-bold text-warning-700">비밀번호 초기화</div><div class="text-xs text-gray-500 mt-1">새 비밀번호로 초기화됩니다</div></div><button onclick="resetStudentPassword()" class="px-4 py-2 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press">초기화</button></div><div class="mt-3"><input type="text" id="pwResetValue" class="w-full px-4 py-3 bg-white border-2 border-warning-200 rounded-xl text-base text-center tracking-widest" placeholder="초기화할 비밀번호(4자리이상)" maxlength="20" style="font-size:16px"></div></div>'
+    +'<div id="pwResetArea" style="display:none" class="mt-4 p-4 bg-warning-50 rounded-xl border border-warning-200"><div class="flex items-center justify-between"><div><div class="text-sm font-bold text-warning-700">비밀번호 초기화</div><div class="text-xs text-gray-500 mt-1">새 비밀번호로 초기화됩니다</div></div><button onclick="resetStudentPassword()" class="px-4 py-2 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press">비밀번호 초기화</button></div><div class="mt-3"><input type="text" id="pwResetValue" class="w-full px-4 py-3 bg-white border-2 border-warning-200 rounded-xl text-base text-center tracking-widest" placeholder="새 비밀번호 (4자리 이상)" maxlength="20" style="font-size:16px"></div></div>'
     +'</div>'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300" style="margin-top:0;order:2"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-user-minus text-indigo-600"></i> 교육생 삭제</h3><div class="space-y-3">'
+    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300" style="margin-top:0;order:3"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-user-minus text-indigo-600"></i> 교육생 삭제</h3><div class="space-y-3">'
     +'<select id="delStudentDept" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" onchange="updateDelStudentList()" style="font-size:16px"><option value="">학과 선택</option>'+deptOpts+'</select>'
     +'<select id="delStudentName" class="w-full px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><option value="">교육생 선택</option></select>'
         +'<button onclick="deleteStudentAction()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-trash-alt mr-1"></i> 삭제</button>'
@@ -10418,16 +10519,20 @@ function renderAdminSettings(){
     // 탭3: 조회/보안
     manageSection += '<div style="display:'+(studentManageTab==='security'?'block':'none')+'">'
     +'<div id="smtSecGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-door-closed text-indigo-600"></i> 입사자 조회</h3><div class="text-sm text-gray-500 mb-3">신규 등록된 교육생의 입사 정보를 조회합니다.</div><button onclick="showRegisteredStudentsModal()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-list mr-1"></i> 입사자 목록 조회</button></div>'
-    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300" style="margin-top:0"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-door-open text-indigo-600"></i> 퇴사자 조회</h3><div class="text-sm text-gray-500 mb-3">퇴사 처리된 교육생의 정보를 조회합니다.</div><button onclick="showResignedStudentsModal()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-list mr-1"></i> 퇴사자 목록 조회</button></div>'
-   +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300" style="margin-top:0"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-history text-indigo-600"></i> 비밀번호 변경 이력</h3><div id="pwChangeLogArea" class="text-sm text-gray-500 text-center py-3">조회 버튼을 눌러주세요</div><button id="pwLogOpenBtn" onclick="loadPasswordChangeLogs()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press mt-3"><i class="fasfa-sync mr-1"></i> 이력 조회</button><button id="pwLogCloseBtn" onclick="closePwChangeLog()" class="w-full py-3 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold text-gray-700 text-base mt-2" style="display:none">닫기</button></div>'
-    +'</div>'+'</div>';
+    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-door-closed text-indigo-600"></i> 입사자 명부</h3><div class="text-sm text-gray-500 mb-3">신규 등록된 교육생의 입사 정보를 조회합니다.</div><button onclick="showRegisteredStudentsModal()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-list mr-1"></i> 명부 조회</button></div>'
+    +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300" style="margin-top:0"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-door-open text-indigo-600"></i> 퇴사자 명부</h3><div class="text-sm text-gray-500 mb-3">퇴사 처리된 교육생의 정보를 조회합니다.</div><button onclick="showResignedStudentsModal()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-list mr-1"></i> 명부 조회</button></div>'
+   +'<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300" style="margin-top:0"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-history text-indigo-600"></i> 비밀번호 이력</h3><div id="pwChangeLogArea" class="text-sm text-gray-500 text-center py-3">조회 버튼을 눌러주세요</div><button id="pwLogOpenBtn" onclick="loadPasswordChangeLogs()" class="w-full py-3.5 bg-primary-100 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press mt-3"><i class="fasfa-sync mr-1"></i> 이력 조회</button><button id="pwLogCloseBtn" onclick="closePwChangeLog()" class="w-full py-3 bg-gray-100 hover:bg-gray-200 rounded-xl font-bold text-gray-700 text-base mt-2" style="display:none">닫기</button></div>'
+    + (menuControlSettings.showPenaltySystem!==false?renderPenaltyAdmin():'')
+    + renderResignHistoryAdmin()
+    + renderJwHistoryAdmin()
+    +'</div>'
+    +'</div>';
 
 
     // 탭4: 부가기능
 
     // 교육생 섹션 닫기 (퇴사 이력 카드는 교육생 패널 안, 탭 아래)
-    if(studentManageTab==='register') manageSection += renderResignHistoryAdmin();
+    // [v13.69] 퇴사 이력 카드는 등록·관리 패널 안에서 렌더 (중복 append 제거)
     manageSection += '</div></div>';
 
     // 관리 카드 닫기 (sec-manage-root 래퍼 + 최상위 카드)
@@ -10442,10 +10547,10 @@ function renderAdminSettings(){
         superSection += '<div class="flex items-center justify-between cursor-pointer select-none mb-5" onclick="toggleManageSection(\'sec-super\')"><h2 class="text-xl font-bold text-gray-800"><i class="fas fa-crown text-teal-600 mr-2"></i>슈퍼관리자</h2><i id="secIcon-sec-super" class="fas '+_si('sec-super',true)+' text-gray-400 mr-6"></i></div>';
         superSection += '<div id="sec-super" style="display:'+_sd('sec-super',false)+'">';
         superSection += '<div class="grid grid-cols-5 gap-2 mb-5">';
-        superSection += '<button onclick="superAdminTab=(superAdminTab===\'menu\'?null:\'menu\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(superAdminTab==='menu'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-sliders-h '+(superAdminTab==='menu'?'text-amber-600':'text-amber-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(superAdminTab==='menu'?'text-primary-600':'text-gray-500')+'">메뉴 제어</div></button>';
+        superSection += '<button onclick="superAdminTab=(superAdminTab===\'menu\'?null:\'menu\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(superAdminTab==='menu'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-sliders-h '+(superAdminTab==='menu'?'text-amber-600':'text-amber-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(superAdminTab==='menu'?'text-primary-600':'text-gray-500')+'">메뉴 표시 설정</div></button>';
         superSection += '<button onclick="superAdminTab=(superAdminTab===\'login\'?null:\'login\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(superAdminTab==='login'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-shield-alt '+(superAdminTab==='login'?'text-lime-600':'text-lime-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(superAdminTab==='login'?'text-primary-600':'text-gray-500')+'">로그인 기록</div></button>';
-        superSection += '<button onclick="superAdminTab=(superAdminTab===\'danger\'?null:\'danger\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(superAdminTab==='danger'?'bg-danger-50 border-2 border-danger-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-exclamation-triangle '+(superAdminTab==='danger'?'text-red-600':'text-red-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(superAdminTab==='danger'?'text-danger-600':'text-gray-500')+'">위험</div></button>';
-        superSection += '<button onclick="superAdminTab=(superAdminTab===\'photo\'?null:\'photo\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(superAdminTab==='photo'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-images '+(superAdminTab==='photo'?'text-teal-600':'text-teal-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(superAdminTab==='photo'?'text-primary-600':'text-gray-500')+'">사진 폴더</div></button>';
+        superSection += '<button onclick="superAdminTab=(superAdminTab===\'danger\'?null:\'danger\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(superAdminTab==='danger'?'bg-danger-50 border-2 border-danger-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-exclamation-triangle '+(superAdminTab==='danger'?'text-red-600':'text-red-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(superAdminTab==='danger'?'text-danger-600':'text-gray-500')+'">위험 작업</div></button>';
+        superSection += '<button onclick="superAdminTab=(superAdminTab===\'photo\'?null:\'photo\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(superAdminTab==='photo'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-images '+(superAdminTab==='photo'?'text-teal-600':'text-teal-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(superAdminTab==='photo'?'text-primary-600':'text-gray-500')+'">사진 관리</div></button>';
 superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Hanal/blob/main/SECURITY_REPORT.md\',\'_blank\')" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press bg-surface-50 border border-surface-200"><i class="fas fa-file-shield text-amber-600 text-xl mb-1.5"></i><div class="text-base font-bold text-success-600">보안 보고서</div></button>';superSection += '<button onclick="superAdminTab=(superAdminTab===\'meal\'?null:\'meal\');render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(superAdminTab==='meal'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-utensils '+(superAdminTab==='meal'?'text-emerald-600':'text-emerald-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(superAdminTab==='meal'?'text-primary-600':'text-gray-500')+'">식사 신청</div></button>';
         superSection += '</div>';
         superSection += '<div style="display:'+(superAdminTab==='menu'?'block':'none')+'">' + _buildMenuControlHTML() + '</div>';
@@ -10460,11 +10565,11 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
         superSection += '<div style="display:'+(superAdminTab==='danger'?'block':'none')+'">';
         superSection += '<div class="bg-surface-50 rounded-2xl p-6 border-2 border-danger-200">';
         superSection += '<h3 class="font-bold text-danger-700 text-xl mb-3"><i class="fas fa-exclamation-triangle"></i> 기수 전환</h3>';
-        superSection += '<div class="mb-5 p-4 bg-warning-50 rounded-xl border border-warning-200"><h3 class="font-bold text-warning-700 text-base mb-2"><i class="fas fa-calendar-plus mr-1"></i> 등록일 일괄 설정</h3><p class="text-xs text-gray-500 mb-2">등록일이 없는 교육생에게 등록일을 설정합니다.</p><div class="flex gap-2"><input type="date" id="bulkRegDateInput" value="'+getCurrentDate()+'" class="flex-1 px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><button onclick="setRegisteredDateForAll()" class="px-6 py-3 bg-warning-500 text-white rounded-xl font-bold text-sm btn-press">설정</button></div></div>';
+        superSection += '<div class="mb-5 p-4 bg-warning-50 rounded-xl border border-warning-200"><h3 class="font-bold text-warning-700 text-base mb-2"><i class="fas fa-calendar-plus mr-1"></i> 등록일 일괄 설정</h3><p class="text-xs text-gray-500 mb-2">등록일이 없는 교육생에게 등록일을 설정합니다.</p><div class="flex gap-2"><input type="date" id="bulkRegDateInput" value="'+getCurrentDate()+'" class="flex-1 px-4 py-3 bg-white border-2 border-surface-200 rounded-xl text-base" style="font-size:16px"><button onclick="setRegisteredDateForAll()" class="px-6 py-3 bg-warning-500 text-white rounded-xl font-bold text-sm btn-press">입사일 일괄 설정</button></div></div>';
         superSection += '<p class="text-sm text-gray-600 mb-3">새 기수 시작 시 초기화합니다.</p><p class="text-sm text-success-600 mb-5"><i class="fas fa-check-circle mr-1"></i>과거 제출 이력은 보존됩니다.</p>';
         superSection += '<button onclick="resetNewTerm()" class="w-full py-4 bg-primary-50 border-2 border-primary-300 text-primary-700 rounded-xl font-bold text-base btn-press mb-4"><i class="fas fa-sync-alt mr-1"></i> 기수 전환</button>';
         superSection += '<h3 class="font-bold text-danger-700 text-xl mb-3 mt-6"><i class="fas fa-exclamation-triangle"></i> 전체 초기화</h3><p class="text-sm text-danger-600 mb-5">모든 데이터 삭제. 되돌릴 수 없습니다.</p>';
-        superSection += '<button onclick="resetAllData()" class="w-full py-4 bg-danger-50 border-2 border-danger-300 text-danger-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-trash-alt mr-1"></i> 전체 초기화</button>';
+        superSection += '<button onclick="resetAllData()" class="w-full py-4 bg-danger-50 border-2 border-danger-300 text-danger-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-trash-alt mr-1"></i> 데이터 전체 삭제</button>';
         superSection += '</div></div>';
         superSection += '</div>'; // sec-super 닫기
         superSection += '</div>'; // 카드 닫기
@@ -10487,43 +10592,23 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +   '</div>'
       +   '<div id="sec-ops-hub"'+((typeof window._opsCollapsed!=='undefined'&&window._opsCollapsed)?' class="ops-collapsed"':'')+' style="display:'+_sd('sec-ops-hub',false)+'">'
       +   '<div class="grid grid-cols-3 gap-1.5 mb-4 mt-4">'
-      +     '<button onclick="window._opHubTab=\'notice\';render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_opTab==='notice'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-bullhorn '+(_opTab==='notice'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_opTab==='notice'?'text-primary-600':'text-gray-500')+'">공지·안내</div></button>'
+      +     '<button onclick="window._opHubTab=\'notice\';render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_opTab==='notice'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-bullhorn '+(_opTab==='notice'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_opTab==='notice'?'text-primary-600':'text-gray-500')+'">공지</div></button>'
       +     ''
 
-      +     '<button onclick="window._opHubTab=\'rule\';render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_opTab==='rule'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-gavel '+(_opTab==='rule'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_opTab==='rule'?'text-primary-600':'text-gray-500')+'">인원보고</div></button>'       +     '<button onclick="window._opHubTab=\'extra\';render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_opTab==='extra'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-layer-group '+(_opTab==='extra'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_opTab==='extra'?'text-primary-600':'text-gray-500')+'">부가기능</div></button>'
+      +     '<button onclick="window._opHubTab=\'rule\';render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_opTab==='rule'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-gavel '+(_opTab==='rule'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_opTab==='rule'?'text-primary-600':'text-gray-500')+'">규정·문서</div></button>'       +     '<button onclick="window._opHubTab=\'extra\';render()" class="py-3.5 rounded-2xl text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(_opTab==='extra'?'bg-primary-50 border-2 border-primary-300':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-layer-group '+(_opTab==='extra'?'text-sky-600':'text-sky-400')+' text-xl mb-1.5"></i><div class="text-base font-bold '+(_opTab==='extra'?'text-primary-600':'text-gray-500')+'">운영·호실</div></button>'
       +   '</div>'
 
       +   '<div class="acc-panel" style="display:'+(_opTab==='notice'?'block':'none')+'">'
       +     announceSection
       +     vacationNoticeSection
-      +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
-      +     '<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-guide-dorm\')">'
-      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-book-open text-indigo-600"></i> 기숙사생활 안내 편집</h2>'
-      +     '<i id="secIcon-sec-guide-dorm" class="fas '+_si('sec-guide-dorm',false)+' text-gray-400"></i></div>'
-      +     '<div id="sec-guide-dorm" style="display:'+_sd('sec-guide-dorm',false)+'">'+(window._guideSectionHTML?window._guideSectionHTML('dorm'):'')+'</div>'
-      +     '</div>'
-      +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
-      +     '<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-guide-penalty\')">'
-      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">4</span><i class="fas fa-list-alt text-indigo-600"></i> 벌점기준표 편집</h2>'
-      +     '<i id="secIcon-sec-guide-penalty" class="fas '+_si('sec-guide-penalty',false)+' text-gray-400"></i></div>'
-       +     '<div id="sec-guide-penalty" style="display:'+_sd('sec-guide-penalty',false)+'">'+(window._guideSectionHTML?window._guideSectionHTML('penalty'):'')+'</div>'
-       +     '</div>'
-       +     renderPrivacyPolicyEditorSection(_sd('sec-guide-privacy',false),_si('sec-guide-privacy',false))
-      +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
-      +     '<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-dorm-doc\');setTimeout(function(){if(window.renderDormDocAdmin)renderDormDocAdmin()},60)">'
-      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">6</span><i class="fas fa-folder-open text-indigo-600"></i> 기숙사 문서 관리</h2>'
-      +     '<i id="secIcon-sec-dorm-doc" class="fas '+_si('sec-dorm-doc',false)+' text-gray-400"></i></div>'
-      +     '<div id="sec-dorm-doc" style="display:'+_sd('sec-dorm-doc',false)+'">'
-      +     '<div id="dormDocAdminArea"></div>'
-      +     '<button onclick="showAddDocumentModal()" class="w-full py-3 bg-info-500 text-white rounded-xl font-bold text-sm btn-press mt-2"><i class="fas fa-plus mr-1"></i>문서 등록</button>'
-      +     '</div></div>'
-      +   '</div>'
+            +   '</div>'
       +   ''
       +   '<div class="acc-panel" style="display:'+(_opTab==='extra'?'block':'none')+'">'
+      +     renderSubmitRankingAdmin()
       +     '<div class="" style="background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important">'
       +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up" style="">'
       +     '<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleExtraRoomCard(\'sec-staff-room\',\'secIcon-sec-staff-room\',\'renderStaffRoomList\');if(window._accSolo)window._accSolo(\'sec-staff-room\',[\'sec-repair-room\',\'sec-custom-holiday\']);try{if(document.getElementById(\'sec-staff-room\').style.display!==\'none\')manageSectionState[\'sec-staff-room\']=true;}catch(e){}window._agreementSubmitOpen=false;render()">'
-      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-user-shield text-indigo-600"></i> 관계자 호실 관리</h2>'
+      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-user-shield text-indigo-600"></i> 관계자 호실</h2>'
       +     '<i id="secIcon-sec-staff-room" class="fas fa-chevron-down text-gray-400"></i>'
       +     '</div>'
       +     '<div id="sec-staff-room" style="display:none">'
@@ -10536,7 +10621,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="" style="background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important">'
       +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up" style="">'
       +     '<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleExtraRoomCard(\'sec-repair-room\',\'secIcon-sec-repair-room\',\'renderRepairRoomList\');if(window._accSolo)window._accSolo(\'sec-repair-room\',[\'sec-staff-room\',\'sec-custom-holiday\']);try{if(document.getElementById(\'sec-repair-room\').style.display!==\'none\')manageSectionState[\'sec-repair-room\']=true;}catch(e){}window._agreementSubmitOpen=false;render()">'
-      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-wrench text-indigo-600"></i> 수리중 호실 관리</h2>'
+      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-wrench text-indigo-600"></i> 수리중 호실</h2>'
       +     '<i id="secIcon-sec-repair-room" class="fas fa-chevron-down text-gray-400"></i>'
       +     '</div>'
       +     '<div id="sec-repair-room" style="display:none">'
@@ -10546,11 +10631,31 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="flex gap-2"><input type="text" id="newRepairRoom" placeholder="호실번호 (예: 301)" class="flex-1 px-3 py-2 border-2 border-surface-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addRepairRoom()" class="px-4 py-3 bg-[#dbe7ff] border-2 border-[#c7d2fe] text-[#4338ca] rounded-xl font-bold text-sm btn-press">추가</button></div>'
       +     '</div></div>'
       +     '</div></div>'
-      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v13.12</div>'
-      +   renderCustomHolidayAdmin()+renderAgreementSubmitAdmin()+'</div>'
+      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v13.69</div>'
+      +   renderCustomHolidayAdmin()+renderAgreementSubmitAdmin()+renderAutoAssignAdmin()+'</div>'
       +   '<div class="acc-panel" style="display:'+(_opTab==='rule'?'block':'none')+'">'
-      +     (menuControlSettings.showPenaltySystem!==false?renderPenaltyAdmin():'<div class="text-center text-gray-400 py-6 text-sm">벌점 관리 기능이 비활성화되어 있습니다.</div>')
-      +   renderSubmitRankingAdmin()+'</div>'
++     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
+      +     '<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-guide-dorm\')">'
+      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-book-open text-indigo-600"></i> 기숙사 생활 안내</h2>'
+      +     '<i id="secIcon-sec-guide-dorm" class="fas '+_si('sec-guide-dorm',false)+' text-gray-400"></i></div>'
+      +     '<div id="sec-guide-dorm" style="display:'+_sd('sec-guide-dorm',false)+'">'+(window._guideSectionHTML?window._guideSectionHTML('dorm'):'')+'</div>'
+      +     '</div>'
+      +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
+      +     '<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-guide-penalty\')">'
+      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-list-alt text-indigo-600"></i> 벌점 기준표</h2>'
+      +     '<i id="secIcon-sec-guide-penalty" class="fas '+_si('sec-guide-penalty',false)+' text-gray-400"></i></div>'
+       +     '<div id="sec-guide-penalty" style="display:'+_sd('sec-guide-penalty',false)+'">'+(window._guideSectionHTML?window._guideSectionHTML('penalty'):'')+'</div>'
+       +     '</div>'
+       +     renderPrivacyPolicyEditorSection(_sd('sec-guide-privacy',false),_si('sec-guide-privacy',false))
+      +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
+      +     '<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-dorm-doc\');setTimeout(function(){if(window.renderDormDocAdmin)renderDormDocAdmin()},60)">'
+      +     '<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">4</span><i class="fas fa-folder-open text-indigo-600"></i> 기숙사 문서</h2>'
+      +     '<i id="secIcon-sec-dorm-doc" class="fas '+_si('sec-dorm-doc',false)+' text-gray-400"></i></div>'
+      +     '<div id="sec-dorm-doc" style="display:'+_sd('sec-dorm-doc',false)+'">'
+      +     '<div id="dormDocAdminArea"></div>'
+      +     '<button onclick="showAddDocumentModal()" class="w-full py-3 bg-info-500 text-white rounded-xl font-bold text-sm btn-press mt-2"><i class="fas fa-plus mr-1"></i>문서 등록</button>'
+      +     '</div></div>'
+      +   '</div>'
       +   '</div>'
       + '</div>';
 
@@ -11486,7 +11591,12 @@ async function loadPasswordChangeLogs(){setTimeout(function(){var _cb=document.g
     }catch(e){area.innerHTML='<div class="text-sm text-danger-500 text-center py-3">조회 실패</div>'}
 }
 
-function closePwChangeLog(){var _cb=document.getElementById('pwLogCloseBtn');if(_cb)_cb.style.display='none';var _ob=document.getElementById('pwLogOpenBtn');if(_ob)_ob.style.display='';var a=document.getElementById('pwChangeLogArea');if(a){a.innerHTML='<div class="text-sm text-gray-500 text-center py-3">조회 버튼을 눌러주세요</div>';}}
+function closePwChangeLog(){/* [v13.69] 닫으면 안내문 상태로 되돌려 카드 높이 복구 */
+  var a=document.getElementById('pwChangeLogArea');
+  if(a){a.style.maxHeight='';a.style.overflow='';a.style.height='';a.className='text-sm text-gray-500 text-center py-3';a.innerHTML='조회 버튼을 눌러주세요';}
+  var b=document.getElementById('pwLogCloseBtn'); if(b)b.style.display='none';
+  var o=document.getElementById('pwLogOpenBtn'); if(o)o.style.display='';
+}
 
 function updateAttendStudentList(){
     var dept=document.getElementById('attendDept').value;
@@ -11674,9 +11784,9 @@ function loadStudentInfo(){
     if(photoArea){
         loadStudentPhoto(name, function(photo){
             if(photo){
-                photoArea.innerHTML='<div class="flex items-center gap-3 p-3 bg-purple-50 rounded-xl border border-purple-200"><div style="width:48px;height:48px;border-radius:12px;overflow:hidden;flex-shrink:0"><img src="'+photo+'" style="width:100%;height:100%;object-fit:cover"></div><div class="flex-1"><div class="text-sm font-bold text-purple-700">사진 등록됨</div><div class="text-xs text-gray-500">사진은 로컬 폴더에서 관리합니다</div></div></div>';
+                photoArea.innerHTML='<div class="flex items-center gap-3 p-3 bg-purple-50 rounded-xl border border-purple-200"><div style="width:48px;height:48px;border-radius:12px;overflow:hidden;flex-shrink:0"><img src="'+photo+'" style="width:100%;height:100%;object-fit:cover"></div><div class="flex-1"><div class="text-sm font-bold text-purple-700">사진 등록됨</div><div class="text-xs font-bold text-gray-600">사진은 로컬 폴더에서 관리합니다</div></div></div>';
             } else {
-                photoArea.innerHTML='<div class="flex items-center gap-3 p-3 bg-surface-50 rounded-xl border border-surface-200"><div style="width:48px;height:48px;border-radius:12px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas fa-user" style="font-size:20px;color:#94a3b8"></i></div><div class="flex-1"><div class="text-sm font-bold text-gray-600">사진 미등록</div><div class="text-xs text-gray-400">사진은 로컬 폴더에서 관리합니다</div></div></div>';
+                photoArea.innerHTML='<div class="flex items-center gap-3 p-3 bg-surface-50 rounded-xl border border-surface-200"><div style="width:48px;height:48px;border-radius:12px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas fa-user" style="font-size:20px;color:#94a3b8"></i></div><div class="flex-1"><div class="text-sm font-bold text-gray-600">사진 미등록</div><div class="text-xs font-bold text-gray-600">사진은 로컬 폴더에서 관리합니다</div></div></div>';
             }
         });
     }
@@ -11702,6 +11812,40 @@ async function updateStudentRegDate(){
         /* [SEC-FIX] 입사일은 roomNumbers에만 기록 */
         showToast(name+' 입사일 → '+newDate+' 변경 완료','success');
     }catch(e){showToast('변경 실패: '+e.message,'error')}
+}
+
+async function saveStudentInfoAll(){
+  var deptEl=document.getElementById('editStudentDept');
+  var nameEl=document.getElementById('editStudentName');
+  if(!deptEl||!nameEl)return;
+  var deptV=deptEl.value, name=nameEl.value;
+  if(!deptV||!name){showToast('교육생을 선택하세요','warning');return}
+  var room=document.getElementById('editStudentRoom').value.trim();
+  var regDate=document.getElementById('editStudentRegDate').value;
+  var birth=document.getElementById('editStudentBirthYear2').value.trim();
+  var newDept=document.getElementById('editStudentNewDept').value;
+  var newName=document.getElementById('editStudentNewName').value.trim();
+  var curRoom=window._secureData.getRoomNumber(name)||'';
+  var curReg=window._secureData.getRegisteredDate(name)||'';
+  var curAge=window._secureData.getAge(name);
+  var curBirth=curAge?String(new Date().getFullYear()-Number(curAge)):'';
+  var tasks=0;
+  if(room&&room!==curRoom){await updateStudentRoom();tasks++}
+  if(regDate&&regDate!==curReg){await updateStudentRegDate();tasks++}
+  if(birth&&birth!==curBirth){await updateStudentAge();tasks++}
+  if(newDept&&newDept!==deptV){moveStudentDept();tasks++}
+  if(newName&&newName!==name){await updateStudentName();tasks++}
+  if(tasks===0){showToast('변경된 내용이 없습니다','info');return}
+  closeStudentInfoPanel();
+  showToast('저장 완료 · 창을 닫았습니다','success');
+}
+function closeStudentInfoPanel(){
+  var box=document.getElementById('editStudentInfo');
+  if(box)box.style.display='none';
+  ['editStudentNewName','editStudentRoom','editStudentRegDate','editStudentBirthYear2'].forEach(function(id){
+    var el=document.getElementById(id); if(el)el.value='';
+  });
+  var d=document.getElementById('editStudentNewDept'); if(d)d.value='';
 }
 async function loadAvgSubmitTime(name){
     var el=document.getElementById('avgTimeArea');
@@ -11807,7 +11951,7 @@ async function updateStudentName(){
                     });
                 }
                 
-                // 5.5. 사진 이동 — [v9.74] 서버에 사진 저장 금지(로컬 사진 폴더 정책): 서버에 남은 기존 사진 문서만 삭제
+                // 5.5. 사진 이동 — [v9.74] 서버에 사진 저장 금지(로컬 사진 관리 정책): 서버에 남은 기존 사진 문서만 삭제
                 try{ batch.delete(db.collection('photos').doc(oldName)); }catch(_pe){}
                 
                 await batch.commit();
@@ -12327,6 +12471,9 @@ function getStudentPenalties(name){return penaltyPoints.filter(function(p){retur
 async function deleteAllCancelledPenalties(){openConfirmModal('취소된 벌점 전체 삭제','취소된 벌점 내역을 모두 삭제하시겠습니까?',async function(){try{var snap=await db.collection('penaltyPoints').where('status','==','cancelled').get();if(snap.empty){showToast('삭제할 내역이 없습니다','info');return}var batch=db.batch();snap.docs.forEach(function(d){batch.delete(d.ref)});await batch.commit();showToast(snap.docs.length+'건 삭제 완료','success')}catch(e){showToast('삭제 실패','error')}},'삭제')}
 
 
+function _adminCardFoot(oc,label,icon){/* [v13.69] 1·2·3번 카드와 동일한 바닥 버튼 규격 */
+  return '<button type="button" onclick="'+oc+'" class="w-full py-3.5 text-gray-800 rounded-xl font-bold text-base btn-press mt-3" style="background:#dbe7ff !important;border:1px solid #c7d2fe !important;color:#4338ca !important"><i class="fas '+icon+' mr-1"></i> '+label+'</button>';
+}
 function renderPenaltyAdmin(){
     if(!window._penaltyAdminDept)window._penaltyAdminDept='';
 if(!window._penaltyViewMode)window._penaltyViewMode='recent';
@@ -12339,10 +12486,10 @@ if(!window._penaltyShowCount)window._penaltyShowCount=10;
     if(window._penaltyAdminDept)filtered=filtered.filter(function(p){return p.department===window._penaltyAdminDept});
     var totalScore=activePoints.reduce(function(s,p){return s+(p.score||0)},0);
 
-    var h='<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up"><div class="flex items-center justify-between cursor-pointer select-none" onclick="window._submitRankOpen=false;window._penaltyAdminOpen=!window._penaltyAdminOpen;render()"><h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-gavel text-indigo-600"></i> 벌점 관리</h2>';
-    h+='<i class="fas '+(window._penaltyAdminOpen===true?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>';
-   h+=''+(window._penaltyAdminOpen===true?'<div class="text-sm text-gray-500 px-2 pb-2">총 '+activePoints.length+'건 · '+totalScore+'점</div>':'');
-    if(window._penaltyAdminOpen!==true){h+='</div>';return h;}
+    var h='<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 animate-fade-up" style="margin-top:0"><div class="flex items-center justify-between"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">4</span><i class="fas fa-gavel text-indigo-600"></i> 벌점 내역</h2>';
+    h+='</h3></div>';
+    h+='<div class="text-sm text-gray-500 text-center py-3">총 '+activePoints.length+'건 · '+totalScore+'점</div>';
+    if(window._penaltyAdminOpen!==true){h+=_adminCardFoot("window._submitRankOpen=false;window._penaltyAdminOpen=true;render()",'벌점 내역 조회','fa-search');h+='</div>';return h;}
 
     h+='<button onclick="showPenaltyModal()" class="w-full py-3.5 bg-sky-500 text-white rounded-2xl font-bold text-base btn-press shadow-button mb-5"><i class="fas fa-plus mr-2"></i>벌점 부여</button>';
 
@@ -12363,8 +12510,8 @@ if(!window._penaltyShowCount)window._penaltyShowCount=10;
         h+='</div>';
     }
 
-    h+='<button onclick="window._penaltyAdminOpen=false;render()" class="w-full mt-5 py-3 bg-gray-100 text-gray-500 rounded-2xl font-bold text-sm btn-press border border-gray-200"><i class="fas fa-chevron-up mr-1 text-orange-600"></i>닫기</button>';
-    h+='<button onclick="downloadPenaltyExcel()" class="w-full mt-5 py-3.5 bg-surface-100 text-gray-600 rounded-2xl font-bold text-sm btn-press border border-surface-200"><i class="fas fa-download mr-2"></i>벌점 내역 엑셀 다운로드</button>';
+    h+='<button onclick="downloadPenaltyExcel()" class="w-full mt-5 py-3.5 bg-surface-100 text-gray-700 rounded-2xl font-bold text-base btn-press border border-surface-200"><i class="fas fa-download mr-2"></i>벌점 내역 엑셀 다운로드</button>';
+    h+=_adminCardFoot("window._penaltyAdminOpen=false;render()",'닫기','fa-chevron-up');
     h+='</div>';
     return h;
 }
@@ -12432,7 +12579,7 @@ function renderPrivacyPolicyEditorSection(display,icon){
     if(!isAdminLoggedIn||isGuestLoggedIn)return '';
     return '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
       +'<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-guide-privacy\')">'
-      +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">5</span><i class="fas fa-shield-alt text-indigo-600"></i> 개인정보처리지침 편집</h2>'
+      +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-shield-alt text-indigo-600"></i> 개인정보 처리방침</h2>'
       +'<i id="secIcon-sec-guide-privacy" class="fas '+icon+' text-gray-400"></i></div>'
       +'<div id="sec-guide-privacy" style="display:'+display+'">'+(privacyPolicyDraft?privacyPolicyEditorHtml(privacyPolicyDraft):'')+'</div></div>';
 }
@@ -12915,7 +13062,7 @@ function renderSubmitRankingAdmin(){
 var h='';
 h+='<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">';
 h+='<div class="flex items-center justify-between cursor-pointer select-none" onclick="window._penaltyAdminOpen=false;window._submitRankOpen=!window._submitRankOpen;if(window._submitRankOpen)_closeOtherSubmitCards(0);render()">';
-h+='<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-clipboard-check text-indigo-600"></i> 제출 관리</h2>';
+h+='<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-clipboard-check text-indigo-600"></i> 인원보고 제출</h2>';
 h+='<i class="fas '+(window._submitRankOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i>';
 h+='</div>';
 if(!window._submitRankOpen){h+='</div>';return h;}
@@ -12936,11 +13083,28 @@ h+='</div></div>';
 return h;
 }
 
+
+function renderAutoAssignAdmin(){
+var h='';
+h+='<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">';
+h+='<div class="flex items-center justify-between cursor-pointer select-none" onclick="if(window._accSolo)window._accSolo(\'\',[\'sec-staff-room\',\'sec-repair-room\',\'sec-custom-holiday\']);window._agreementSubmitOpen=false;window._autoAssignOpen=!window._autoAssignOpen;render()">';
+h+='<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">6</span><i class="fas fa-magic text-indigo-600"></i> 호실 자동 배정</h2>';
+h+='<i class="fas '+(window._autoAssignOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i>';
+h+='</div>';
+if(!window._autoAssignOpen){h+='</div>';return h;}
+h+='<div class="mt-4">';
+h+='<div class="bg-primary-50 rounded-2xl p-6 border border-primary-300"><p class="text-sm text-gray-600 mb-4">엑셀 명단을 업로드하면 학과별 층/호실 설정에 따라 신규 교육생의 호실을 자동으로 배정합니다.</p><button onclick="showAutoAssignModal()" class="w-full bg-primary-500 border-2 border-primary-500 text-white rounded-xl font-bold text-base btn-press" style="height:56px;display:flex;align-items:center;justify-content:center;padding:0 16px"><i class="fas fa-magic mr-2"></i>자동 배정 시작</button></div>';
+h+='<button onclick="window._autoAssignOpen=false;render()" class="w-full mt-4 py-3 bg-gray-100 text-gray-500 rounded-2xl font-bold text-sm btn-press border border-gray-200"><i class="fas fa-chevron-up mr-1 text-emerald-600"></i>닫기</button>';
+h+='</div>';
+h+='</div>';
+return h;
+}
+
 function renderAgreementSubmitAdmin(){
 var h='';
 h+='<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">';
 h+='<div class="flex items-center justify-between cursor-pointer select-none" onclick="if(window._accSolo)window._accSolo(\'\',[\'sec-staff-room\',\'sec-repair-room\',\'sec-custom-holiday\']);window._agreementSubmitOpen=!window._agreementSubmitOpen;if(window._agreementSubmitOpen)_closeOtherSubmitCards(1);render()">';
-h+='<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">4</span><i class="fas fa-file-signature text-indigo-600"></i> 입사 서약서 관리 (제출 현황·출력)</h2>';
+h+='<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">5</span><i class="fas fa-file-signature text-indigo-600"></i> 입사 서약서</h2>';
 h+='<i class="fas '+(window._agreementSubmitOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i>';
 h+='</div>';
 if(!window._agreementSubmitOpen){h+='</div>';return h;}
@@ -12975,14 +13139,19 @@ function renderPendingResignCards(requests){
   }).join('')+'</div></div>';
 }
 
+function toggleResignHistoryCard(){/* [v13.69] 접기/조회 라벨 즉시 갱신 */
+  manageSectionState['sec-resign-history']=!manageSectionState['sec-resign-history'];
+  if(typeof render==='function')render();
+}
 function renderResignHistoryAdmin(){/* [v9.76] 화면 이동 없는 접기 토글 + 승인된 퇴사신청서 PDF 출력 */
 var _open=manageSectionState['sec-resign-history']===true;
 var h='';
-h+='<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 mb-5 animate-fade-up">';
-h+='<div class="flex items-center justify-between cursor-pointer select-none rounded-xl px-4 py-3" style="background:#c7d2fe;border:1px solid #a5b4fc" onclick="toggleManageSection(\'sec-resign-history\')">';
-h+='<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">5</span><i class="fas fa-user-slash text-indigo-600"></i> 퇴사 이력 관리 (조회/다운로드)</h2>';
-h+='<i id="secIcon-sec-resign-history" class="fas '+(_open?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i>';
-h+='</div>';
+h+='<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 animate-fade-up" style="margin-top:0;grid-column:1 / -1">';
+h+='<div class="flex items-center justify-between">';
+h+='<h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">5</span><i class="fas fa-user-slash text-indigo-600"></i> 퇴사 이력</h2>';
+
+h+='</h3></div>';
+h+='<div class="text-sm text-gray-500 mb-3">퇴사 처리된 교육생의 이력과 승인된 퇴사신청서 PDF를 조회합니다.</div>';
 h+='<div id="sec-resign-history" style="display:'+(_open?'block':'none')+'">';
 h+='<div class="mt-4">';
 h+='<div class="bg-sky-50 border-2 border-sky-200 rounded-xl p-4 mb-4">';
@@ -12999,11 +13168,11 @@ h+='<button type="button" onclick="refreshResignApps()" class="mb-2 px-3 py-1 ro
   });
 })();
 h+='</div>';
-h+='<div class="text-sm text-gray-600 mb-4">퇴사 처리된 교육생의 이력을 조회하고 엑셀로 다운로드할 수 있습니다.</div>';
 h+='<div class="flex gap-2 mb-3"><button onclick="loadResignHistory()" class="flex-1 py-3 bg-sky-50 border-2 border-sky-200 text-sky-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-search mr-1"></i>퇴사 이력 조회</button><button onclick="downloadResignHistory()" class="flex-1 py-3 bg-sky-50 border-2 border-sky-200 text-sky-700 rounded-xl font-bold text-base btn-press"><i class="fas fa-download mr-1"></i>엑셀 다운로드</button></div>';
 h+='<div id="resignHistoryResult"></div>';
-h+='<button onclick="toggleManageSection(\'sec-resign-history\')" class="w-full mt-4 py-3 bg-gray-100 text-gray-500 rounded-2xl font-bold text-sm btn-press border border-gray-200"><i class="fas fa-chevron-up mr-1 text-emerald-600"></i>닫기</button>';
-h+='</div></div></div>';/* [v9.77] 닫는 div 누락 수정 — 섹션이 패널 밖으로 새는 문제 */
+h+='</div></div>';
+h+=_adminCardFoot("toggleResignHistoryCard()",(_open?'닫기':'퇴사 이력 조회'),(_open?'fa-chevron-up':'fa-search'));
+h+='</div>';/* [v9.77] 닫는 div 누락 수정 — 섹션이 패널 밖으로 새는 문제 */
 return h;
 }
 
@@ -22665,7 +22834,7 @@ function fixDepartmentCounts(){
     var name  = document.getElementById('pwLookupName').value;
     var newPw = document.getElementById('pwResetValue').value.trim();
     
-    if (!dept || !name) { showToast('교육생을 먼저 조회하세요', 'warning'); return; }
+    if (!dept || !name) { showToast('교육생을 먼저 선택하세요', 'warning'); return; }
     if (!newPw || newPw.length < 4) { showToast('4자리 이상 비밀번호를 입력하세요', 'warning'); return; }
     
     openConfirmModal(
@@ -24449,6 +24618,7 @@ function openHwpCopyPage(targetDate,kind){
     }
     var w=window.open('','_blank');
     if(!w){showToast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요','warning');return}
+    _last={date:d,time:t,place:place,type:type};
     w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>'+title+' '+targetDate+'</title></head>'
     +'<body style="background:#f1f5f9;margin:0;font-family:\'맑은 고딕\',Malgun Gothic,sans-serif">'
     +'<div style="max-width:1100px;margin:24px auto;padding:0 16px">'
@@ -24470,7 +24640,7 @@ function renderCustomHolidayAdmin(){
     var _holOpen=manageSectionState['sec-custom-holiday']===true; // 기본 접힘 (팝업 공지 관리와 동일한 V자 토글)
     var h='<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
     +'<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-custom-holiday\');if(window._accSolo)window._accSolo(\'sec-custom-holiday\',[\'sec-staff-room\',\'sec-repair-room\']);window._agreementSubmitOpen=false;render()">'
-    +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">3</span><i class="fas fa-calendar-plus text-indigo-600"></i> 임시공휴일 관리</h2>'
+    +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">4</span><i class="fas fa-calendar-plus text-indigo-600"></i> 임시공휴일</h2>'
     +'<i id="secIcon-sec-custom-holiday" class="fas '+(_holOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i></div>'
     +'<div id="sec-custom-holiday" style="display:'+(_holOpen?'block':'none')+'">'
     +'<p class="text-xs text-gray-500 mb-4 mt-4">임시공휴일로 지정된 날짜는 법정 공휴일과 동일하게 처리됩니다.<br>• 지정일 <b>당일과 전날</b> 자동 외박 처리<br>• 자동 모드에서도 신청 가능<br>• 설정 즉시 모든 기기에 적용됩니다</p>'
@@ -24742,8 +24912,8 @@ async function removeCustomHoliday(date){
       + '<div class="bg-surface-50 rounded-2xl p-4 border border-surface-200 mb-4">'
       +   '<div class="flex items-center justify-between gap-3 mb-2">'
       +     '<div>'
-      +       '<h3 class="font-bold text-gray-800 text-lg"><i class="fas fa-images text-primary-500 mr-2"></i>사진 폴더 관리</h3>'
-      +       '<p class="text-xs text-gray-500 mt-1">로컬 사진 폴더를 선택하면 교육생 사진을 이 브라우저에서 바로 불러옵니다.</p>'
+      +       '<h3 class="font-bold text-gray-800 text-lg"><i class="fas fa-images text-primary-500 mr-2"></i>사진 관리</h3>'
+      +       '<p class="text-xs text-gray-500 mt-1">로컬 사진 관리를 선택하면 교육생 사진을 이 브라우저에서 바로 불러옵니다.</p>'
       +     '</div>'
       +   '</div>'
       +   '<div class="flex items-center justify-between gap-3 p-3 bg-white rounded-xl border border-surface-200">'
@@ -24977,7 +25147,7 @@ async function removeCustomHoliday(date){
 (function(){
   'use strict';
 
-  var _dept='', _name='';
+  var _dept='', _name='', _last=null;
 
   function openPicker(){
     var opts='';
@@ -25038,7 +25208,7 @@ async function removeCustomHoliday(date){
     if(!w){showToast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요','warning');return}
     var css="@page{size:A4;margin:14mm}body{font-family:'굴림체','GulimChe',serif;color:#000;margin:0;padding:16px;-webkit-print-color-adjust:exact}h1{text-align:center;font-size:24pt;letter-spacing:10px;margin:2px 0 10px}h2{font-size:13pt;font-weight:bold;margin:10px 0 4px}table{border-collapse:collapse;width:100%}.info td{border:1px solid #000;padding:6px 10px;font-size:11.5pt}.info .lab{background:#f3f4f6;font-weight:bold;text-align:center;width:70px}.sec td{border:1px solid #000;padding:5px 10px;font-size:11.5pt;vertical-align:top}.sec .lab{background:#f3f4f6;font-weight:bold;text-align:center;width:170px}.ex{font-size:9.5pt;color:#888}.guide{font-size:9.5pt;color:#555;margin:3px 0 4px}.box{border:1px solid #000;height:120px}.pt td{padding:3px 8px;font-size:9.5pt}.pt .lab{background:#f3f4f6;font-weight:bold;text-align:center;font-size:9.5pt}.sign td{border:1px solid #000;padding:12px 10px;font-size:12pt;text-align:center;width:50%}.toolbar{position:fixed;top:8px;right:8px;display:flex;gap:8px}.toolbar button{padding:8px 18px;font-size:14px;font-weight:bold;border:1px solid #888;background:#fff;border-radius:8px;cursor:pointer}@media print{.toolbar{display:none}body{padding:0}}";
     var h='<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>경위서 - '+escapeHtml(_name)+'</title><style>'+css+'</style></head><body>';
-    h+='<div class="toolbar"><button onclick="window.print()">인쇄</button><button onclick="window.close()">닫기</button></div>';
+    h+='<div class="toolbar"><button onclick="window.print()">인쇄</button><button onclick="if(window.opener&&window.opener.JingwisoPrint){window.opener.JingwisoPrint.markPrinted();this.disabled=true;this.style.opacity=0.5}">출력 완료</button><button onclick="window.close()">닫기</button></div>';
     h+='<h1>경 위 서</h1>';
     h+='<h2>1. 인적 사항</h2>';
     h+='<table class="info"><tr><td class="lab">소 속</td><td>'+escapeHtml(_dept)+'</td><td class="lab">성 명</td><td>'+escapeHtml(_name)+'</td></tr></table>';
@@ -25075,7 +25245,26 @@ async function removeCustomHoliday(date){
     showToast('경위서 양식을 열었습니다 — 인쇄 버튼을 누르세요','success');
   }
 
-  window.JingwisoPrint={version:'1.0',openPicker:openPicker,updateStudents:updateStudents,pickNext:pickNext,openForm:openForm,print:printJingwiso};
+  function markPrinted(){/* [v13.69] 출력 완료 체크 → 학생·날짜당 1건만 기록 */
+    try{
+      if(!_name){showToast('학생 정보가 없습니다','warning');return}
+      var today=getCurrentDate();
+      var docId=String(_name).replace(/[^0-9A-Za-z가-힣]/g,'_')+'_'+today;
+      var room=(window._secureData&&window._secureData.getRoomNumber)?(window._secureData.getRoomNumber(_name)||''):'';
+      db.collection('jingwisoPrints').doc(docId).set({
+        name:_name, department:_dept, room:room,
+        violationDate:(_last&&_last.date)||today, violationTime:(_last&&_last.time)||'',
+        place:(_last&&_last.place)||'', type:(_last&&_last.type)||'',
+        date:today, printedAt:new Date().toISOString(),
+        printedBy:(typeof currentLeaderName!=='undefined'&&currentLeaderName)?currentLeaderName:(window.currentAdminName||'')
+      }).then(function(){
+        showToast('출력 완료로 기록했습니다','success');
+        if(typeof render==='function')render();
+      }).catch(function(e){console.error('경위서 기록 실패',e);showToast('기록 저장에 실패했습니다','warning')});
+    }catch(e){console.error(e);showToast('기록 저장에 실패했습니다','warning')}
+  }
+
+  window.JingwisoPrint={version:'1.0',openPicker:openPicker,updateStudents:updateStudents,pickNext:pickNext,openForm:openForm,print:printJingwiso,markPrinted:markPrinted};
 })();
 
 </script>
@@ -26363,6 +26552,60 @@ window._secReloadAll=function(){try{(window._secReloaders||[]).forEach(function(
 })();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+<script>
+/* [v13.69] 경위서 출력 내역 카드 */
+function _jwWhen(r){
+  var t=(r&&r.printedAt)?new Date(r.printedAt):null;
+  if(!t||isNaN(t.getTime()))return (r&&r.date)||'';
+  var p=function(n){return (n<10?'0':'')+n};
+  return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes());
+}
+function _jwRowsHtml(){
+  var list=(window._jwPrints||[]);
+  if(window._jwPrintsLoaded!==true)return '<div class="text-sm text-gray-500 text-center py-3">조회 버튼을 눌러주세요</div>';
+  if(!list.length)return '<div class="text-sm text-gray-400 text-center py-3">출력 완료된 경위서가 없습니다</div>';
+  var h='<div class="space-y-2" style="max-height:340px;overflow:auto">';
+  list.slice(0,100).forEach(function(r){
+    h+='<div class="flex items-center justify-between gap-2 bg-white border border-primary-200 rounded-xl px-4 py-2.5">'
+      +'<div class="text-sm font-bold text-gray-800">'+escapeHtml(r.name||'')+' <span class="text-xs font-normal text-gray-500">['+escapeHtml(r.department||'')+']</span></div>'
+      +'<div class="text-xs text-gray-500 text-right">'+(r.type?escapeHtml(r.type)+' · ':'')+escapeHtml(_jwWhen(r))+'</div>'
+      +'</div>';
+  });
+  return h+'</div>';
+}
+function renderJwHistoryAdmin(){
+  var h='<div class="bg-primary-50 rounded-2xl border border-primary-300 p-6 animate-fade-up" style="margin-top:0;grid-column:1 / -1">';
+  h+='<div class="flex items-center justify-between"><h3 class="font-bold text-gray-800 text-lg mb-4"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0d9488;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">6</span><i class="fas fa-file-signature text-indigo-600"></i> 경위서 출력 내역</h3></div>';
+  h+='<div class="text-sm text-gray-500 mb-3">출력 완료 처리된 경위서 기록입니다. 학생별로 하루 1건만 남습니다.</div>';
+  h+='<div id="jwHistoryArea">'+_jwRowsHtml()+'</div>';
+  h+='<div class="flex gap-2 mt-3"><button onclick="loadJwHistory()" class="flex-1 py-3 rounded-xl font-bold text-base btn-press" style="background:#dbe7ff !important;border:1px solid #c7d2fe !important;color:#4338ca !important"<i class="fas fa-search mr-1"></i>내역 조회</button>';
+  h+='<button onclick="downloadJwHistoryExcel()" class="flex-1 py-3 rounded-xl font-bold text-base btn-press" style="background:#dbe7ff !important;border:1px solid #c7d2fe !important;color:#4338ca !important"<i class="fas fa-download mr-1"></i>엑셀 다운로드</button></div>';
+  h+='</div>';
+  return h;
+}
+async function loadJwHistory(){
+  try{
+    var snap=await db.collection('jingwisoPrints').get();
+    window._jwPrints=snap.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}).sort(function(a,b){return String(b.printedAt||'').localeCompare(String(a.printedAt||''))});
+    window._jwPrintsLoaded=true;
+    if(typeof render==='function')render();
+    showToast('경위서 출력 내역 '+window._jwPrints.length+'건','success');
+  }catch(e){console.error('경위서 내역 조회 실패',e);showToast('내역을 불러오지 못했습니다','warning')}
+}
+async function downloadJwHistoryExcel(){
+  try{
+    if(window._jwPrintsLoaded!==true){await loadJwHistory()}
+    await loadExcelJS();
+    var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('경위서출력내역');
+    ws.columns=[{header:'출력일시',key:'printedAt',width:20},{header:'학과',key:'department',width:22},{header:'이름',key:'name',width:12},{header:'호실',key:'room',width:8},{header:'위반일자',key:'violationDate',width:12},{header:'위반시간',key:'violationTime',width:10},{header:'장소',key:'place',width:22},{header:'위반유형',key:'type',width:26},{header:'출력자',key:'printedBy',width:14}];
+    ws.getRow(1).font={bold:true};
+    (window._jwPrints||[]).forEach(function(r){ws.addRow({printedAt:_jwWhen(r),department:r.department||'',name:r.name||'',room:r.room||'',violationDate:r.violationDate||'',violationTime:r.violationTime||'',place:r.place||'',type:r.type||'',printedBy:r.printedBy||''})});
+    var buf=await wb.xlsx.writeBuffer();
+    var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='경위서출력내역_'+getCurrentDate()+'.xlsx';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);
+  }catch(e){console.error('경위서 엑셀 실패',e);showToast('엑셀 파일을 만들지 못했습니다','warning')}
+}
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 <script>
