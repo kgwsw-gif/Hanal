@@ -24722,7 +24722,6 @@ function openHwpCopyPage(targetDate,kind){
     }
     var w=window.open('','_blank');
     if(!w){showToast('팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요','warning');return}
-    _last={date:d,time:t,place:place,type:type};
     w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>'+title+' '+targetDate+'</title></head>'
     +'<body style="background:#f1f5f9;margin:0;font-family:\'맑은 고딕\',Malgun Gothic,sans-serif">'
     +'<div style="max-width:1100px;margin:24px auto;padding:0 16px">'
