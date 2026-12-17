@@ -6,7 +6,7 @@
   📋 보안 강화 이력 (2026년 5월)
   
   [완료된 보안 작업]
-<!-- ✅ [v13.92] 학과 삭제 시 소속 교육생을 퇴사이력(resignRequests·관리자 직접 처리·사유 학과 삭제)에 자동 기록 */
+<!-- ✅ [v13.96] 운영관리 공지 탭(상단 공지·팝업 공지) 헤더를 규정·문서 탭(기숙사 생활 안내) 헤더와 동일 모양으로 통일 */
   ✅ [v12.83] v12.82에서 _erPaint 교체 정규식이 인접 함수 19개를 함께 삭제한 문제 복구 — v12.81 기준 재빌드 후 중괄호 매칭으로 _erPaint만 교체
   ✅ [v12.82] 부가기능 카드(관계자·수리중)를 다른 카드와 동일 톤으로 — _erPaint 인라인 배경/테두리 제거 + 표준 열림 강조(#e2e8f0·#cbd5e1·좌측 3px) + 호실 칩 색 통일
   ✅ [v12.81] v12.80의 과대 적용 정정 — 버튼 색은 부가기능 2곳만 유지(제출·퇴사이력 원복), p-4 축소는 학생 화면과 클래스 공유라 원복
@@ -247,7 +247,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v13.92</title>
+    <title>화성캠 행복관 인원관리 v13.96</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -979,6 +979,39 @@ html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-vacat
   border-radius:14px!important;
   border-bottom:3px solid #0ea5e9!important;
   box-shadow:none!important;
+}
+</style>
+<style id="v1396-announce-hdr">
+/* [v13.96] 운영관리 > 공지 탭(상단 공지·팝업 공지) 헤더를 규정·문서 탭(기숙사 생활 안내 등) 헤더와 동일한 모양으로 통일 */
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-announce"],
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-vacation"],
+html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[onclick*="sec-announce"],
+html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[onclick*="sec-vacation"]{
+  background:#f8fafc!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:14px!important;
+  padding:14px 16px!important;
+  min-height:0!important;
+  height:auto!important;
+  box-shadow:none!important;
+}
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-announce"]:has(+ div:not([style*="none"])),
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-vacation"]:has(+ div:not([style*="none"])),
+html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[onclick*="sec-announce"],
+html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[onclick*="sec-vacation"]{
+  background:#e2e8f0!important;
+  border:1px solid #cbd5e1!important;
+  border-radius:14px!important;
+  padding:14px 16px!important;
+  min-height:0!important;
+  height:auto!important;
+  box-shadow:inset 3px 0 0 0 #1f2937!important;
+}
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-announce"]:has(+ div:not([style*="none"])) i[class*="fa-chevron"],
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-vacation"]:has(+ div:not([style*="none"])) i[class*="fa-chevron"],
+html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[onclick*="sec-announce"] i[class*="fa-chevron"],
+html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[onclick*="sec-vacation"] i[class*="fa-chevron"]{
+  color:#1f2937!important;
 }
 </style>
 </head>
@@ -7712,11 +7745,13 @@ function insertCourseAccordion(){
     if(existing) existing.remove();
 
         // 알림 배너 (관리자 화면 최상단에 표시)
+    /* [v13.94] 깜박임 수정 — render() 뒤 삽입할 때마다 배너를 지웠다 다시 넣지 않고, 내용이 바뀔 때만 교체 */
     var existingBanner = document.getElementById('courseAlertBanner');
-    if(existingBanner) existingBanner.remove();
-    
     var bannerHtml = renderCourseAlertBanner();
     if(bannerHtml){
+      /* [v13.95] 배너를 관리자 뷰 템플릿에 직접 포함 → 이미 화면에 있으면 제거·재삽입 생략(저장/탭전환 직후 깜박임 제거) */
+      if(existingBanner && existingBanner.isConnected){ window._lastCourseBannerHtml = bannerHtml; return; }
+      if(existingBanner) existingBanner.remove();
       var appContainer = document.getElementById('app');
       if(appContainer){
         var firstBox = appContainer.querySelector('.rounded-2xl');
@@ -7724,8 +7759,12 @@ function insertCourseAccordion(){
           var bannerWrapper = document.createElement('div');
           bannerWrapper.innerHTML = bannerHtml;
           firstBox.parentNode.insertBefore(bannerWrapper.firstChild, firstBox);
+          window._lastCourseBannerHtml = bannerHtml;
         }
       }
+    } else {
+      if(existingBanner) existingBanner.remove();
+      window._lastCourseBannerHtml = '';
     }
 
   } catch(e){
@@ -9416,7 +9455,7 @@ function renderAdminView(todaySubs,todayOuts,stats){
     var dateInfo=(function(){var d=new Date(currentDate+'T00:00:00');var days=['일','월','화','수','목','금','토'];var day=days[d.getDay()];var h=getHolidayName(currentDate);return h?'('+day+') '+h:'('+day+')'})();
     var dateClass=(function(){var _d=new Date(currentDate+'T00:00:00');var _day=_d.getDay();return formatDateWithDay(currentDate).isHoliday?'text-danger-600':_day===0?'text-danger-600':_day===6?'text-info-600':'text-gray-600'})();
 
-    return'<div class="max-w-5xl mx-auto px-3"><div class="bg-white rounded-2xl shadow-card border border-surface-200 p-6 mb-4 animate-fade-up"><div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl '+(isSuperAdmin?'bg-gradient-to-br from-amber-400 to-orange-500':'bg-primary-500')+' flex items-center justify-center"><i class="fas '+(isSuperAdmin?'fa-crown':'fa-shield-alt')+' text-white text-xl"></i></div><div><div class="font-bold text-gray-900 text-lg">'+(isSuperAdmin?'슈퍼 관리자':'관리자')+'</div><div class="text-sm text-gray-400"><span id="clockDisplay">'+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'</span></div></div></div><div class="flex items-center gap-1 sm:gap-2 admin-header-buttons flex-shrink-0"><button onclick="showStudentLoginFromAdmin()" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 bg-success-50 text-success-600 rounded-xl text-xs sm:text-sm font-bold btn-press border border-success-200" title="교육생"><i class="fas fa-user-graduate"></i><span class="btn-label">교육생</span></button><button onclick="showLeaderLogin()" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 bg-info-100 text-info-700 rounded-xl text-xs sm:text-sm font-bold btn-press border border-info-300" title="학과대표"><i class="fas fa-user-tie"></i><span class="btn-label">대표</span></button><button onclick="isOfficeLoggedIn=true;render()" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 bg-warning-50 text-warning-700 rounded-xl text-xs sm:text-sm font-bold btn-press border border-warning-300" title="운영사무실"><i class="fas fa-building"></i><span class="btn-label">BTL</span></button><button onclick="logout()" class="flex items-center justify-center px-2.5 sm:px-3 py-2 sm:py-2.5 bg-danger-50 text-danger-600 rounded-xl text-xs sm:text-sm font-bold btn-press border border-danger-300" title="로그아웃"><i class="fas fa-power-off"></i></button></div></div><div class="mt-4 bg-surface-50 rounded-2xl p-3 border border-surface-200"><div class="flex items-center justify-between date-nav-wrap"><div class="flex items-center gap-1 sm:gap-2 flex-1 min-w-0 date-nav-inner"><button onclick="changeDate(-7)" class="px-2 py-1.5 text-gray-400 hover:text-gray-600 rounded-lg text-sm btn-press" title="-7일"><i class="fas fa-angle-double-left"></i></button><button onclick="changeDate(-1)" class="px-2 py-1.5 text-gray-400 hover:text-gray-600 rounded-lg text-sm btn-press" title="-1일"><i class="fas fa-chevron-left"></i></button><div class="flex items-center flex-1 justify-center" style="gap:0;margin:0"><input type="date" id="mainDateInput" value="'+currentDate+'" onchange="currentDate=this.value;render()" class="py-2 text-base font-bold border-none outline-none text-right rounded-xl" style="background:transparent!important;backdrop-filter:none!important;max-width:165px;padding-right:0;margin-right:4px"><span class="text-base font-bold whitespace-nowrap '+dateClass+'" >'+dateInfo+'</span></div><button onclick="changeDate(1)" class="px-2 py-1.5 text-gray-400 hover:text-gray-600 rounded-lg text-sm btn-press" title="+1일"><i class="fas fa-chevron-right"></i></button><button onclick="changeDate(7)" class="px-2 py-1.5 text-gray-400 hover:text-gray-600 rounded-lg text-sm btn-press" title="+7일"><i class="fas fa-angle-double-right"></i></button></div><button onclick="currentDate=getCurrentDate();render()" class="ml-2 px-5 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press shadow-button flex-shrink-0">오늘</button></div></div></div>'+dateWarn+'<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-5 mb-3 animate-fade-up stagger-1"><div class="grid grid-cols-2 gap-2"><button onclick="switchAdminTab(\'status\')" class="rounded-2xl p-3 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+((adminTab==='status'&&!window._roomStatusOpen)?'bg-primary-50 border border-primary-200':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-chart-bar '+((adminTab==='status'&&!window._roomStatusOpen)?'text-primary-500':'text-gray-500')+' text-2xl mb-1"></i><div class="text-lg font-bold '+((adminTab==='status'&&!window._roomStatusOpen)?'text-primary-600':'text-gray-500')+'">현황</div></button><button onclick="switchAdminTab(\'settings\')" class="rounded-2xl p-4 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(adminTab==='settings'?'bg-primary-50 border border-primary-200':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-cog '+(adminTab==='settings'?'text-primary-500':'text-gray-500')+' text-2xl mb-1"></i><div class="text-lg font-bold '+(adminTab==='settings'?'text-primary-600':'text-gray-500')+'">설정</div></button></div></div><div style="display:'+(adminTab==='status'?'block':'none')+'" id="adminStatusTab">'+renderAdminStatus(todaySubs,todayOuts,stats)+'</div><div style="display:'+(adminTab==='settings'?'block':'none')+'" id="adminSettingsTab">'+renderAdminSettings()+'</div></div>';
+    return'<div class="max-w-5xl mx-auto px-3">'+renderCourseAlertBanner()+'<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-6 mb-4 animate-fade-up"><div class="flex items-center justify-between mb-4"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl '+(isSuperAdmin?'bg-gradient-to-br from-amber-400 to-orange-500':'bg-primary-500')+' flex items-center justify-center"><i class="fas '+(isSuperAdmin?'fa-crown':'fa-shield-alt')+' text-white text-xl"></i></div><div><div class="font-bold text-gray-900 text-lg">'+(isSuperAdmin?'슈퍼 관리자':'관리자')+'</div><div class="text-sm text-gray-400"><span id="clockDisplay">'+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'</span></div></div></div><div class="flex items-center gap-1 sm:gap-2 admin-header-buttons flex-shrink-0"><button onclick="showStudentLoginFromAdmin()" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 bg-success-50 text-success-600 rounded-xl text-xs sm:text-sm font-bold btn-press border border-success-200" title="교육생"><i class="fas fa-user-graduate"></i><span class="btn-label">교육생</span></button><button onclick="showLeaderLogin()" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 bg-info-100 text-info-700 rounded-xl text-xs sm:text-sm font-bold btn-press border border-info-300" title="학과대표"><i class="fas fa-user-tie"></i><span class="btn-label">대표</span></button><button onclick="isOfficeLoggedIn=true;render()" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 bg-warning-50 text-warning-700 rounded-xl text-xs sm:text-sm font-bold btn-press border border-warning-300" title="운영사무실"><i class="fas fa-building"></i><span class="btn-label">BTL</span></button><button onclick="logout()" class="flex items-center justify-center px-2.5 sm:px-3 py-2 sm:py-2.5 bg-danger-50 text-danger-600 rounded-xl text-xs sm:text-sm font-bold btn-press border border-danger-300" title="로그아웃"><i class="fas fa-power-off"></i></button></div></div><div class="mt-4 bg-surface-50 rounded-2xl p-3 border border-surface-200"><div class="flex items-center justify-between date-nav-wrap"><div class="flex items-center gap-1 sm:gap-2 flex-1 min-w-0 date-nav-inner"><button onclick="changeDate(-7)" class="px-2 py-1.5 text-gray-400 hover:text-gray-600 rounded-lg text-sm btn-press" title="-7일"><i class="fas fa-angle-double-left"></i></button><button onclick="changeDate(-1)" class="px-2 py-1.5 text-gray-400 hover:text-gray-600 rounded-lg text-sm btn-press" title="-1일"><i class="fas fa-chevron-left"></i></button><div class="flex items-center flex-1 justify-center" style="gap:0;margin:0"><input type="date" id="mainDateInput" value="'+currentDate+'" onchange="currentDate=this.value;render()" class="py-2 text-base font-bold border-none outline-none text-right rounded-xl" style="background:transparent!important;backdrop-filter:none!important;max-width:165px;padding-right:0;margin-right:4px"><span class="text-base font-bold whitespace-nowrap '+dateClass+'" >'+dateInfo+'</span></div><button onclick="changeDate(1)" class="px-2 py-1.5 text-gray-400 hover:text-gray-600 rounded-lg text-sm btn-press" title="+1일"><i class="fas fa-chevron-right"></i></button><button onclick="changeDate(7)" class="px-2 py-1.5 text-gray-400 hover:text-gray-600 rounded-lg text-sm btn-press" title="+7일"><i class="fas fa-angle-double-right"></i></button></div><button onclick="currentDate=getCurrentDate();render()" class="ml-2 px-5 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold btn-press shadow-button flex-shrink-0">오늘</button></div></div></div>'+dateWarn+'<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-5 mb-3 animate-fade-up stagger-1"><div class="grid grid-cols-2 gap-2"><button onclick="switchAdminTab(\'status\')" class="rounded-2xl p-3 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+((adminTab==='status'&&!window._roomStatusOpen)?'bg-primary-50 border border-primary-200':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-chart-bar '+((adminTab==='status'&&!window._roomStatusOpen)?'text-primary-500':'text-gray-500')+' text-2xl mb-1"></i><div class="text-lg font-bold '+((adminTab==='status'&&!window._roomStatusOpen)?'text-primary-600':'text-gray-500')+'">현황</div></button><button onclick="switchAdminTab(\'settings\')" class="rounded-2xl p-4 text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(adminTab==='settings'?'bg-primary-50 border border-primary-200':'bg-surface-50 border border-surface-200')+'"><i class="fas fa-cog '+(adminTab==='settings'?'text-primary-500':'text-gray-500')+' text-2xl mb-1"></i><div class="text-lg font-bold '+(adminTab==='settings'?'text-primary-600':'text-gray-500')+'">설정</div></button></div></div><div style="display:'+(adminTab==='status'?'block':'none')+'" id="adminStatusTab">'+renderAdminStatus(todaySubs,todayOuts,stats)+'</div><div style="display:'+(adminTab==='settings'?'block':'none')+'" id="adminSettingsTab">'+renderAdminSettings()+'</div></div>';
 }
 
 // ============ 관리자 현황 ============
@@ -9825,7 +9864,7 @@ function renderRoomStatus(){
 
 var h=''; 
 
-h+='<div class="text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(window._roomStatusOpen?'bg-primary-50 border border-primary-200':'bg-surface-50 border border-surface-200')+'" onclick="window._roomStatusOpen=!window._roomStatusOpen;render()" style="margin:6px 0;padding:10px;border-radius:16px">';
+h+='<div class="text-center cursor-pointer hover:shadow-card-hover transition-all btn-press '+(window._roomStatusOpen?'bg-primary-50 border border-primary-200':'bg-surface-50 border border-surface-200')+'" onclick="window._roomStatusOpen=!window._roomStatusOpen;render()" style="margin:6px 0 '+(window._roomStatusOpen?'0':'20px')+';padding:10px;border-radius:16px">';
   h+='<i class="fas fa-building '+(window._roomStatusOpen?'text-primary-500':'text-gray-500')+' text-2xl mb-1"></i>';
   h+='<div class="text-lg font-bold '+(window._roomStatusOpen?'text-primary-600':'text-gray-700')+'">호실 현황</div>';
   h+='<div class="text-sm font-bold '+(window._roomStatusOpen?'text-primary-500':'text-gray-500')+'">(총 '+_allRooms+'실, 입실률 '+_occupyPct+'%)</div>';
@@ -10488,7 +10527,7 @@ function renderAdminSettings(){
 
     // ===== 고정 공지 관리 섹션 (운영 관리 허브 > 공지·일정 탭으로 이동) =====
     var announceSection = '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
-    +'<div class="flex items-center justify-between cursor-pointer select-none'+(_si('sec-announce',false)==='fa-chevron-up'?' ops-hdr-open':'')+'" onclick="toggleManageSection(\'sec-announce\')">'
+    +'<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-announce\')">'
     +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-bullhorn text-indigo-600"></i> 상단 공지</h2>'
     +'<i id="secIcon-sec-announce" class="fas '+_si('sec-announce',false)+' text-gray-400"></i></div>'
     +'<div id="sec-announce" style="display:'+_sd('sec-announce',false)+'">'
@@ -10511,7 +10550,7 @@ function renderAdminSettings(){
 
     // ===== 팝업 공지 관리 섹션 =====
     var vacationNoticeSection = '<div id="vacationNoticeAdminPanel" class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up stagger-1">'
-    +'<div class="flex items-center justify-between cursor-pointer select-none'+(_si('sec-vacation',false)==='fa-chevron-up'?' ops-hdr-open':'')+'" onclick="toggleManageSection(\'sec-vacation\')">'
+    +'<div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleManageSection(\'sec-vacation\')">'
     +'<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">2</span><i class="fas fa-bullhorn text-indigo-600"></i> 팝업 공지</h2>'
     +'<i id="secIcon-sec-vacation" class="fas '+_si('sec-vacation',false)+' text-gray-400"></i></div>'
     +'<div id="sec-vacation" style="display:'+_sd('sec-vacation',false)+'">'
@@ -10752,7 +10791,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="flex gap-2"><input type="text" id="newRepairRoom" placeholder="호실번호 (예: 301)" class="flex-1 px-3 py-2 border-2 border-surface-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addRepairRoom()" class="px-4 py-3 bg-[#dbe7ff] border-2 border-[#c7d2fe] text-[#4338ca] rounded-xl font-bold text-sm btn-press">추가</button></div>'
       +     '</div></div>'
       +     '</div></div>'
-      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v13.92</div>'
+      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v13.96</div>'
       +   renderCustomHolidayAdmin()+renderAgreementSubmitAdmin()+renderAutoAssignAdmin()+'</div>'
       +   '<div class="acc-panel" style="display:'+(_opTab==='rule'?'block':'none')+'">'
 +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
@@ -26731,7 +26770,7 @@ async function downloadJwHistoryExcel(){
 function _opsHeaderEl(){return document.querySelector('#adminSettingsTab [onclick*="sec-ops-hub"]')||document.querySelector('[onclick*="sec-ops-hub"]');}
 function _opsHeaderHeight(){
   /* [v13.91] 열림 판정을 아이콘이 아니라 "패널이 실제로 보이는가"로 — 새로고침 직후 닫힌 카드가 열린 것처럼 보이던 문제 방지 */
-  ['sec-ops-hub','sec-departments','sec-students','sec-manage-root','sec-super','sec-sound','sec-announce','sec-vacation'].forEach(function(id){
+  ['sec-ops-hub','sec-departments','sec-students','sec-manage-root','sec-super','sec-sound'].forEach(function(id){
     var panel=document.getElementById(id);
     var ico=document.getElementById('secIcon-'+id);
     if(!panel||!ico)return;
