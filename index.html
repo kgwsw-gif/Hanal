@@ -6,7 +6,7 @@
   📋 보안 강화 이력 (2026년 5월)
   
   [완료된 보안 작업]
-<!-- ✅ [v14.04] 현황 입사서약서 카드에 제출자(학과·이름) 표시 + 최신 제출본 1클릭 출력(다운로드·새 탭 열기·원본 자동 정리) 추가 */
+<!-- ✅ [v14.12] 현황 입사서약서 카드에 제출자(학과·이름) 표시 + 최신 제출본 1클릭 출력(다운로드·새 탭 열기·원본 자동 정리) 추가 */
   ✅ [v12.83] v12.82에서 _erPaint 교체 정규식이 인접 함수 19개를 함께 삭제한 문제 복구 — v12.81 기준 재빌드 후 중괄호 매칭으로 _erPaint만 교체
   ✅ [v12.82] 부가기능 카드(관계자·수리중)를 다른 카드와 동일 톤으로 — _erPaint 인라인 배경/테두리 제거 + 표준 열림 강조(#e2e8f0·#cbd5e1·좌측 3px) + 호실 칩 색 통일
   ✅ [v12.81] v12.80의 과대 적용 정정 — 버튼 색은 부가기능 2곳만 유지(제출·퇴사이력 원복), p-4 축소는 학생 화면과 클래스 공유라 원복
@@ -247,7 +247,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v14.04</title>
+    <title>화성캠 행복관 인원관리 v14.12</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1012,6 +1012,112 @@ html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-vacat
 html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[onclick*="sec-announce"] i[class*="fa-chevron"],
 html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[onclick*="sec-vacation"] i[class*="fa-chevron"]{
   color:#1f2937!important;
+}
+</style>
+<style id="v1410-dept-student-same">
+/* [v14.12] '학과'에서 정한 버튼 모양을 '교육생' 섹션에도 동일 적용 + '학과대표' 탭에도 ^ 표시
+   1) '학과'/'교육생' 헤더: 닫힘 #f8fafc / 펼침 #eff6ff·1.5px #a5b4fc·하단 3px #0ea5e9·모서리 16px, 펼침일 때 우상단 ✓ 배지, 화살표(^) 숨김
+   2) 하위 탭(학과 관리·학과대표 / 등록·관리·정보수정·조회·보안): 선택 = 회청색 #e2e8f0·1px #cbd5e1·모서리 14px·좌측 검정 3px·^ 화살표(위) / 비선택 = ⌄ 화살표(아래), ✓ 배지 없음 */
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-departments"],
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-students"]{
+  position:relative!important;
+  background:#f8fafc!important;
+  background-image:none!important;
+  border:1px solid #e2e8f0!important;
+  border-radius:16px!important;
+  padding:14px 40px 14px 16px!important;
+  min-height:0!important;
+  height:auto!important;
+  box-shadow:none!important;
+}
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-departments"]:has(+ div:not([style*="none"])),
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-departments"].ops-hdr-open.ops-hdr-open,
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-students"]:has(+ div:not([style*="none"])),
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-students"].ops-hdr-open.ops-hdr-open{
+  background:#eff6ff!important;
+  background-image:none!important;
+  border:1.5px solid #a5b4fc!important;
+  border-bottom:3px solid #0ea5e9!important;
+  border-radius:16px!important;
+  padding:14px 40px 14px 16px!important;
+  min-height:0!important;
+  height:auto!important;
+  box-shadow:none!important;
+}
+/* 헤더 화살표(^) 숨김 — 상태 판정용 아이콘 요소는 그대로 두고 보이지만 않게 */
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-departments"] i[id^="secIcon-"],
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-departments"] i[class*="fa-chevron"],
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-students"] i[id^="secIcon-"],
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-students"] i[class*="fa-chevron"]{
+  display:none!important;
+}
+/* 헤더: 펼침 상태일 때 우상단 ✓ 배지 */
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-departments"]:has(+ div:not([style*="none"]))::after,
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-departments"].ops-hdr-open::after,
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-students"]:has(+ div:not([style*="none"]))::after,
+html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-students"].ops-hdr-open::after{
+  content:'✓'!important;
+  display:block!important;
+  position:absolute;top:6px;right:7px;width:16px;height:16px;border-radius:9999px;
+  background:#0ea5e9;color:#fff;font-size:10px;line-height:16px;font-weight:900;text-align:center;
+}
+/* 하위 탭(선택 상태) = 회청색·좌측 검정 3px */
+html body #adminSettingsTab#adminSettingsTab button[onclick*="deptManageTab"].bg-primary-50,
+html body #adminSettingsTab#adminSettingsTab #smtTabRow>button.bg-primary-50{
+  background:#e2e8f0!important;
+  border:1px solid #cbd5e1!important;
+  border-radius:14px!important;
+  box-shadow:inset 3px 0 0 0 #1f2937!important;
+}
+/* 하위 탭 ✓ 배지 제거 */
+html body #adminSettingsTab#adminSettingsTab button[onclick*="deptManageTab"].bg-primary-50::after,
+html body #adminSettingsTab#adminSettingsTab #smtTabRow>button.bg-primary-50::after{
+  content:none!important;
+  display:none!important;
+}
+/* ^ 표시: 학과 관리·학과대표 / 교육생 3개 탭 모두 — 선택(펼침)이면 위 화살표, 아니면 아래 화살표 */
+html body #adminSettingsTab#adminSettingsTab button[onclick*="deptManageTab"],
+html body #adminSettingsTab#adminSettingsTab #smtTabRow>button{
+  position:relative!important;
+}
+html body #adminSettingsTab#adminSettingsTab button[onclick*="deptManageTab"]::before,
+html body #adminSettingsTab#adminSettingsTab #smtTabRow>button::before{
+  content:"\f077"!important;
+  font-family:"Font Awesome 6 Free"!important;
+  font-weight:900!important;
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:12px;line-height:1;color:#4f46e5;pointer-events:none;
+}
+html body #adminSettingsTab#adminSettingsTab button[onclick*="deptManageTab"]:not(.bg-primary-50)::before,
+html body #adminSettingsTab#adminSettingsTab #smtTabRow>button:not(.bg-primary-50)::before{
+  content:"\f078"!important;
+  color:#94a3b8;
+}
+</style>
+<style id="v1411-top-hdr-height">
+/* [v14.12] 대분류 헤더 4개(운영관리 · 학과·교육생관리 · 슈퍼관리자 · 알림소리설정) 펼침 상태 세로길이만 조금 축소 (84px → 72px, 패딩 24px → 17px). 글씨 크기는 그대로 */
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-ops-hub"].ops-hdr-open.ops-hdr-open,
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-manage-root"].ops-hdr-open.ops-hdr-open,
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-super"].ops-hdr-open.ops-hdr-open,
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-sound"].ops-hdr-open.ops-hdr-open{
+  min-height:72px!important;
+  padding:17px 18px!important;
+}
+</style>
+<style id="v1412-tab-heights">
+/* [v14.12] 세로길이 미세조정 — ① 운영관리 하위 탭(공지·규정·문서·운영·호실) 80px → 70px로 축소, ② '학과'·'교육생' 헤더 68px로 소폭 확대 (글씨 크기는 그대로) */
+html body #adminSettingsTab#adminSettingsTab #sec-ops-hub > div:first-child > button,
+html body #adminSettingsTab#adminSettingsTab #sec-ops-hub button[onclick*="Tab"]{
+  height:70px!important;
+  min-height:70px!important;
+}
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-departments"],
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-students"],
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-departments"]:has(+ div:not([style*="none"])),
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-departments"].ops-hdr-open.ops-hdr-open,
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-students"]:has(+ div:not([style*="none"])),
+html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-students"].ops-hdr-open.ops-hdr-open{
+  min-height:68px!important;
 }
 </style>
 </head>
@@ -10791,7 +10897,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="flex gap-2"><input type="text" id="newRepairRoom" placeholder="호실번호 (예: 301)" class="flex-1 px-3 py-2 border-2 border-surface-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addRepairRoom()" class="px-4 py-3 bg-[#dbe7ff] border-2 border-[#c7d2fe] text-[#4338ca] rounded-xl font-bold text-sm btn-press">추가</button></div>'
       +     '</div></div>'
       +     '</div></div>'
-      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v14.04</div>'
+      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v14.12</div>'
       +   renderCustomHolidayAdmin()+renderAgreementSubmitAdmin()+renderAutoAssignAdmin()+'</div>'
       +   '<div class="acc-panel" style="display:'+(_opTab==='rule'?'block':'none')+'">'
 +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
@@ -18521,7 +18627,7 @@ function renderAdminChatEdit(threadId) {
 </script>
 <script>
 // ==================== Phase 3-A: 서약서 관리 패널 ====================
-/* [v14.04] 서약서 제출일시 공용 헬퍼 (표시는 KST 'YYYY-MM-DD HH:MM') · 학과 역추적 */
+/* [v14.12] 서약서 제출일시 공용 헬퍼 (표시는 KST 'YYYY-MM-DD HH:MM') · 학과 역추적 */
 window._agrTs = function(v){ if(!v) return 0; if(typeof v==='number') return v; if(v.seconds!==undefined) return v.seconds*1000; if(typeof v.toMillis==='function') return v.toMillis(); var t=Date.parse(v); return isNaN(t)?0:t; };
 window._agrFmt = function(v){ var ms=window._agrTs(v); if(!ms) return ''; var k=new Date(ms+9*3600*1000); function p(n){ return (n<10?'0':'')+n; } return k.getUTCFullYear()+'-'+p(k.getUTCMonth()+1)+'-'+p(k.getUTCDate())+' '+p(k.getUTCHours())+':'+p(k.getUTCMinutes()); };
 window._agrDeptOf = function(nm){ var r=''; if(!nm) return r; try{ if(typeof departments!=='undefined' && departments){ if(Array.isArray(departments)){ departments.forEach(function(d){ if(!r && typeof students!=='undefined' && (students[d]||[]).indexOf(nm)!==-1) r=d; }); } else { Object.keys(departments).forEach(function(d){ if(!r && Array.isArray(departments[d]) && departments[d].indexOf(nm)!==-1) r=d; }); } } }catch(e){} return r; };
@@ -18623,7 +18729,7 @@ window.loadAgreementList = async function() {
       }
     }
     
-    /* [v14.04] 출력 완료(원본 정리) 기록도 함께 조회 — agreementCompleted */
+    /* [v14.12] 출력 완료(원본 정리) 기록도 함께 조회 — agreementCompleted */
     try {
       const doneSnap = await db.collection('agreementCompleted').get();
       const _formNames = new Set(list.map(function(x){ return x.name || ''; }));
@@ -23903,14 +24009,14 @@ JVBERi0xLjQKJaqrrK0KMTAgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovTWVkaWFC
         showToast('저장한 PDF를 확인했고 서버 원본을 삭제했습니다. 퇴사 승인 이력은 유지됩니다.','success');
         return;
       }
-      /* [v14.04] 목록 새로고침 전에도 '출력 완료' 상태로 남겨 둔다 */
+      /* [v14.12] 목록 새로고침 전에도 '출력 완료' 상태로 남겨 둔다 */
       if(window._agreementListCache)window._agreementListCache=window._agreementListCache.map(function(a){return a.id===data.id?Object.assign({},a,{id:'done:'+a.id,_archived:true,submittedAt:data.submittedAt||a.submittedAt||new Date().toISOString(),submittedDate:a.submittedDate||(window._agrFmt?window._agrFmt(data.submittedAt).slice(0,10):'')}):a;});
       if(typeof window.renderAgreementList==='function')window.renderAgreementList();
       if(typeof debouncedRender==='function')debouncedRender();
       showToast('저장한 PDF를 확인했고 서버 원본을 삭제했습니다. 제출 확인 기록은 유지됩니다.','success');
     };
     document.body.appendChild(dialog);
-    /* [v14.04] 1클릭 출력 모드: 다운로드 링크 클릭 → 새 탭에서 PDF 열기 → 원본 자동 정리 */
+    /* [v14.12] 1클릭 출력 모드: 다운로드 링크 클릭 → 새 탭에서 PDF 열기 → 원본 자동 정리 */
     if(window._pledgeOneClick){
       window._pledgeOneClick=false;
       try{
@@ -25547,7 +25653,7 @@ async function removeCustomHoliday(date){
 
   var agreementStatusUser=null, agreementStatusUnsubs=[], agreementStatusEpoch=0;
   var agreementSources={forms:null,receipts:null}, agreementStatusError=false;
-  /* [v14.04] 카드 닫힘 상태: settings/agreementCardDismiss {signature, dismissedAt, dismissedBy} — 관리자·기기 공유 */
+  /* [v14.12] 카드 닫힘 상태: settings/agreementCardDismiss {signature, dismissedAt, dismissedBy} — 관리자·기기 공유 */
   var agreementCardDismiss=null, agreementCardDismissReady=false, agreementCardDismissUnsub=null, agreementCardDismissEpoch=0, agreementCardSignature='';
   window.stopAgreementStatus=function(){
     agreementStatusEpoch++;
@@ -25563,7 +25669,7 @@ async function removeCustomHoliday(date){
     if(!isAdminLoggedIn||isGuestLoggedIn||!user||user.isAnonymous||agreementStatusUser===user.uid)return;
     window.stopAgreementStatus();agreementStatusUser=user.uid;
     var epoch=agreementStatusEpoch;
-    /* [v14.04] 카드 닫힘 상태 구독 */
+    /* [v14.12] 카드 닫힘 상태 구독 */
     var dismissEpoch=++agreementCardDismissEpoch;
     try{
       agreementCardDismissUnsub=db.collection('settings').doc('agreementCardDismiss').onSnapshot(function(doc){
@@ -25610,7 +25716,7 @@ async function removeCustomHoliday(date){
     if(!day)return 'unknown';
     return day<agreementNewAdmissionDay?'existing':'new';
   }
-  /* [v14.04] 제출자별 출력: 행별 출력 버튼 → 학생 확인창 → PDF 생성 → 다운로드 → 새 탭 → 서버 원본 자동 정리 */
+  /* [v14.12] 제출자별 출력: 행별 출력 버튼 → 학생 확인창 → PDF 생성 → 다운로드 → 새 탭 → 서버 원본 자동 정리 */
   function _agrSorted(){
     var arr=agreementSources.forms||[];
     return arr.slice().sort(function(a,b){return window._agrTs(b.submittedAt)-window._agrTs(a.submittedAt);});
@@ -25656,7 +25762,7 @@ async function removeCustomHoliday(date){
     ov.addEventListener('click',function(e){if(e.target===ov)window.closeAgreementPrintConfirm();});
     document.body.appendChild(ov);
   };
-  /* [v14.04] 마무리된 서약서 카드 닫기 — 닫은 시점의 제출자·미제출자 명단 서명을 settings에 저장 */
+  /* [v14.12] 마무리된 서약서 카드 닫기 — 닫은 시점의 제출자·미제출자 명단 서명을 settings에 저장 */
   window.dismissAgreementCard=async function(){
     var sig=agreementCardSignature;
     if(!sig||(agreementSources.forms||[]).length){showToast('지금은 서약서 카드를 닫을 수 없습니다.','warning');return;}
@@ -25676,7 +25782,7 @@ async function removeCustomHoliday(date){
     var receiptsReady=!!receipts&&!agreementStatusError;
     var confirmedNames=[];
     if(receiptsReady)receipts.filter(isConfirmedAgreementReceipt).forEach(function(a){confirmedNames.push(a.name);});
-    /* [v14.04] 표시 조건: 출력 전 원본이 있거나, 실제 제출 기록이 1건 이상 남아 있을 때 */
+    /* [v14.12] 표시 조건: 출력 전 원본이 있거나, 실제 제출 기록이 1건 이상 남아 있을 때 */
     if(!arr.length&&!(receiptsReady&&confirmedNames.length))return '';
     var missing=[], finished=false, signature='';
     if(receiptsReady){
@@ -25697,7 +25803,7 @@ async function removeCustomHoliday(date){
       if(existing)summary+='<div class="mt-1" style="font-size:13px">기존 제출 완료 '+existing+'명 포함 (2026년 12월 3일 전 입사)</div>';
       if(missing.length)summary+='<div class="mt-2 text-amber-800">신규 입사자 미제출 '+missing.length+'명: '+missing.map(escapeHtml).join(', ')+'</div>';
       if(noDate)summary+='<div class="mt-1" style="font-size:13px">입사일이 없는 '+noDate+'명은 미제출 판정에서 제외했습니다.</div>';
-      /* [v14.04] 마무리 상태(원본 0 · 미제출 0)에서만 닫기 버튼 노출 */
+      /* [v14.12] 마무리 상태(원본 0 · 미제출 0)에서만 닫기 버튼 노출 */
       finished=(arr.length===0&&missing.length===0);
       signature=JSON.stringify([confirmedNames.slice().sort(),missing.slice().sort()]);
     } else {
@@ -25705,9 +25811,9 @@ async function removeCustomHoliday(date){
     }
     agreementCardSignature=signature;
     var dismissed=!!(signature&&agreementCardDismiss&&agreementCardDismiss.signature===signature);
-    /* [v14.04] 닫힌 상태면 숨김 — 제출자·미제출자 명단이 바뀌면 서명이 달라져 자동으로 다시 표시 */
+    /* [v14.12] 닫힌 상태면 숨김 — 제출자·미제출자 명단이 바뀌면 서명이 달라져 자동으로 다시 표시 */
     if(finished&&(!agreementCardDismissReady||dismissed))return '';
-    /* [v14.04] 제출자별 행 + 행마다 출력 버튼 (헤더의 최신 제출본 출력 버튼 제거) */
+    /* [v14.12] 제출자별 행 + 행마다 출력 버튼 (헤더의 최신 제출본 출력 버튼 제거) */
     if(arr.length){
       var _list=_agrSorted(), _rows='';
       for(var _i=0;_i<_list.length;_i++){
