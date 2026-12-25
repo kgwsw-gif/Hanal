@@ -6,7 +6,7 @@
   📋 보안 강화 이력 (2026년 5월)
   
   [완료된 보안 작업]
-<!-- ✅ [v14.53] 현황 입사서약서 카드에 제출자(학과·이름) 표시 + 최신 제출본 1클릭 출력(다운로드·새 탭 열기·원본 자동 정리) 추가 */
+<!-- ✅ [v14.55] 현황 입사서약서 카드에 제출자(학과·이름) 표시 + 최신 제출본 1클릭 출력(다운로드·새 탭 열기·원본 자동 정리) 추가 */
   ✅ [v12.83] v12.82에서 _erPaint 교체 정규식이 인접 함수 19개를 함께 삭제한 문제 복구 — v12.81 기준 재빌드 후 중괄호 매칭으로 _erPaint만 교체
   ✅ [v12.82] 부가기능 카드(관계자·수리중)를 다른 카드와 동일 톤으로 — _erPaint 인라인 배경/테두리 제거 + 표준 열림 강조(#e2e8f0·#cbd5e1·좌측 3px) + 호실 칩 색 통일
   ✅ [v12.81] v12.80의 과대 적용 정정 — 버튼 색은 부가기능 2곳만 유지(제출·퇴사이력 원복), p-4 축소는 학생 화면과 클래스 공유라 원복
@@ -247,7 +247,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>화성캠 행복관 인원관리 v14.53</title>
+    <title>화성캠 행복관 인원관리 v14.55</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1015,7 +1015,7 @@ html body #adminSettingsTab#adminSettingsTab div.ops-hdr-open.ops-hdr-open[oncli
 }
 </style>
 <style id="v1410-dept-student-same">
-/* [v14.53] '학과'에서 정한 버튼 모양을 '교육생' 섹션에도 동일 적용 + '학과대표' 탭에도 ^ 표시
+/* [v14.55] '학과'에서 정한 버튼 모양을 '교육생' 섹션에도 동일 적용 + '학과대표' 탭에도 ^ 표시
    1) '학과'/'교육생' 헤더: 닫힘 #f8fafc / 펼침 #eff6ff·1.5px #a5b4fc·하단 3px #0ea5e9·모서리 16px, 펼침일 때 우상단 ✓ 배지, 화살표(^) 숨김
    2) 하위 탭(학과 관리·학과대표 / 등록·관리·정보수정·조회·보안): 선택 = 회청색 #e2e8f0·1px #cbd5e1·모서리 14px·좌측 검정 3px·^ 화살표(위) / 비선택 = ⌄ 화살표(아래), ✓ 배지 없음 */
 html body #adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-departments"],
@@ -1095,7 +1095,7 @@ html body #adminSettingsTab#adminSettingsTab #smtTabRow>button:not(.bg-primary-5
 }
 </style>
 <style id="v1411-top-hdr-height">
-/* [v14.53] 대분류 헤더 4개(운영관리 · 학과·교육생관리 · 슈퍼관리자 · 알림소리설정) 펼침 상태 세로길이만 조금 축소 (84px → 72px, 패딩 24px → 17px). 글씨 크기는 그대로 */
+/* [v14.55] 대분류 헤더 4개(운영관리 · 학과·교육생관리 · 슈퍼관리자 · 알림소리설정) 펼침 상태 세로길이만 조금 축소 (84px → 72px, 패딩 24px → 17px). 글씨 크기는 그대로 */
 html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-ops-hub"].ops-hdr-open.ops-hdr-open,
 html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-manage-root"].ops-hdr-open.ops-hdr-open,
 html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-super"].ops-hdr-open.ops-hdr-open,
@@ -1105,7 +1105,7 @@ html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick
 }
 </style>
 <style id="v1412-tab-heights">
-/* [v14.53] 세로길이 미세조정 — ① 운영관리 하위 탭(공지·규정·문서·운영·호실) 80px → 70px로 축소, ② '학과'·'교육생' 헤더 68px로 소폭 확대 (글씨 크기는 그대로) */
+/* [v14.55] 세로길이 미세조정 — ① 운영관리 하위 탭(공지·규정·문서·운영·호실) 80px → 70px로 축소, ② '학과'·'교육생' 헤더 68px로 소폭 확대 (글씨 크기는 그대로) */
 html body #adminSettingsTab#adminSettingsTab #sec-ops-hub > div:first-child > button,
 html body #adminSettingsTab#adminSettingsTab #sec-ops-hub button[onclick*="Tab"]{
   height:70px!important;
@@ -1121,7 +1121,7 @@ html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick
 }
 </style>
 <style id="v1415-log-stats-btn">
-/* [v14.53] 메인 화면 '근무일지' · '인원현황' 버튼 세로길이만 소폭 확대 (72px → 80px → 92px). 글씨 크기 16px → 18px + 아이콘 비례 확대 */
+/* [v14.55] 메인 화면 '근무일지' · '인원현황' 버튼 세로길이만 소폭 확대 (72px → 80px → 92px). 글씨 크기 16px → 18px + 아이콘 비례 확대 */
 html body button[onclick="generateWorkLogPrompt()"],
 html body button[onclick="generateStatusReportPrompt()"]{
   min-height:92px!important;
@@ -1137,7 +1137,7 @@ html body button[onclick="generateStatusReportPrompt()"] i{
 }
 </style>
 <style id="v1426-hdr-hover-underline">
-/* [v14.53] 대분류 헤더 5개(운영관리 · 학과 관리 · 교육생 관리 · 슈퍼관리자 · 알림소리설정) 호버 연출
+/* [v14.55] 대분류 헤더 5개(운영관리 · 학과 관리 · 교육생 관리 · 슈퍼관리자 · 알림소리설정) 호버 연출
    — 마우스 오버: 글씨 인디고(#4338ca) + 하늘색(#0ea5e9) 4px 밑줄이 왼쪽→오른쪽으로 0.5초에 걸쳐 자라남
    — 클릭해서 펼친 상태: 자라난 밑줄이 그대로 고정 유지 (다시 눌러 접으면 왼쪽으로 사라짐)
    ★ 되돌리기: 이 스타일 블록만 지우면 원래 상태로 바로 돌아갑니다. */
@@ -1199,7 +1199,7 @@ html body #adminSettingsTab div.select-none[onclick*="sec-sound"]:hover .hdr-ul:
 }
 </style>
 <style id="v1423-deptcard-hover">
-/* [v14.53] 학과별 총원 현황 — 학과 행에 마우스를 올리면 그 카드 바탕을 연한 하늘색(#eff6ff)으로
+/* [v14.55] 학과별 총원 현황 — 학과 행에 마우스를 올리면 그 카드 바탕을 연한 하늘색(#eff6ff)으로
    ★ 되돌리기: 이 스타일 블록만 지우면 원래(흰색) 상태로 돌아갑니다. */
 @media (hover:hover){
   div.bg-white:has(> div.select-none[onclick*="toggleDeptCard("]){
@@ -1211,7 +1211,7 @@ html body #adminSettingsTab div.select-none[onclick*="sec-sound"]:hover .hdr-ul:
 }
 </style>
 <style id="v1424-alldept-btn-hover">
-/* [v14.53] 학과별 총원 현황 — '전체 펼치기' · '전체 접기' 버튼에 마우스를 올리면 색이 바뀜 (회색 → 연한 하늘색 배경 + 진한 파랑 글씨)
+/* [v14.55] 학과별 총원 현황 — '전체 펼치기' · '전체 접기' 버튼에 마우스를 올리면 색이 바뀜 (회색 → 연한 하늘색 배경 + 진한 파랑 글씨)
    ★ 되돌리기: 이 스타일 블록만 지우면 원래(회색) 상태로 돌아갑니다. */
 @media (hover:hover){
   button[onclick="toggleAllDeptCards(true)"],
@@ -1226,7 +1226,7 @@ html body #adminSettingsTab div.select-none[onclick*="sec-sound"]:hover .hdr-ul:
 }
 </style>
 <style id="v1426-dept-students-top">
-/* [v14.53] '학과 관리' · '교육생 관리' 새 대분류 헤더를 다른 대분류 헤더(운영관리 등)와 같은 높이·여백으로 (68px → 72px, 상하 패딩 17px) */
+/* [v14.55] '학과 관리' · '교육생 관리' 새 대분류 헤더를 다른 대분류 헤더(운영관리 등)와 같은 높이·여백으로 (68px → 72px, 상하 패딩 17px) */
 html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-departments"],
 html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-students"],
 html body #adminSettingsTab#adminSettingsTab div.select-none.select-none[onclick*="sec-departments"]:has(+ div:not([style*="none"])),
@@ -1243,10 +1243,10 @@ html body #adminSettingsTab:has(#sec-students:not([style*="none"])) div.select-n
 }
 </style>
 <style id="v1427-chevron-height-unify">
-/* [v14.53] 대분류 헤더 5개 통일
+/* [v14.55] 대분류 헤더 5개 통일
    ① '학과 관리' · '교육생 관리' 헤더의 ✓ 배지 제거 → 다른 대분류처럼 셰브론(⌄/⌃) 표시
    ② 5개 대분류 헤더의 세로길이를 '학과 관리'(72px) 기준으로 통일 — 운영관리 · 슈퍼관리자 · 알림소리설정도 72px
-   ★ 되돌리기: 이 스타일 블록만 지우면 v14.53 상태로 돌아갑니다. */
+   ★ 되돌리기: 이 스타일 블록만 지우면 v14.55 상태로 돌아갑니다. */
 /* ① ✓ 배지 끄기 */
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-departments"]::after,
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-students"]::after{
@@ -1275,7 +1275,7 @@ html body #adminSettingsTab#adminSettingsTab#adminSettingsTab div.select-none[on
 }
 </style>
 <style id="v1428-tab-badge">
-/* [v14.53] '학과 관리'·'교육생 관리' 안의 카드형 탭(학과 편집·학과대표 / 등록·관리·정보수정·조회·보안)을 선택하면 우상단에 ✓ 배지 표시
+/* [v14.55] '학과 관리'·'교육생 관리' 안의 카드형 탭(학과 편집·학과대표 / 등록·관리·정보수정·조회·보안)을 선택하면 우상단에 ✓ 배지 표시
    — v14.26에서 꺼졌던 배지를 되살림. ★ 되돌리기: 이 스타일 블록만 지우면 원래대로 돌아갑니다. */
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab button[onclick*="deptManageTab"].bg-primary-50::after,
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #smtTabRow>button.bg-primary-50::after{
@@ -1294,7 +1294,7 @@ html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #smtTabRow>button.
 }
 </style>
 <style id="v1429-no-tab-chevron">
-/* [v14.53] '학과 관리'·'교육생 관리' 안 카드형 탭(학과 편집·학과대표 / 등록·관리·정보수정·조회·보안)의 ^/⌄ 셰브론 제거
+/* [v14.55] '학과 관리'·'교육생 관리' 안 카드형 탭(학과 편집·학과대표 / 등록·관리·정보수정·조회·보안)의 ^/⌄ 셰브론 제거
    — 선택 표시는 ✓ 배지만 사용. ★ 되돌리기: 이 스타일 블록만 지우면 원래대로 돌아갑니다. */
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab button[onclick*="deptManageTab"]::before,
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #smtTabRow>button::before{
@@ -1303,7 +1303,7 @@ html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #smtTabRow>button:
 }
 </style>
 <style id="v1430-ops-tab-colors">
-/* [v14.53] 운영관리 탭 버튼(공지 · 규정·문서 · 운영·호실)을 '학과 관리' 탭 버튼과 같은 색으로 통일
+/* [v14.55] 운영관리 탭 버튼(공지 · 규정·문서 · 운영·호실)을 '학과 관리' 탭 버튼과 같은 색으로 통일
    — 비선택: 바탕 #f1f5f9 · 테두리 #cbd5e1 · 아이콘 #94a3b8
    — 선택:   바탕 #e2e8f0 · 1px #cbd5e1 · 모서리 14px · 좌측 검정 3px · 아이콘 #4f46e5
    ★ 되돌리기: 이 스타일 블록만 지우면 원래(흰 바탕 + 하늘색 아이콘)로 돌아갑니다. */
@@ -1325,9 +1325,9 @@ html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #sec-ops-hub butto
   color:#4f46e5!important;
 }
 </style>
-<!-- v14.53: [v14.53] 대분류 아코디언 — 운영관리·학과 관리·교육생 관리·슈퍼관리자·알림소리설정 중 하나를 열면 나머지는 자동 닫힘 (toggleManageSection 안) -->
+<!-- v14.55: [v14.55] 대분류 아코디언 — 운영관리·학과 관리·교육생 관리·슈퍼관리자·알림소리설정 중 하나를 열면 나머지는 자동 닫힘 (toggleManageSection 안) -->
 <style id="v1432-fast-open">
-/* [v14.53] '학과 관리'·'교육생 관리' 펼침 시 딜레이 완화
+/* [v14.55] '학과 관리'·'교육생 관리' 펼침 시 딜레이 완화
    — 두 섹션은 안에 카드가 많아 펼칠 때 레이아웃 계산이 페이지 전체로 번짐 → 섹션 안쪽으로 격리(contain)해서 바깥 재계산을 막음
    — 클릭 직후 돌던 헤더 높이 동기화(_opsHeaderHeight)는 유휴 시간(requestIdleCallback)으로 미룸
    ★ 되돌리기: 이 스타일 블록만 지우면 원래대로 돌아갑니다. */
@@ -1336,7 +1336,7 @@ html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #sec-ops-hub butto
 }
 </style>
 <style id="v1433-outer-border-sky">
-/* [v14.53] 대분류 5개 카드의 바깥(겹) 박스 테두리를 옅은 하늘색(#bae6fd, sky-200)으로
+/* [v14.55] 대분류 5개 카드의 바깥(겹) 박스 테두리를 옅은 하늘색(#bae6fd, sky-200)으로
    — 헤더 호버·펼침 밑줄(#0ea5e9)과 같은 계열이라 "활성" 표시가 한 색으로 통일됨
    ★ 되돌리기: 이 스타일 블록만 지우면 원래 회색 테두리로 돌아갑니다. */
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab div.bg-surface-50.rounded-2xl.border.border-surface-200:has(> div.select-none[onclick*="sec-ops-hub"]),
@@ -1349,7 +1349,7 @@ html body #adminSettingsTab#adminSettingsTab#adminSettingsTab div.bg-surface-50.
 }
 </style>
 <style id="v1435-deptcard-border-sky">
-/* [v14.53] 학과별 총원 현황의 학과 카드에도 대분류 카드와 같은 하늘색 테두리 적용 (1.5px #bae6fd)
+/* [v14.55] 학과별 총원 현황의 학과 카드에도 대분류 카드와 같은 하늘색 테두리 적용 (1.5px #bae6fd)
    ★ 되돌리기: 이 스타일 블록만 지우면 원래 회색 테두리로 돌아갑니다. */
 html body div.bg-white:has(> div.select-none[onclick*="toggleDeptCard("]){
   border-color:#bae6fd!important;
@@ -1357,7 +1357,7 @@ html body div.bg-white:has(> div.select-none[onclick*="toggleDeptCard("]){
 }
 </style>
 <style id="v1439-top-card-padding">
-/* [v14.53] 대분류 카드(2겹 박스의 바깥 박스) 크기 축소 — 안쪽 여백 24px → 12px 14px
+/* [v14.55] 대분류 카드(2겹 박스의 바깥 박스) 크기 축소 — 안쪽 여백 24px → 12px 14px
    안쪽 흰 헤더와의 간격만 줄어들고 헤더 자체 크기·글씨는 그대로입니다.
    ★ 되돌리기: 이 스타일 블록만 지우면 원래(p-6) 크기로 돌아갑니다. */
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab div.bg-surface-50.rounded-2xl.border.border-surface-200:has(> div.select-none[onclick*="sec-ops-hub"]),
@@ -1369,21 +1369,21 @@ html body #adminSettingsTab#adminSettingsTab#adminSettingsTab div.bg-surface-50.
 }
 </style>
 <style id="v1440-super-hdr-margin">
-/* [v14.53] 슈퍼관리자 카드만 헤더에 붙어 있던 아래 여백(mb-5, 20px)을 제거 — 다른 대분류 카드와 같은 모양·높이로
+/* [v14.55] 슈퍼관리자 카드만 헤더에 붙어 있던 아래 여백(mb-5, 20px)을 제거 — 다른 대분류 카드와 같은 모양·높이로
    ★ 되돌리기: 이 스타일 블록만 지우면 원래대로 돌아갑니다. */
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab div.select-none[onclick*="sec-super"]{
   margin-bottom:0!important;
 }
 </style>
 <style id="v1441-super-panel-gap">
-/* [v14.53] 슈퍼관리자 펼침 시 헤더와 아래 버튼 사이 간격 — 다른 대분류(학과 관리·교육생 관리 = mt-4 16px)와 동일하게
+/* [v14.55] 슈퍼관리자 펼침 시 헤더와 아래 버튼 사이 간격 — 다른 대분류(학과 관리·교육생 관리 = mt-4 16px)와 동일하게
    ★ 되돌리기: 이 스타일 블록만 지우면 원래(간격 없음)로 돌아갑니다. */
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #sec-super{
   margin-top:16px!important;
 }
 </style>
 <style id="v1449-tab-label-size">
-/* [v14.53] 2단계 탭 글씨를 3단계(16~18px)보다 한 단계 위로 — 17px / 800굵기, 색 강화, 모바일 15px
+/* [v14.55] 2단계 탭 글씨를 3단계(16~18px)보다 한 단계 위로 — 17px / 800굵기, 색 강화, 모바일 15px
    대상: 운영관리(공지·규정·문서·운영·호실) / 학과 관리(학과 편집·학과대표) / 교육생 관리(등록·관리·정보수정·조회·보안)
    ★ 되돌리기: 이 스타일 블록만 지우면 원래(16px / 모바일 13px)로 돌아갑니다. */
 html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #smtTabRow>button .text-base,
@@ -2708,7 +2708,7 @@ function parseAssignData(rows){
             birthYear = fullYear;
           }
         }
-        /* [v14.53] 주민등록번호 형식(예: 851106-1*******)도 출생일로 인식 — 앞 6자리 YYMMDD 사용 */
+        /* [v14.55] 주민등록번호 형식(예: 851106-1*******)도 출생일로 인식 — 앞 6자리 YYMMDD 사용 */
         if(!birthDate){
           var m5 = bStr.match(/^(\d{2})(\d{2})(\d{2})(?:\s*[-–]\s*([0-9*]+))?$/);
           if(m5){
@@ -3688,7 +3688,7 @@ async function saveAssignmentToDB(options){
   return docRef.id;
 }
 
-/* ===== [v14.53] 자동배정 DB 저장 후 학생 계정 반영 (호실 + 계정 자동 생성) ===== */
+/* ===== [v14.55] 자동배정 DB 저장 후 학생 계정 반영 (호실 + 계정 자동 생성) ===== */
 async function applyAssignmentsToStudents(){
   var R = window._assignResult;
   if(!R || !R.assignments) return null;
@@ -3931,7 +3931,7 @@ async function handleSaveAssignmentToDB(){
   try {
     var docId = await saveAssignmentToDB({ label: label.trim() });
     
-    /* [v14.53] 저장 직후 학생 계정에도 반영 — roomNumbers.room + 미등록 학생 계정 자동 생성(임시비번 1111) */
+    /* [v14.55] 저장 직후 학생 계정에도 반영 — roomNumbers.room + 미등록 학생 계정 자동 생성(임시비번 1111) */
     var applyRes = null;
     try{ applyRes = await applyAssignmentsToStudents(); }catch(e){ console.warn('[자동배정 반영] 실패:', e); }
     
@@ -4691,7 +4691,7 @@ function getFloorOrderFrom(startFloor, gender){
 
 // ============ 배정 결과 표시 ============
 function showAssignResult(result){
-  window._assignResult = result;   /* [v14.53] 수동 조정 후 재렌더/저장까지 같은 객체를 쓰도록 보장 */
+  window._assignResult = result;   /* [v14.55] 수동 조정 후 재렌더/저장까지 같은 객체를 쓰도록 보장 */
   var assignments = result.assignments;
   var unassigned = result.unassigned;
   var warnings = result.warnings;
@@ -4706,7 +4706,7 @@ function showAssignResult(result){
   
   assignments.forEach(function(a){
     totalAssigned += a.students.length;
-    /* [v14.53] type 문자열('double'/'single')은 실제 저장값('2인실'·'1인실(요청)'·'1인실(홀수)')과 달라 통계가 틀렸음 → 인원수 기준으로 수정 */
+    /* [v14.55] type 문자열('double'/'single')은 실제 저장값('2인실'·'1인실(요청)'·'1인실(홀수)')과 달라 통계가 틀렸음 → 인원수 기준으로 수정 */
     var _cnt = a.students ? a.students.length : 0;
     var _tp = String(a.type || '');
     if(_cnt >= 2 || _tp.indexOf('2인실') === 0) doubleRooms++;
@@ -4756,7 +4756,7 @@ function showAssignResult(result){
 
   // 1인실 세부 안내
   if(singleRooms > 0){
-    /* [v14.53] 1인실 성별 분해 (여/남) */
+    /* [v14.55] 1인실 성별 분해 (여/남) */
     var _singleF = 0, _singleM = 0;
     assignments.forEach(function(a){
       if(a.students && a.students.length === 1){
@@ -4768,16 +4768,16 @@ function showAssignResult(result){
     h += '<br>👤 성별 분해: <b>여 '+_singleF+'실 + 남 '+_singleM+'실</b>';
     h += '</div>';
   }
-  /* [v14.53] 잔여호실 (전체 사용 가능 호실 − 이번 배정에서 쓴 호실) */
+  /* [v14.55] 잔여호실 (전체 사용 가능 호실 − 이번 배정에서 쓴 호실) */
   var _availAll = (function(){ var av = getAvailableRooms() || {}; return (av.female || []).concat(av.male || []).map(Number); })();
   var _usedRoomMap = {};
   assignments.forEach(function(a){ _usedRoomMap[Number(a.room)] = true; });
-  _availAll.sort(function(a,b){ return a - b; }); /* [v14.53] 호실번호 오름차순 */
+  _availAll.sort(function(a,b){ return a - b; }); /* [v14.55] 호실번호 오름차순 */
   var _remainTotal = 0, _remainByFloor = {}, _remainRoomsByFloor = {};
   _availAll.forEach(function(r){ if(!_usedRoomMap[r]){ _remainTotal++; var _ff = getFloor(r); _remainByFloor[_ff] = (_remainByFloor[_ff] || 0) + 1; (_remainRoomsByFloor[_ff] = _remainRoomsByFloor[_ff] || []).push(r); } });
   h += '<div class="mb-3 p-2 bg-success-50 rounded-lg text-xs text-success-700">';
   h += '🏠 잔여호실 <b>'+_remainTotal+'실</b> <span class="text-success-600">(1층 '+(_remainByFloor[1]||0)+'실 · 2층 '+(_remainByFloor[2]||0)+'실 · 3층 '+(_remainByFloor[3]||0)+'실 · 4층 '+(_remainByFloor[4]||0)+'실)</span>';
-  /* [v14.53] 잔여 호실번호를 층별로 나열 */
+  /* [v14.55] 잔여 호실번호를 층별로 나열 */
   if(_remainTotal > 0){
     h += '<div class="mt-1 pt-1 border-t border-success-200 space-y-0.5">';
     [1,2,3,4].forEach(function(f){
@@ -4825,7 +4825,7 @@ function showAssignResult(result){
     
     h += '<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 mb-4">';
      floorAssigns.forEach(function(a){
-      var isSingle = ((a.students ? a.students.length : 0) === 1); /* [v14.53] type 문자열 대신 인원수 기준 */
+      var isSingle = ((a.students ? a.students.length : 0) === 1); /* [v14.55] type 문자열 대신 인원수 기준 */
       
       var isSmokingMismatch = a.smokingMismatch === true;
       var isCrossDept = a.crossDept === true;
@@ -4905,7 +4905,7 @@ function showAssignResult(result){
   openAssignResultModal(h);
 }
 
-/* ===== [v14.53] 배정 결과 엑셀 저장 / 인쇄 (DB 저장 없이도 동작) ===== */
+/* ===== [v14.55] 배정 결과 엑셀 저장 / 인쇄 (DB 저장 없이도 동작) ===== */
 function _assignSummaryForExport(){
   var R = window._assignResult || {};
   var A = R.assignments || [];
@@ -4923,7 +4923,7 @@ function _assignSummaryForExport(){
       else if(a.reason === 'manual' || t.indexOf('수동') >= 0) man++;
     }
   });
-  /* [v14.53] 성별 분해·잔여호실도 함께 계산 */
+  /* [v14.55] 성별 분해·잔여호실도 함께 계산 */
   var singleF = 0, singleM = 0;
   A.forEach(function(a){
     if(a.students && a.students.length === 1){
@@ -5128,7 +5128,7 @@ function printAssignResult(){
   w.document.open(); w.document.write(H.join('')); w.document.close(); w.focus();
 }
 
-/* ===== [v14.53] 배정 결과 창에서 학생 호실 직접 변경 (수동 조정) ===== */
+/* ===== [v14.55] 배정 결과 창에서 학생 호실 직접 변경 (수동 조정) ===== */
 function showManualEditHelp(){
   alert('호실을 바꾸고 싶은 학생 이름 옆의 ⇄ 버튼을 누르세요.\n\n- 빈 방을 고르면 그 방으로 이동합니다\n- 1명이 있는 방을 고르면 그 방의 두 번째 학생이 됩니다\n- 2명이 찬 방을 고르면 그 방의 첫 번째 학생과 서로 맞교환됩니다\n\n바꾼 결과는 창에 바로 반영되고, DB 저장 버튼을 누르면 그대로 저장됩니다.');
 }
@@ -5327,6 +5327,7 @@ function _closeOtherSubmitCards(keep){
     try{
         if(keep!==0){window._submitRankOpen=false;}
         if(keep!==1){window._agreementSubmitOpen=false;}
+        if(keep!==3){window._autoAssignOpen=false;}   /* [v14.55] 호실 자동 배정 카드도 상호 배타 (3=자동배정) */
         if(keep!==2){
             window._resignHistoryOpen=false;
             manageSectionState['sec-resign-history']=false;
@@ -5372,7 +5373,7 @@ function _resetOpsHubCards(){
     window._agreementSubmitOpen=false;
     window._penaltyAdminOpen=false;
     window._erOpen=null;
-    window._autoAssignOpen=false;   /* [v14.53] 호실 자동 배정 카드도 닫힌 상태로 초기화 */
+    window._autoAssignOpen=false;   /* [v14.55] 호실 자동 배정 카드도 닫힌 상태로 초기화 */
     /* 3) 재렌더에도 유지되도록 window._opsCollapsed 로 표시(첫 클릭에 해제) */
 }
 document.addEventListener('click',function(ev){
@@ -5423,7 +5424,7 @@ function toggleManageSection(id){
                 if(_ic) _ic.className=_ic.className.replace('fa-chevron-up','fa-chevron-down');
             }
         }catch(e){}
-        /* [v14.53] 대분류 5개(운영관리 · 학과 관리 · 교육생 관리 · 슈퍼관리자 · 알림소리설정)는 한 번에 하나만 열림 */
+        /* [v14.55] 대분류 5개(운영관리 · 학과 관리 · 교육생 관리 · 슈퍼관리자 · 알림소리설정)는 한 번에 하나만 열림 */
         try{
             var _topLv=['sec-ops-hub','sec-departments','sec-students','sec-super','sec-sound'];
             if(_topLv.indexOf(id)>=0){
@@ -5865,7 +5866,7 @@ function toggleHistorySection(){window._historyOpen=!window._historyOpen;var el=
 function togglePeriodSection(){window._periodOpen=!window._periodOpen;var el=document.getElementById('periodBody');if(el)el.style.display=window._periodOpen?'block':'none';var ch=document.getElementById('periodChev');if(ch)ch.className='fas '+(window._periodOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400'}
 var currentDate=getCurrentDate(),submissions=[],outings=[],outingHistory=[],resignRequests=[],deletionLogs=[],announcement='',adminTab='status',loginLogs=[],quickSubmitMode=null,adminBatchMode=null;
 
-window._accSolo=function(keep,ids){try{(ids||[]).forEach(function(id){if(id===keep)return;try{manageSectionState[id]=false;}catch(e){}if((id==='sec-staff-room'||id==='sec-repair-room')&&window._erOpen===id){try{window._erOpen=null;}catch(e){}}var el=document.getElementById(id);if(el)el.style.setProperty('display','none','important');var ic=document.getElementById('secIcon-'+id);if(ic)ic.className=ic.className.replace('fa-chevron-up','fa-chevron-down');});}catch(e){}};
+window._accSolo=function(keep,ids){try{window._submitRankOpen=false;}catch(e){}try{(ids||[]).forEach(function(id){if(id===keep)return;try{manageSectionState[id]=false;}catch(e){}if((id==='sec-staff-room'||id==='sec-repair-room')&&window._erOpen===id){try{window._erOpen=null;}catch(e){}}var el=document.getElementById(id);if(el)el.style.setProperty('display','none','important');var ic=document.getElementById('secIcon-'+id);if(ic)ic.className=ic.className.replace('fa-chevron-up','fa-chevron-down');});}catch(e){}};
 var manageSectionState = {'sec-students':false,'sec-departments':false};
 var renderTimeout=null;
 var _renderCount=0;
@@ -11501,7 +11502,7 @@ function renderAdminSettings(){
 
     +'</div></div>';
 
-    // -- 교육생 관리 섹션 (별도 대분류 카드, v14.53 분리) --
+    // -- 교육생 관리 섹션 (별도 대분류 카드, v14.55 분리) --
     manageSection += '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5">'
     +'<div class="flex items-center justify-between cursor-pointer select-none'+(_si('sec-students',false)==='fa-chevron-up'?' ops-hdr-open':'')+'" onclick="toggleManageSection(\'sec-students\')">'
     +'<h2 class="text-xl font-bold text-gray-800"><i class="fas fa-user-graduate text-teal-600"></i> <span class="hdr-ul">교육생 관리</span></h2>'
@@ -11595,7 +11596,7 @@ function renderAdminSettings(){
     // 교육생 섹션 닫기 (퇴사 이력 카드는 교육생 패널 안, 탭 아래)
     // [v13.72] 퇴사 이력 카드는 등록·관리 패널 안에서 렌더 (중복 append 제거)
     manageSection += '</div></div>';
-    // 관리 카드 닫기 (교육생 관리 카드 + sec-manage-root 래퍼) — v14.53: 대분류 분리로 카드가 하나 줄어듦
+    // 관리 카드 닫기 (교육생 관리 카드 + sec-manage-root 래퍼) — v14.55: 대분류 분리로 카드가 하나 줄어듦
     manageSection += '</div>';
 
     // ===== 슈퍼관리자 전용 섹션들 =====
@@ -11691,7 +11692,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
       +     '<div class="flex gap-2"><input type="text" id="newRepairRoom" placeholder="호실번호 (예: 301)" class="flex-1 px-3 py-2 border-2 border-surface-200 rounded-lg text-sm" style="font-size:16px"><button onclick="addRepairRoom()" class="px-4 py-3 bg-[#dbe7ff] border-2 border-[#c7d2fe] text-[#4338ca] rounded-xl font-bold text-sm btn-press">추가</button></div>'
       +     '</div></div>'
       +     '</div></div>'
-      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v14.53</div>'
+      +     '<div class="text-center text-[10px] text-gray-300 mt-1">UI 빌드 v14.55</div>'
       +   renderCustomHolidayAdmin()+renderAgreementSubmitAdmin()+renderAutoAssignAdmin()+'</div>'
       +   '<div class="acc-panel" style="display:'+(_opTab==='rule'?'block':'none')+'">'
 +     '<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">'
@@ -14121,7 +14122,7 @@ function removeRepairRoom(room){if(!room){return}
 function renderSubmitRankingAdmin(){
 var h='';
 h+='<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">';
-h+='<div class="flex items-center justify-between cursor-pointer select-none" onclick="window._penaltyAdminOpen=false;window._submitRankOpen=!window._submitRankOpen;if(window._submitRankOpen)_closeOtherSubmitCards(0);render()">';
+h+='<div class="flex items-center justify-between cursor-pointer select-none" onclick="window._penaltyAdminOpen=false;if(window._accSolo)window._accSolo(\'\',[\'sec-staff-room\',\'sec-repair-room\',\'sec-custom-holiday\']);window._submitRankOpen=!window._submitRankOpen;if(window._submitRankOpen)_closeOtherSubmitCards(0);render()">';
 h+='<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">1</span><i class="fas fa-clipboard-check text-indigo-600"></i> 인원보고 제출</h2>';
 h+='<i class="fas '+(window._submitRankOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i>';
 h+='</div>';
@@ -14147,7 +14148,7 @@ return h;
 function renderAutoAssignAdmin(){
 var h='';
 h+='<div class="bg-surface-50 rounded-2xl border border-surface-200 p-6 mb-5 animate-fade-up">';
-h+='<div class="flex items-center justify-between cursor-pointer select-none" onclick="if(window._accSolo)window._accSolo(\'\',[\'sec-staff-room\',\'sec-repair-room\',\'sec-custom-holiday\']);window._agreementSubmitOpen=false;window._autoAssignOpen=!window._autoAssignOpen;render()">';
+h+='<div class="flex items-center justify-between cursor-pointer select-none" onclick="if(window._accSolo)window._accSolo(\'\',[\'sec-staff-room\',\'sec-repair-room\',\'sec-custom-holiday\']);window._agreementSubmitOpen=false;window._autoAssignOpen=!window._autoAssignOpen;if(window._autoAssignOpen&&window._closeOtherSubmitCards)window._closeOtherSubmitCards(3);render()">';
 h+='<h2 class="text-lg font-bold text-gray-800"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9999px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;margin-right:6px;">6</span><i class="fas fa-magic text-indigo-600"></i> 호실 자동 배정</h2>';
 h+='<i class="fas '+(window._autoAssignOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-400"></i>';
 h+='</div>';
@@ -19424,7 +19425,7 @@ function renderAdminChatEdit(threadId) {
 </script>
 <script>
 // ==================== Phase 3-A: 서약서 관리 패널 ====================
-/* [v14.53] 서약서 제출일시 공용 헬퍼 (표시는 KST 'YYYY-MM-DD HH:MM') · 학과 역추적 */
+/* [v14.55] 서약서 제출일시 공용 헬퍼 (표시는 KST 'YYYY-MM-DD HH:MM') · 학과 역추적 */
 window._agrTs = function(v){ if(!v) return 0; if(typeof v==='number') return v; if(v.seconds!==undefined) return v.seconds*1000; if(typeof v.toMillis==='function') return v.toMillis(); var t=Date.parse(v); return isNaN(t)?0:t; };
 window._agrFmt = function(v){ var ms=window._agrTs(v); if(!ms) return ''; var k=new Date(ms+9*3600*1000); function p(n){ return (n<10?'0':'')+n; } return k.getUTCFullYear()+'-'+p(k.getUTCMonth()+1)+'-'+p(k.getUTCDate())+' '+p(k.getUTCHours())+':'+p(k.getUTCMinutes()); };
 window._agrDeptOf = function(nm){ var r=''; if(!nm) return r; try{ if(typeof departments!=='undefined' && departments){ if(Array.isArray(departments)){ departments.forEach(function(d){ if(!r && typeof students!=='undefined' && (students[d]||[]).indexOf(nm)!==-1) r=d; }); } else { Object.keys(departments).forEach(function(d){ if(!r && Array.isArray(departments[d]) && departments[d].indexOf(nm)!==-1) r=d; }); } } }catch(e){} return r; };
@@ -19526,7 +19527,7 @@ window.loadAgreementList = async function() {
       }
     }
     
-    /* [v14.53] 출력 완료(원본 정리) 기록도 함께 조회 — agreementCompleted */
+    /* [v14.55] 출력 완료(원본 정리) 기록도 함께 조회 — agreementCompleted */
     try {
       const doneSnap = await db.collection('agreementCompleted').get();
       const _formNames = new Set(list.map(function(x){ return x.name || ''; }));
@@ -24806,14 +24807,14 @@ JVBERi0xLjQKJaqrrK0KMTAgMCBvYmoKPDwgL1R5cGUgL1BhZ2UKL1BhcmVudCAxIDAgUgovTWVkaWFC
         showToast('저장한 PDF를 확인했고 서버 원본을 삭제했습니다. 퇴사 승인 이력은 유지됩니다.','success');
         return;
       }
-      /* [v14.53] 목록 새로고침 전에도 '출력 완료' 상태로 남겨 둔다 */
+      /* [v14.55] 목록 새로고침 전에도 '출력 완료' 상태로 남겨 둔다 */
       if(window._agreementListCache)window._agreementListCache=window._agreementListCache.map(function(a){return a.id===data.id?Object.assign({},a,{id:'done:'+a.id,_archived:true,submittedAt:data.submittedAt||a.submittedAt||new Date().toISOString(),submittedDate:a.submittedDate||(window._agrFmt?window._agrFmt(data.submittedAt).slice(0,10):'')}):a;});
       if(typeof window.renderAgreementList==='function')window.renderAgreementList();
       if(typeof debouncedRender==='function')debouncedRender();
       showToast('저장한 PDF를 확인했고 서버 원본을 삭제했습니다. 제출 확인 기록은 유지됩니다.','success');
     };
     document.body.appendChild(dialog);
-    /* [v14.53] 1클릭 출력 모드: 다운로드 링크 클릭 → 새 탭에서 PDF 열기 → 원본 자동 정리 */
+    /* [v14.55] 1클릭 출력 모드: 다운로드 링크 클릭 → 새 탭에서 PDF 열기 → 원본 자동 정리 */
     if(window._pledgeOneClick){
       window._pledgeOneClick=false;
       try{
@@ -26450,7 +26451,7 @@ async function removeCustomHoliday(date){
 
   var agreementStatusUser=null, agreementStatusUnsubs=[], agreementStatusEpoch=0;
   var agreementSources={forms:null,receipts:null}, agreementStatusError=false;
-  /* [v14.53] 카드 닫힘 상태: settings/agreementCardDismiss {signature, dismissedAt, dismissedBy} — 관리자·기기 공유 */
+  /* [v14.55] 카드 닫힘 상태: settings/agreementCardDismiss {signature, dismissedAt, dismissedBy} — 관리자·기기 공유 */
   var agreementCardDismiss=null, agreementCardDismissReady=false, agreementCardDismissUnsub=null, agreementCardDismissEpoch=0, agreementCardSignature='';
   window.stopAgreementStatus=function(){
     agreementStatusEpoch++;
@@ -26466,7 +26467,7 @@ async function removeCustomHoliday(date){
     if(!isAdminLoggedIn||isGuestLoggedIn||!user||user.isAnonymous||agreementStatusUser===user.uid)return;
     window.stopAgreementStatus();agreementStatusUser=user.uid;
     var epoch=agreementStatusEpoch;
-    /* [v14.53] 카드 닫힘 상태 구독 */
+    /* [v14.55] 카드 닫힘 상태 구독 */
     var dismissEpoch=++agreementCardDismissEpoch;
     try{
       agreementCardDismissUnsub=db.collection('settings').doc('agreementCardDismiss').onSnapshot(function(doc){
@@ -26513,7 +26514,7 @@ async function removeCustomHoliday(date){
     if(!day)return 'unknown';
     return day<agreementNewAdmissionDay?'existing':'new';
   }
-  /* [v14.53] 제출자별 출력: 행별 출력 버튼 → 학생 확인창 → PDF 생성 → 다운로드 → 새 탭 → 서버 원본 자동 정리 */
+  /* [v14.55] 제출자별 출력: 행별 출력 버튼 → 학생 확인창 → PDF 생성 → 다운로드 → 새 탭 → 서버 원본 자동 정리 */
   function _agrSorted(){
     var arr=agreementSources.forms||[];
     return arr.slice().sort(function(a,b){return window._agrTs(b.submittedAt)-window._agrTs(a.submittedAt);});
@@ -26559,7 +26560,7 @@ async function removeCustomHoliday(date){
     ov.addEventListener('click',function(e){if(e.target===ov)window.closeAgreementPrintConfirm();});
     document.body.appendChild(ov);
   };
-  /* [v14.53] 마무리된 서약서 카드 닫기 — 닫은 시점의 제출자·미제출자 명단 서명을 settings에 저장 */
+  /* [v14.55] 마무리된 서약서 카드 닫기 — 닫은 시점의 제출자·미제출자 명단 서명을 settings에 저장 */
   window.dismissAgreementCard=async function(){
     var sig=agreementCardSignature;
     if(!sig||(agreementSources.forms||[]).length){showToast('지금은 서약서 카드를 닫을 수 없습니다.','warning');return;}
@@ -26579,7 +26580,7 @@ async function removeCustomHoliday(date){
     var receiptsReady=!!receipts&&!agreementStatusError;
     var confirmedNames=[];
     if(receiptsReady)receipts.filter(isConfirmedAgreementReceipt).forEach(function(a){confirmedNames.push(a.name);});
-    /* [v14.53] 표시 조건: 출력 전 원본이 있거나, 실제 제출 기록이 1건 이상 남아 있을 때 */
+    /* [v14.55] 표시 조건: 출력 전 원본이 있거나, 실제 제출 기록이 1건 이상 남아 있을 때 */
     if(!arr.length&&!(receiptsReady&&confirmedNames.length))return '';
     var missing=[], finished=false, signature='';
     if(receiptsReady){
@@ -26600,7 +26601,7 @@ async function removeCustomHoliday(date){
       if(existing)summary+='<div class="mt-1" style="font-size:13px">기존 제출 완료 '+existing+'명 포함 (2026년 12월 3일 전 입사)</div>';
       if(missing.length)summary+='<div class="mt-2 text-amber-800">신규 입사자 미제출 '+missing.length+'명: '+missing.map(escapeHtml).join(', ')+'</div>';
       if(noDate)summary+='<div class="mt-1" style="font-size:13px">입사일이 없는 '+noDate+'명은 미제출 판정에서 제외했습니다.</div>';
-      /* [v14.53] 마무리 상태(원본 0 · 미제출 0)에서만 닫기 버튼 노출 */
+      /* [v14.55] 마무리 상태(원본 0 · 미제출 0)에서만 닫기 버튼 노출 */
       finished=(arr.length===0&&missing.length===0);
       signature=JSON.stringify([confirmedNames.slice().sort(),missing.slice().sort()]);
     } else {
@@ -26608,9 +26609,9 @@ async function removeCustomHoliday(date){
     }
     agreementCardSignature=signature;
     var dismissed=!!(signature&&agreementCardDismiss&&agreementCardDismiss.signature===signature);
-    /* [v14.53] 닫힌 상태면 숨김 — 제출자·미제출자 명단이 바뀌면 서명이 달라져 자동으로 다시 표시 */
+    /* [v14.55] 닫힌 상태면 숨김 — 제출자·미제출자 명단이 바뀌면 서명이 달라져 자동으로 다시 표시 */
     if(finished&&(!agreementCardDismissReady||dismissed))return '';
-    /* [v14.53] 제출자별 행 + 행마다 출력 버튼 (헤더의 최신 제출본 출력 버튼 제거) */
+    /* [v14.55] 제출자별 행 + 행마다 출력 버튼 (헤더의 최신 제출본 출력 버튼 제거) */
     if(arr.length){
       var _list=_agrSorted(), _rows='';
       for(var _i=0;_i<_list.length;_i++){
