@@ -1,3 +1,4 @@
+<!-- ✅ [v16.80] 토스트 색상: success(도장님 환영합니다 등) → 잔류 확인 버튼과 같은 초록(#10b981, bg-success-500), info(표시할 활성 공지가 없습니다 등) → 기존 환영 토스트의 주황(#d28b57) -->
 <!-- ✅ [v16.79] v16.78에서 바꾼 열쇠·스피커 버튼 색상을 되돌림 — v16.77 내용 그대로(스피커 연초록/회색, 열쇠 연보라) -->
 <!-- ✅ [v16.77] '벌점 기준표 보기' 버튼 모양을 퇴사 신청 버튼과 동일하게(1.5px 테두리·입체그림자 제거·왼쪽 36px 아이콘칩·오른쪽 꺾쇠·좌측 정렬) — 색은 중간 올리브 유지 -->
 <!-- ✅ [v16.76] '벌점 기준표 보기' 버튼(.dg-btn2--amber)을 중간 올리브로 조정 — 배경 #94a256, 글자 #2f3a1a, 테두리·입체그림자 #7f8b4d (노랑 원본과 진한 올리브 사이 톤) -->
@@ -7510,7 +7511,7 @@ function showToast(msg,type){
     var c=document.getElementById('toastContainer');if(!c)return;
     var t=document.createElement('div');t.className='pointer-events-auto toast-enter';
     var colors={success:'bg-success-600',error:'bg-danger-600',warning:'bg-warning-600',info:'bg-primary-600'};
-    var bgInline={success:'background:#d28b57',info:'background:#5f6b29',error:'background:#c07c48',warning:'background:#6a772d'};
+    var bgInline={success:'background:#10b981',info:'background:#d28b57',error:'background:#c07c48',warning:'background:#6a772d'};
     var icons={success:'fa-check-circle',error:'fa-exclamation-circle',warning:'fa-exclamation-triangle',info:'fa-info-circle'};
     t.innerHTML='<div class="'+(colors[type]||colors.info)+' text-white px-5 py-3.5 rounded-2xl shadow-float flex items-center gap-3 min-w-[280px] max-w-[380px]" style="'+(bgInline[type]||'')+'"><i class="fas '+(icons[type]||icons.info)+' text-lg opacity-90"></i><span class="text-sm font-medium flex-1">'+escapeHtml(msg)+'</span></div>';
     c.appendChild(t);setTimeout(function(){t.querySelector('div').classList.add('toast-exit');setTimeout(function(){t.remove()},300)},3000);
