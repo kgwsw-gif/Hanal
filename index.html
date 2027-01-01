@@ -1,3 +1,6 @@
+<!-- ✅ [v16.91] 공지 카드: 확성기 아이콘을 제목과 세로 가운데 정렬, 각 줄은 글자 크기를 자동 축소해 모바일에서 한 줄에 딱 맞춤(.ann-line + v1691-ann-fit 스크립트) -->
+<!-- ✅ [v16.90] 공지 카드 레이아웃 개선 — 확성기 아이콘을 제목 줄 왼쪽에만 배치하고 본문은 카드 전체 폭 사용(모바일 좌측 여백 낭비 제거) -->
+<!-- ✅ [v16.89] '【필독】' 공지 등 공지 안내문 모바일 정렬 개선 — 기호를 고정폭 칸에 두고 본문을 내어쓰기 정렬(들여쓰기 유지), 임의 줄바꿈 조각 줄은 앞 항목에 이어 붙임, 한글은 단어 단위로 줄바꿈(keep-all) -->
 <!-- ✅ [v16.88] 학과대표 화면 헤더의 열쇠(비밀번호 변경) 버튼 색상을 스피커 버튼과 같은 올리브(#94a256 바탕 + #2f3a1a 아이콘)로 변경 -->
 <!-- ✅ [v16.87] 공지 문구 색 지정({{파랑::...}})의 파란색을 퇴사 신청 주황(#d28b57)으로 교체 -->
 <!-- ✅ [v16.86] 학생 헤더 스피커(알림 소리) 버튼의 초록색을 '벌점 기준표 보기' 버튼과 같은 올리브(#94a256 바탕 + #2f3a1a 아이콘)로 교체 — 꺼짐(회색) 상태는 그대로 -->
@@ -2332,7 +2335,33 @@ html body button[onclick="scrollToTop()"]:hover,html body button[onclick="scroll
 html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;background:#fffdf8!important;background-image:none!important;border:1.5px solid #e8dcc2!important;border-radius:16px!important;color:#3a352a!important;box-shadow:none!important;font-weight:800!important;font-size:15.5px!important;padding:10px 14px!important;min-height:44px!important}
 html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"] i{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;border-radius:12px!important;background:#f1ead7!important;font-size:14px!important;color:#7f8b4d!important;margin:0!important;flex:0 0 auto}
 html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]:hover,html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]:active{background:#f4ecdc!important;background-image:none!important;border-color:#b9c07a!important;box-shadow:none!important;transform:none!important}
+.ann-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+<script id="v1691-ann-fit">
+/* [v16.91] 필독 공지 한 줄 맞춤 — 한 줄을 넘는 줄은 글자 크기를 줄여 한 줄에 딱 맞춤(본문 최소 9.5px, 제목 최소 11.5px) */
+(function(){
+  function fitOne(el){
+    var base=parseFloat(el.getAttribute('data-fs')||'');
+    if(!base||isNaN(base)){ try{ base=parseFloat(getComputedStyle(el).fontSize)||14; }catch(e){ base=14; } el.setAttribute('data-fs', String(base)); }
+    var w=el.clientWidth; if(!w) return;
+    var key=w+'|'+(el.textContent||'').length;
+    if(el.getAttribute('data-fitkey')===key) return;
+    el.style.fontSize=base+'px';
+    var min=el.classList.contains('ann-title')?11.5:9.5;
+    var fs=base, guard=0;
+    while(el.scrollWidth>w && fs>min && guard<80){ guard++; fs=Math.max(min, fs-0.25); el.style.fontSize=fs.toFixed(2)+'px'; }
+    el.setAttribute('data-fitkey', key);
+  }
+  function fitAll(){
+    var els=document.querySelectorAll('.ann-line');
+    for(var i=0;i<els.length;i++){ try{ fitOne(els[i]); }catch(e){} }
+  }
+  window.__annFit=fitAll;
+  setInterval(function(){ try{ fitAll(); }catch(e){} }, 800);
+  window.addEventListener('resize', function(){ setTimeout(fitAll,150); });
+  try{ document.addEventListener('DOMContentLoaded', function(){ setTimeout(fitAll,300); }); }catch(e){}
+})();
+</script>
 <script id="v1619-student-message">
 /* [v16.52] 관리자 ↔ 교육생 개인 전달사항 (양방향)
    - 관리자: 학과/학생 선택 발송 + 받은 전달사항 목록에서 답장 + 보낸 내역(확인/미확인)
@@ -11878,10 +11907,16 @@ if(isAdminLoggedIn || window._adminStudentView===true) {
  // 공지사항 (위쪽 배치)
     if(announcement){
         html += '<div class="bg-white rounded-2xl shadow-card border-2 border-primary-200 p-5 mb-4 animate-fade-up">';
-        html += '<div class="flex items-start gap-3">';
-        html += '<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#d28b57"><i class="fas fa-bullhorn" style="color:#3a352a"></i></div>';
-        html += '<div class="text-sm font-medium text-gray-700 leading-relaxed whitespace-pre-wrap">'+_noticeHTML(announcement)+'</div>';
-        html += '</div></div>';
+        var _annTxt=String(announcement||'').replace(/\r/g,'').replace(/^[\s\u200b\u2009\u00a0]+/,'');
+        var _annNl=_annTxt.indexOf('\n');
+        var _annTitle=(_annNl>=0?_annTxt.slice(0,_annNl):_annTxt).trim();
+        var _annBody=(_annNl>=0?_annTxt.slice(_annNl+1):'');
+        html += '<div class="flex items-center gap-2.5 mb-2.5">';
+        html += '<span class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#d28b57"><i class="fas fa-bullhorn" style="font-size:14px;color:#3a352a"></i></span>';
+        html += '<div class="flex-1 min-w-0 font-bold text-gray-800 ann-line ann-title" style="font-size:15px;line-height:1.45;word-break:keep-all">'+_fmtNotice(_annTitle)+'</div>';
+        html += '</div>';
+        if(_annBody.trim()) html += '<div class="text-sm font-medium text-gray-700" style="line-height:1.6">'+_noticeHTML(_annBody)+'</div>';
+        html += '</div>';
     }
     // 날짜 선택
     html += '<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-4 mb-4 animate-fade-up stagger-1">';
@@ -13708,7 +13743,41 @@ function _attachAccordion(titleText){
 function _noticePreview(){var el=document.getElementById('noticePreview'),src=document.getElementById('announcementInput');if(el&&src){el.innerHTML=_noticeHTML(src.value);window._annDraft=src.value;window._annDirty=true;}}
 function _fmtWrap(k){var el=document.getElementById('announcementInput');if(!el)return;var names=['bold','빨강','파랑','초록','주황','보라'];var kind=names[k-1];if(!kind)return;var s=el.selectionStart,e=el.selectionEnd,v=el.value,sel=v.slice(s,e)||'글자';var o,c;if(kind==='bold'){o='**';c='**';}else{o='{{'+kind+':';c='}}';}el.value=v.slice(0,s)+o+sel+c+v.slice(e);el.focus();el.selectionStart=s+o.length;el.selectionEnd=s+o.length+sel.length;}
 function _fmtNotice(s){if(!s)return '';var t=escapeHtml(s);t=t.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');var sizes={'작게':'0.8em','크게':'1.25em'};Object.keys(sizes).forEach(function(k){var re=new RegExp('\\{\\{'+k+'[::]([^}]+)\\}\\}','g');t=t.replace(re,'<span style="font-size:'+sizes[k]+'">$1</span>')});var colors={'빨강':'#dc2626','파랑':'#d28b57','초록':'#059669','주황':'#ea580c','보라':'#7c3aed'};Object.keys(colors).forEach(function(c){var re=new RegExp('\\{\\{'+c+'[::]([^}]+)\\}\\}','g');t=t.replace(re,'<span style="color:'+colors[c]+';font-weight:bold">$1</span>')});return t;}
-function _noticeHTML(s){if(!s)return '';var out='';var lines=String(s).split('\n');var bullets=['◾','▪','•','●','○','◦','►','▸','▶','·','‣'];for(var i=0;i<lines.length;i++){var ln=lines[i].replace(/^[\s\u200b\u2009\u00a0]+/,'').replace(/[\s\u200b\u2009\u00a0]+$/,'');if(!ln){out+='<div style="height:0.5em"></div>';continue}var first=ln.charAt(0);if(bullets.indexOf(first)!==-1){var rest=ln.slice(1).replace(/^[\s\u200b\u2009\u00a0]+/,'');out+='<div style="display:flex;gap:6px;align-items:flex-start;margin:2px 0"><span style="flex-shrink:0">'+_fmtNotice(first)+'</span><span style="flex:1;min-width:0">'+_fmtNotice(rest)+'</span></div>'}else{out+='<div style="margin:2px 0;padding-left:20px;text-indent:-20px">'+_fmtNotice(ln)+'</div>'}}return out;}
+/* [v16.89] 모바일 공지 정렬 개선 — 기호(■·※ 등)를 고정폭 칸에 두고 본문 내어쓰기 정렬, 작성 중 임의 줄바꿈으로 생긴 조각 줄은 앞 항목에 이어 붙임, 한글은 단어 단위로 줄바꿈 */
+function _noticeHTML(s){
+  if(!s)return '';
+  var lines=String(s).split('\n');
+  var markers='◾▪•●○◦►▸▶▷◁·‣■□◆◇★☆※✓✔☞➤→-–';
+  function isBullet(ln){ return !!ln && markers.indexOf(ln.charAt(0))!==-1; }
+  function isOwn(ln){ return /^[0-9]/.test(ln) || ln.charAt(0)==='#' || ln.charAt(0)==='{' || ln.charAt(0)==='[' || ln.charAt(0)==='('; }
+  var items=[];
+  for(var i=0;i<lines.length;i++){
+    var ln=String(lines[i]).replace(/^[\s\u200b\u2009\u00a0]+/,'').replace(/[\s\u200b\u2009\u00a0]+$/,'');
+    if(!ln){ items.push({blank:true}); continue; }
+    if(isBullet(ln)){
+      items.push({m:ln.charAt(0), t:ln.slice(1).replace(/^[\s\u200b\u2009\u00a0]+/,'')});
+    }else if(isOwn(ln)){
+      items.push({t:ln});
+    }else{
+      var last=items.length?items[items.length-1]:null;
+      if(last && !last.blank && last.m){ last.t=(last.t?last.t+' ':'')+ln; }
+      else items.push({t:ln});
+    }
+  }
+  var out='';
+  items.forEach(function(it){
+    if(it.blank){ out+='<div style="height:0.55em"></div>'; return; }
+    var txt='word-break:keep-all;overflow-wrap:break-word;line-height:1.7';
+    if(it.m){
+      out+='<div style="display:flex;align-items:flex-start;gap:6px;margin:3px 0 8px">'
+        +'<span style="flex:0 0 1em;text-align:center;line-height:1.7">'+_fmtNotice(it.m)+'</span>'
+        +'<span class="ann-line" style="flex:1 1 auto;min-width:0;'+txt+'">'+_fmtNotice(it.t)+'</span></div>';
+    }else{
+      out+='<div class="ann-line" style="margin:3px 0 8px;padding-left:1em;'+txt+'">'+_fmtNotice(it.t)+'</div>';
+    }
+  });
+  return out;
+}
 function _mealDateColor(d){
   var fd=formatDateWithDay(d);
   if(fd.isHoliday)return 'text-danger-600';
