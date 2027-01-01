@@ -1,3 +1,14 @@
+<!-- ✅ [v16.73] '예비 등록' 버튼 2곳(목록 모달의 + 예비 등록 / 등록 폼의 예비 등록) 배경을 퇴사 신청과 같은 주황(#d28b57, 테두리 #b9763f)으로 변경 -->
+<!-- ✅ [v16.72] error 토스트 → 앱 주황계열(#c07c48), warning 토스트 → 앱 올리브(#6a772d) 단색으로 변경 -->
+<!-- ✅ [v16.71] info 토스트('표시할 활성 공지가 없습니다' 등)의 그라데이션 제거 → 아이콘버튼 진한 올리브(#5f6b29) 단색 -->
+<!-- ✅ [v16.70] 토스트 색상 서로 맞바꿈: success(도장님 환영합니다 등) → 퇴사신청 주황(#d28b57), info(표시할 활성 공지가 없습니다 등) → 아이콘버튼 올리브 그라데이션(#94a256→#5f6b29) -->
+<!-- ✅ [v16.69] 관리자 '교육생 화면 보기' 진입 시 뜨던 '○○ 교육생 화면' 토스트 삭제 (환영합니다 토스트만 유지) -->
+<!-- ✅ [v16.68] 토스트 색상: success(환영합니다 등) → 아이콘버튼과 같은 올리브(#94a256→#5f6b29), info(활성 공지 없음 등) → 퇴사 신청 주황(#d28b57) -->
+<!-- ✅ [v16.67] 학과대표 화면 상단 방패(관리자로 돌아가기) 버튼도 퇴사 신청과 같은 주황(#d28b57)으로 변경 -->
+<!-- ✅ [v16.66] 학생 화면 상단 방패(관리자로 돌아가기) 버튼 색상을 퇴사 신청 버튼과 같은 주황(#d28b57)으로 변경 -->
+<!-- ✅ [v16.65] 관리자 메모 상자 색상을 '맨 위로' 버튼과 같은 톤으로 (아이보리 #fffdf8 박스·베이지 #e8dcc2 테두리·짙은 차콜 #3a352a 글자·올리브 #7f8b4d 상태문구) -->
+<!-- ✅ [v16.64] 관리자 설정 '개인정보처리방침' 버튼을 '맨 위로' 버튼과 같은 색으로 통일 (아이보리 박스·베이지 테두리·연베이지 아이콘 칩·올리브 아이콘 #7f8b4d) -->
+<!-- ✅ [v16.62] 남은 이모지 정리: 🎓 수료 배지·수료 목록·미읽음 상세·수료 D-day 알림 아이콘 → Font Awesome(fa-graduation-cap, fa-clock), 알림음 토스트 문구의 🔔·🔕 제거 -->
 <!-- ✅ [v16.61] 학과대표 메시지 모달의 🎓·🔔 이모지를 Font Awesome 아이콘(학사모 fa-graduation-cap, 종 fa-bell/fa-bell-slash)으로 교체 -->
 <!-- ✅ [v16.60] 학과대표 메시지 모달 헤더 보라(#8b5cf6) → 주황(#d28b57), '+ 관리자에게 새 메시지' 버튼 초록(#10b981) → 관리자 아이콘과 같은 올리브 그린 그라데이션(#94a256→#5f6b29) -->
 <!-- ✅ [v16.59] 학과대표 톡 플로팅 버튼 배경색을 퇴사 신청 버튼과 같은 주황(#d28b57)으로 변경 -->
@@ -2294,6 +2305,11 @@ html body button[onclick="scrollToTop()"]:hover,html body button[onclick="scroll
 /* [v16.52] 병합 카드 버튼 라벨 글씨 확대 */
 .stu-merge-card > div[onclick*="toggleStudent"] h3{font-size:17.5px!important}
 .stu-merge-card button[onclick="handleStudentResign()"]{font-size:17.5px!important}
+
+/* [v16.64] 관리자 설정의 '개인정보처리방침' 버튼을 '맨 위로' 버튼과 똑같은 색으로 (아이보리 박스·베이지 테두리·연베이지 아이콘 칩·올리브 아이콘·짙은 차콜 글자) */
+html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;background:#fffdf8!important;background-image:none!important;border:1.5px solid #e8dcc2!important;border-radius:16px!important;color:#3a352a!important;box-shadow:none!important;font-weight:800!important;font-size:15.5px!important;padding:10px 14px!important;min-height:44px!important}
+html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"] i{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;border-radius:12px!important;background:#f1ead7!important;font-size:14px!important;color:#7f8b4d!important;margin:0!important;flex:0 0 auto}
+html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]:hover,html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]:active{background:#f4ecdc!important;background-image:none!important;border-color:#b9c07a!important;box-shadow:none!important;transform:none!important}
 </style>
 <script id="v1619-student-message">
 /* [v16.52] 관리자 ↔ 교육생 개인 전달사항 (양방향)
@@ -7481,8 +7497,9 @@ function showToast(msg,type){
     var c=document.getElementById('toastContainer');if(!c)return;
     var t=document.createElement('div');t.className='pointer-events-auto toast-enter';
     var colors={success:'bg-success-600',error:'bg-danger-600',warning:'bg-warning-600',info:'bg-primary-600'};
+    var bgInline={success:'background:#d28b57',info:'background:#5f6b29',error:'background:#c07c48',warning:'background:#6a772d'};
     var icons={success:'fa-check-circle',error:'fa-exclamation-circle',warning:'fa-exclamation-triangle',info:'fa-info-circle'};
-    t.innerHTML='<div class="'+(colors[type]||colors.info)+' text-white px-5 py-3.5 rounded-2xl shadow-float flex items-center gap-3 min-w-[280px] max-w-[380px]"><i class="fas '+(icons[type]||icons.info)+' text-lg opacity-90"></i><span class="text-sm font-medium flex-1">'+escapeHtml(msg)+'</span></div>';
+    t.innerHTML='<div class="'+(colors[type]||colors.info)+' text-white px-5 py-3.5 rounded-2xl shadow-float flex items-center gap-3 min-w-[280px] max-w-[380px]" style="'+(bgInline[type]||'')+'"><i class="fas '+(icons[type]||icons.info)+' text-lg opacity-90"></i><span class="text-sm font-medium flex-1">'+escapeHtml(msg)+'</span></div>';
     c.appendChild(t);setTimeout(function(){t.querySelector('div').classList.add('toast-exit');setTimeout(function(){t.remove()},300)},3000);
 }
 
@@ -10074,7 +10091,7 @@ function renderCourseCalendar(){
     
     // 종료/수료 (가장 중요 - 빨강)
     evt.end.forEach(function(c){
-      html += '<div class="text-xs bg-red-500 text-white rounded px-1.5 py-1 mt-1 font-bold truncate" title="'+escapeHtml(c.name)+' 수료">🎓'+escapeHtml(c.name.substring(0,7))+'</div>';
+      html += '<div class="text-xs bg-red-500 text-white rounded px-1.5 py-1 mt-1 font-bold truncate" title="'+escapeHtml(c.name)+' 수료"><i class="fas fa-graduation-cap" style="font-size:10px;margin-right:2px"></i>'+escapeHtml(c.name.substring(0,7))+'</div>';
     });
     // 시작 (초록)
     evt.start.forEach(function(c){
@@ -10134,7 +10151,7 @@ function showCourseDayModal(dateStr){
   
   if(ending.length > 0){
     html += '<div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl">';
-    html += '<div class="font-bold text-red-700 mb-2">🎓 수료 ('+ending.length+')</div>';
+    html += '<div class="font-bold text-red-700 mb-2"><i class="fas fa-graduation-cap mr-1"></i>수료 ('+ending.length+')</div>';
     ending.forEach(function(c){
       html += '<div class="text-sm text-gray-800 py-1">• '+escapeHtml(c.name)+'</div>';
       html += '<div class="text-xs text-gray-500 pl-3">'+c.startDate+' ~ '+c.endDate+'</div>';
@@ -10416,7 +10433,7 @@ function getCourseAlerts(){
     var dDay = Math.ceil((endD - today) / (1000*60*60*24));
     if(dDay >= 0 && dDay <= 3){
       var level = dDay === 0 ? 'critical' : (dDay === 1 ? 'high' : (dDay === 2 ? 'mid' : 'low'));
-      var icon = dDay === 0 ? '🎓' : '⏰';
+      var icon = dDay === 0 ? '<i class="fas fa-graduation-cap"></i>' : '<i class="fas fa-clock"></i>';
       var msg = dDay === 0 
         ? '오늘은 ' + mainActive.name + ' 수료식입니다!' 
         : mainActive.name + ' 수료 D-' + dDay + ' (' + mainActive.endDate + ')';
@@ -10490,7 +10507,7 @@ function showCourseAlertToast(){
   _courseToastShown = true;
   
   var topAlert = alerts[0];
-var msg = topAlert.icon + ' ' + topAlert.msg;
+var msg = topAlert.msg;
 if(alerts.length > 1) msg += ' 외 ' + (alerts.length - 1) + '건';
 
   
@@ -11765,7 +11782,7 @@ var myFacility = facilityRequests.filter(function(r){
     html += '<button onclick="toggleSound()" class="px-3 py-2.5 '+(soundEnabled?'bg-success-50 text-success-600':'bg-surface-100 text-gray-600')+' rounded-xl text-sm font-bold btn-press" title="'+(soundEnabled?'알림 소리 끄기':'알림 소리 켜기')+'"><i class="fas '+(soundEnabled?'fa-volume-up':'fa-volume-mute')+'"></i></button>';
     html += '<button onclick="changePassword()" class="px-3 py-2.5 bg-primary-50 text-primary-500 rounded-xl text-sm font-bold btn-press" title="비밀번호 변경"><i class="fas fa-key"></i></button>';
 if(isAdminLoggedIn || window._adminStudentView===true) {
-    html += '<button onclick="window.returnToAdminFromStudentView()" class="px-3 py-2.5 bg-info-50 text-info-600 rounded-xl text-sm font-bold btn-press" title="관리자로 돌아가기"><i class="fas fa-shield-alt"></i></button>';
+    html += '<button onclick="window.returnToAdminFromStudentView()" class="px-3 py-2.5 rounded-xl text-sm font-bold btn-press" style="background:rgba(210,139,87,0.16);color:#d28b57" title="관리자로 돌아가기"><i class="fas fa-shield-alt"></i></button>';
 }
     html += '<button onclick="logout()" class="px-3 py-2.5 bg-surface-100 text-gray-500 rounded-xl text-sm font-bold btn-press" title="로그아웃"><i class="fas fa-sign-out-alt"></i></button>';
     html += '</div></div>';
@@ -12105,7 +12122,7 @@ function renderLeaderView(todaySubs,todayOuts){
 
     var dateOpts=ad.map(function(d){var dd=new Date(d.date+'T00:00:00');var days=['일','월','화','수','목','금','토'];var day=days[dd.getDay()];var h=getHolidayName(d.date);var isWeekend=dd.getDay()===0||dd.getDay()===6;var label=h?d.date+' ('+day+') 🔴 '+h:isWeekend?d.date+' ('+day+') 🔵':d.date+' ('+day+')';return'<option value="'+d.date+'" '+(d.date===currentDate?'selected':'')+' style="color:'+(h||dd.getDay()===0?'#dc2626':dd.getDay()===6?'#2563eb':'#374151')+'">'+label+'</option>'}).join('');
 
-    var html='<div class="max-w-2xl mx-auto">'+(typeof _buildLeaderReportNoticeHTML==='function'?_buildLeaderReportNoticeHTML():'')+_buildMealRequestCardHTML()+'<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-6 mb-4 animate-fade-up"><div class="flex items-center justify-between mb-5"><div><div class="text-sm text-gray-600 font-medium">학과대표</div><h2 class="text-2xl font-black text-gray-900">'+escapeHtml(leaderDepartment)+'</h2></div><div class="flex items-center gap-2"><button onclick="changeLeaderPassword()" class="px-3 py-2.5 bg-primary-50 text-primary-500 rounded-xl text-sm font-bold btn-press" title="비밀번호 변경"><i class="fas fa-key"></i></button>'+(isAdminLoggedIn?'<button onclick="isLeaderLoggedIn=false;leaderDepartment=null;currentMode=\'admin\';render()" class="px-3 py-2.5 bg-info-50 text-info-600 rounded-xl text-sm font-bold btn-press" title="관리자로 돌아가기"><i class="fas fa-shield-alt"></i></button>':'')+'<button onclick="logout()" class="px-3 py-2.5 bg-surface-100 text-gray-500 rounded-xl text-sm font-bold btn-press" title="로그아웃"><i class="fas fa-sign-out-alt"></i></button></div></div>'+(function(){if(menuControlSettings.showUnsubmittedAlert===false)return'';var now=new Date();var hour=now.getHours();var ns2=ds.filter(function(s){return!todaySubs.find(function(sub){return sub.department===leaderDepartment&&sub.name===s})&&!todayOuts.find(function(o){return o.department===leaderDepartment&&o.name===s})});if(ns2.length===0||hour<21)return'';return'<div class="bg-danger-50 border-2 border-danger-300 rounded-2xl p-4 mb-4 animate-pulse-soft"><div class="flex items-center gap-3"><i class="fas fa-exclamation-triangle text-danger-500 text-2xl"></i><div class="flex-1"><div class="font-bold text-danger-700 text-base">미제출자 '+ns2.length+'명!</div><div class="text-sm text-danger-600">21시가 지났습니다. 미제출 교육생의 인원보고를 완료해 주세요.</div></div></div></div>'})()+'<div class="grid grid-cols-4 gap-3"><div class="text-center p-3 bg-success-50 rounded-xl"><div class="text-2xl font-black text-success-600">'+stay.length+'</div><div class="text-xs text-success-600 font-bold mt-1">잔류</div></div><div class="text-center p-3 bg-warning-50 rounded-xl"><div class="text-2xl font-black text-warning-600">'+out.length+'</div><div class="text-xs text-warning-600 font-bold mt-1">외박</div></div><div class="text-center p-3 bg-info-50 rounded-xl"><div class="text-2xl font-black text-info-600">'+outing.length+'</div><div class="text-xs text-info-600 font-bold mt-1">외출</div></div><div class="text-center p-3 '+(notSub.length>0?'bg-danger-50':'bg-surface-50')+' rounded-xl"><div class="text-2xl font-black '+(notSub.length>0?'text-danger-600':'text-gray-600')+'">'+notSub.length+'</div><div class="text-xs '+(notSub.length>0?'text-danger-600':'text-gray-600')+' font-bold mt-1">미제출</div></div></div></div>';
+    var html='<div class="max-w-2xl mx-auto">'+(typeof _buildLeaderReportNoticeHTML==='function'?_buildLeaderReportNoticeHTML():'')+_buildMealRequestCardHTML()+'<div class="bg-white rounded-2xl shadow-card border border-surface-200 p-6 mb-4 animate-fade-up"><div class="flex items-center justify-between mb-5"><div><div class="text-sm text-gray-600 font-medium">학과대표</div><h2 class="text-2xl font-black text-gray-900">'+escapeHtml(leaderDepartment)+'</h2></div><div class="flex items-center gap-2"><button onclick="changeLeaderPassword()" class="px-3 py-2.5 bg-primary-50 text-primary-500 rounded-xl text-sm font-bold btn-press" title="비밀번호 변경"><i class="fas fa-key"></i></button>'+(isAdminLoggedIn?'<button onclick="isLeaderLoggedIn=false;leaderDepartment=null;currentMode=\'admin\';render()" class="px-3 py-2.5 rounded-xl text-sm font-bold btn-press" style="background:rgba(210,139,87,0.16);color:#d28b57" title="관리자로 돌아가기"><i class="fas fa-shield-alt"></i></button>':'')+'<button onclick="logout()" class="px-3 py-2.5 bg-surface-100 text-gray-500 rounded-xl text-sm font-bold btn-press" title="로그아웃"><i class="fas fa-sign-out-alt"></i></button></div></div>'+(function(){if(menuControlSettings.showUnsubmittedAlert===false)return'';var now=new Date();var hour=now.getHours();var ns2=ds.filter(function(s){return!todaySubs.find(function(sub){return sub.department===leaderDepartment&&sub.name===s})&&!todayOuts.find(function(o){return o.department===leaderDepartment&&o.name===s})});if(ns2.length===0||hour<21)return'';return'<div class="bg-danger-50 border-2 border-danger-300 rounded-2xl p-4 mb-4 animate-pulse-soft"><div class="flex items-center gap-3"><i class="fas fa-exclamation-triangle text-danger-500 text-2xl"></i><div class="flex-1"><div class="font-bold text-danger-700 text-base">미제출자 '+ns2.length+'명!</div><div class="text-sm text-danger-600">21시가 지났습니다. 미제출 교육생의 인원보고를 완료해 주세요.</div></div></div></div>'})()+'<div class="grid grid-cols-4 gap-3"><div class="text-center p-3 bg-success-50 rounded-xl"><div class="text-2xl font-black text-success-600">'+stay.length+'</div><div class="text-xs text-success-600 font-bold mt-1">잔류</div></div><div class="text-center p-3 bg-warning-50 rounded-xl"><div class="text-2xl font-black text-warning-600">'+out.length+'</div><div class="text-xs text-warning-600 font-bold mt-1">외박</div></div><div class="text-center p-3 bg-info-50 rounded-xl"><div class="text-2xl font-black text-info-600">'+outing.length+'</div><div class="text-xs text-info-600 font-bold mt-1">외출</div></div><div class="text-center p-3 '+(notSub.length>0?'bg-danger-50':'bg-surface-50')+' rounded-xl"><div class="text-2xl font-black '+(notSub.length>0?'text-danger-600':'text-gray-600')+'">'+notSub.length+'</div><div class="text-xs '+(notSub.length>0?'text-danger-600':'text-gray-600')+' font-bold mt-1">미제출</div></div></div></div>';
   
  // 공지사항
     if(announcement && !/(기숙사\s*인원|인원\s*보고)/.test(String(announcement))){
@@ -15008,7 +15025,7 @@ function enterStudentViewFromAdmin(){
     try{ if(isAdminLoggedIn){ window._adminViewBackup={isAdminLoggedIn:true,isSuperAdmin:!!isSuperAdmin,at:Date.now()}; } }catch(e){}
     try{window._adminStudentView=true;}catch(e){}
     if(!name){showToast('교육생을 선택하세요','warning');return}
-    currentStudent=name;currentMode='student';closeModal();render();showToast(name+'님 환영합니다','success');showToast(name+' 교육생 화면','success');
+    currentStudent=name;currentMode='student';closeModal();render();showToast(name+'님 환영합니다','success');
     // 관리자가 학생 화면 미리보기 진입 시 방학 공지 자동 표시 (다시보기 모드 - 확인 기록 안 남김)
     setTimeout(function(){
       if(typeof checkVacationNotice==='function') checkVacationNotice(true);
@@ -16376,7 +16393,7 @@ function showAddPendingStudentModal() {
         '</div>' +
         '<div class="flex gap-3 mt-5">' +
         '<button onclick="closeModal()" class="flex-1 py-3.5 bg-surface-100 text-gray-600 rounded-2xl font-bold text-sm btn-press">취소</button>' +
-        '<button onclick="submitPendingStudent()" class="flex-1 py-3.5 bg-yellow-500 text-white rounded-2xl font-bold text-sm btn-press shadow-button"><i class="fas fa-clock mr-1"></i>예비 등록</button>' +
+        '<button onclick="submitPendingStudent()" class="flex-1 py-3.5 bg-yellow-500 text-white rounded-2xl font-bold text-sm btn-press shadow-button" style="background:#d28b57;border:1.5px solid #b9763f"><i class="fas fa-clock mr-1"></i>예비 등록</button>' +
         '</div></div>'
     );
 }
@@ -17367,14 +17384,14 @@ window._renderPendingResults = function() {
     }
 
      // ===== 관리자 메모 (Firestore 공용 저장) =====
-    h += '<div id="adminMemoWrap" style="display:block;width:100%;margin:0 0 12px 0;background:linear-gradient(135deg,#fef9c3,#fef3c7);border:2px solid #fbbf24;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(251,191,36,0.15);box-sizing:border-box;">';
-    h += '<div id="adminMemoHeader" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none;background:rgba(251,191,36,0.15);">';
-    h += '<div style="display:flex;align-items:center;gap:8px;font-weight:bold;color:#78350f;font-size:14px;"><span style="font-size:16px;">📝</span><span>관리자 메모</span><span id="adminMemoStatus" style="font-size:12px;font-weight:normal;color:#a16207;margin-left:6px;"></span></div>';
-    h += '<span id="adminMemoToggle" style="font-size:13px;color:#78350f;font-weight:bold;">▼ 펼치기</span>';
+    h += '<div id="adminMemoWrap" style="display:block;width:100%;margin:0 0 12px 0;background:#fffdf8;border:1.5px solid #e8dcc2;border-radius:16px;overflow:hidden;box-shadow:none;box-sizing:border-box;">';
+    h += '<div id="adminMemoHeader" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none;background:#fffdf8;">';
+    h += '<div style="display:flex;align-items:center;gap:8px;font-weight:bold;color:#3a352a;font-size:14px;"><span style="font-size:16px;">📝</span><span>관리자 메모</span><span id="adminMemoStatus" style="font-size:12px;font-weight:normal;color:#7f8b4d;margin-left:6px;"></span></div>';
+    h += '<span id="adminMemoToggle" style="font-size:13px;color:#3a352a;font-weight:bold;">▼ 펼치기</span>';
     h += '</div>';
     h += '<div id="adminMemoBody" style="display:none;padding:12px 14px 14px;">';
-    h += '<textarea id="adminMemoText" placeholder="관리자 메모를 입력하세요..." style="width:100%;min-height:100px;padding:10px;border:1px solid #fbbf24;border-radius:8px;background:#fffbeb;font-size:14px;line-height:1.5;color:#451a03;resize:vertical;outline:none;font-family:inherit;box-sizing:border-box;"></textarea>';
-    h += '<div style="margin-top:8px;font-size:12px;color:#78350f;font-weight:500;">💡 내용을 입력 후 1초 뒤 자동저장됩니다.</div>';
+    h += '<textarea id="adminMemoText" placeholder="관리자 메모를 입력하세요..." style="width:100%;min-height:100px;padding:10px;border:1px solid #e8dcc2;border-radius:8px;background:#fffdf8;font-size:14px;line-height:1.5;color:#3a352a;resize:vertical;outline:none;font-family:inherit;box-sizing:border-box;"></textarea>';
+    h += '<div style="margin-top:8px;font-size:12px;color:#7f8b4d;font-weight:500;">💡 내용을 입력 후 1초 뒤 자동저장됩니다.</div>';
     h += '</div>';
     h += '</div>';
     
@@ -17597,7 +17614,7 @@ function showPendingManagePanel() {
     
     // 액션 버튼 (등록/일괄처리)
     h += '<div class="grid grid-cols-2 gap-2 mb-2 flex-shrink-0">';
-    h += '<button onclick="closeModal();showAddPendingStudentModal()" class="py-2.5 bg-yellow-500 text-white rounded-xl font-bold text-sm btn-press shadow-button"><i class="fas fa-plus mr-1"></i>예비 등록</button>';
+    h += '<button onclick="closeModal();showAddPendingStudentModal()" class="py-2.5 bg-yellow-500 text-white rounded-xl font-bold text-sm btn-press shadow-button" style="background:#d28b57;border:1.5px solid #b9763f"><i class="fas fa-plus mr-1"></i>예비 등록</button>';
     if (dueList.length > 0) {
         h += '<button onclick="closeModal();autoConfirmDueMoveIns()" class="py-2.5 bg-success-500 text-white rounded-xl font-bold text-sm btn-press shadow-button"><i class="fas fa-magic mr-1"></i>일괄 입사 (' + dueList.length + '명)</button>';
     } else {
@@ -17614,14 +17631,14 @@ function showPendingManagePanel() {
     if (pendingList.length === 0) {
         /* [v16.52] 예비입사자가 등록되어 있지 않아도 관리자 메모는 항상 표시 */
 // ===== 관리자 메모 (Firestore 공용 저장) =====
-    h += '<div id="adminMemoWrap" style="display:block;width:100%;margin:0 0 12px 0;background:linear-gradient(135deg,#fef9c3,#fef3c7);border:2px solid #fbbf24;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(251,191,36,0.15);box-sizing:border-box;">';
-    h += '<div id="adminMemoHeader" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none;background:rgba(251,191,36,0.15);">';
-    h += '<div style="display:flex;align-items:center;gap:8px;font-weight:bold;color:#78350f;font-size:14px;"><span style="font-size:16px;">📝</span><span>관리자 메모</span><span id="adminMemoStatus" style="font-size:12px;font-weight:normal;color:#a16207;margin-left:6px;"></span></div>';
-    h += '<span id="adminMemoToggle" style="font-size:13px;color:#78350f;font-weight:bold;">▼ 펼치기</span>';
+    h += '<div id="adminMemoWrap" style="display:block;width:100%;margin:0 0 12px 0;background:#fffdf8;border:1.5px solid #e8dcc2;border-radius:16px;overflow:hidden;box-shadow:none;box-sizing:border-box;">';
+    h += '<div id="adminMemoHeader" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none;background:#fffdf8;">';
+    h += '<div style="display:flex;align-items:center;gap:8px;font-weight:bold;color:#3a352a;font-size:14px;"><span style="font-size:16px;">📝</span><span>관리자 메모</span><span id="adminMemoStatus" style="font-size:12px;font-weight:normal;color:#7f8b4d;margin-left:6px;"></span></div>';
+    h += '<span id="adminMemoToggle" style="font-size:13px;color:#3a352a;font-weight:bold;">▼ 펼치기</span>';
     h += '</div>';
     h += '<div id="adminMemoBody" style="display:none;padding:12px 14px 14px;">';
-    h += '<textarea id="adminMemoText" placeholder="관리자 메모를 입력하세요..." style="width:100%;min-height:100px;padding:10px;border:1px solid #fbbf24;border-radius:8px;background:#fffbeb;font-size:14px;line-height:1.5;color:#451a03;resize:vertical;outline:none;font-family:inherit;box-sizing:border-box;"></textarea>';
-    h += '<div style="margin-top:8px;font-size:12px;color:#78350f;font-weight:500;">💡 내용을 입력 후 1초 뒤 자동저장됩니다.</div>';
+    h += '<textarea id="adminMemoText" placeholder="관리자 메모를 입력하세요..." style="width:100%;min-height:100px;padding:10px;border:1px solid #e8dcc2;border-radius:8px;background:#fffdf8;font-size:14px;line-height:1.5;color:#3a352a;resize:vertical;outline:none;font-family:inherit;box-sizing:border-box;"></textarea>';
+    h += '<div style="margin-top:8px;font-size:12px;color:#7f8b4d;font-weight:500;">💡 내용을 입력 후 1초 뒤 자동저장됩니다.</div>';
     h += '</div>';
     h += '</div>';
 
@@ -17664,14 +17681,14 @@ function showPendingManagePanel() {
     h += '<div id="pendingResultArea" style="flex:1;overflow-y:auto;min-height:200px;padding-right:24px;padding-left:4px;">';
   
     // ===== 관리자 메모 (Firestore 공용 저장) =====
-    h += '<div id="adminMemoWrap" style="display:block;width:100%;margin:0 0 12px 0;background:linear-gradient(135deg,#fef9c3,#fef3c7);border:2px solid #fbbf24;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(251,191,36,0.15);box-sizing:border-box;">';
-    h += '<div id="adminMemoHeader" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none;background:rgba(251,191,36,0.15);">';
-    h += '<div style="display:flex;align-items:center;gap:8px;font-weight:bold;color:#78350f;font-size:14px;"><span style="font-size:16px;">📝</span><span>관리자 메모</span><span id="adminMemoStatus" style="font-size:12px;font-weight:normal;color:#a16207;margin-left:6px;"></span></div>';
-    h += '<span id="adminMemoToggle" style="font-size:13px;color:#78350f;font-weight:bold;">▼ 펼치기</span>';
+    h += '<div id="adminMemoWrap" style="display:block;width:100%;margin:0 0 12px 0;background:#fffdf8;border:1.5px solid #e8dcc2;border-radius:16px;overflow:hidden;box-shadow:none;box-sizing:border-box;">';
+    h += '<div id="adminMemoHeader" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none;background:#fffdf8;">';
+    h += '<div style="display:flex;align-items:center;gap:8px;font-weight:bold;color:#3a352a;font-size:14px;"><span style="font-size:16px;">📝</span><span>관리자 메모</span><span id="adminMemoStatus" style="font-size:12px;font-weight:normal;color:#7f8b4d;margin-left:6px;"></span></div>';
+    h += '<span id="adminMemoToggle" style="font-size:13px;color:#3a352a;font-weight:bold;">▼ 펼치기</span>';
     h += '</div>';
     h += '<div id="adminMemoBody" style="display:none;padding:12px 14px 14px;">';
-    h += '<textarea id="adminMemoText" placeholder="관리자 메모를 입력하세요..." style="width:100%;min-height:100px;padding:10px;border:1px solid #fbbf24;border-radius:8px;background:#fffbeb;font-size:14px;line-height:1.5;color:#451a03;resize:vertical;outline:none;font-family:inherit;box-sizing:border-box;"></textarea>';
-    h += '<div style="margin-top:8px;font-size:12px;color:#78350f;font-weight:500;">💡 내용을 입력 후 1초 뒤 자동저장됩니다.</div>';
+    h += '<textarea id="adminMemoText" placeholder="관리자 메모를 입력하세요..." style="width:100%;min-height:100px;padding:10px;border:1px solid #e8dcc2;border-radius:8px;background:#fffdf8;font-size:14px;line-height:1.5;color:#3a352a;resize:vertical;outline:none;font-family:inherit;box-sizing:border-box;"></textarea>';
+    h += '<div style="margin-top:8px;font-size:12px;color:#7f8b4d;font-weight:500;">💡 내용을 입력 후 1초 뒤 자동저장됩니다.</div>';
     h += '</div>';
     h += '</div>';
 
@@ -18507,7 +18524,7 @@ function showUnreadModal(counts, userRole) {
     detail += '<div style="display:flex;justify-content:space-between;padding:10px 14px;background:#f3f4f6;border-radius:6px;margin-bottom:8px;"><span>💬 관리자(사감실) 메시지</span><span style="font-weight:bold;color:#dc2626;">' + counts.admin + '개</span></div>';
   }
   if (counts.leader > 0) {
-    detail += '<div style="display:flex;justify-content:space-between;padding:10px 14px;background:#f3f4f6;border-radius:6px;"><span>🎓 학과대표 메시지</span><span style="font-weight:bold;color:#dc2626;">' + counts.leader + '개</span></div>';
+    detail += '<div style="display:flex;justify-content:space-between;padding:10px 14px;background:#f3f4f6;border-radius:6px;"><span><i class="fas fa-graduation-cap" style="margin-right:4px"></i>학과대표 메시지</span><span style="font-weight:bold;color:#dc2626;">' + counts.leader + '개</span></div>';
   }
   
   overlay.innerHTML = '' +
@@ -18646,10 +18663,10 @@ function toggleChatSound() {
   localStorage.setItem('chatSoundEnabled', newValue);
   
   if (newValue === '1') {
-    showToast('🔔 알림음이 켜졌습니다', 'success');
+    showToast('알림음이 켜졌습니다', 'success');
     playNotificationSound(); // 켤 때 미리 듣기
   } else {
-    showToast('🔕 알림음이 꺼졌습니다', 'info');
+    showToast('알림음이 꺼졌습니다', 'info');
   }
   
   // 버튼 UI 업데이트
