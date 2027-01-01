@@ -1,3 +1,12 @@
+<!-- ✅ [v17.00] ※ 줄 밑줄 CSS가 앞 margin 값과 붙어 무효화되던 문제 수정(margin 뒤 세미콜론) — 진한 올리브(#5f6b29) 2px 밑줄이 실제로 그려짐, 화면 버전 표시 v17.00 -->
+<!-- ✅ [v16.99] 공지 '※ 미보고 시…' 줄 아래에 진한 올리브(#5f6b29) 2px 밑줄 추가 -->
+<!-- ✅ [v16.98] (표시 버전 v16.98로 갱신) 공지 줄 앞 색 표식({{파랑::}})이 있어 기호(※) 인식이 안 되던 문제 수정 — 표식을 떼고 기호를 판별해 '※ 미보고 시…' 줄에 여백·줄간격 규칙이 실제로 적용됨 -->
+<!-- ✅ [v16.97] ①공지 '※ 미보고 시…' 줄을 위 항목에 완전히 붙임(위 여백 -3px, 줄간격 1.22) ②로그인 화면 버전 표시를 v6.6 → v16.97로 갱신(적용 버전 확인용) -->
+<!-- ✅ [v16.96] 공지 '※ 미보고 시…' 줄 줄간격을 1.45 → 1.3으로 더 조임 -->
+<!-- ✅ [v16.95] 공지 '※ 미보고 시…' 줄을 위 항목에 더 붙임 — 앞 항목 아래 여백 0, ※ 줄 위 여백 0·줄간격 1.45 (실측 간격 17px→약 7px) -->
+<!-- ✅ [v16.94] 공지 '※ 미보고 시…' 줄의 위쪽 간격을 좁힘 — ※ 줄 margin-top 0·mb 6px, 앞 항목의 아래 여백도 2px로 축소 -->
+<!-- ✅ [v16.93] 주말/공휴일 안내문 중복 정리 — 상단 안내 박스 한 곳으로 통합(버튼 아래 문구 삭제), 평일에는 '전원 보고 대상·잔류/외박 중 선택 제출' 안내 한 줄 추가 -->
+<!-- ✅ [v16.92] 주말/공휴일 안내문 문구 수정 — '…신청합니다 / 미신청 시 …됩니다' → '…신청하며, / 미신청 시 …됩니다.' -->
 <!-- ✅ [v16.91] 공지 카드: 확성기 아이콘을 제목과 세로 가운데 정렬, 각 줄은 글자 크기를 자동 축소해 모바일에서 한 줄에 딱 맞춤(.ann-line + v1691-ann-fit 스크립트) -->
 <!-- ✅ [v16.90] 공지 카드 레이아웃 개선 — 확성기 아이콘을 제목 줄 왼쪽에만 배치하고 본문은 카드 전체 폭 사용(모바일 좌측 여백 낭비 제거) -->
 <!-- ✅ [v16.89] '【필독】' 공지 등 공지 안내문 모바일 정렬 개선 — 기호를 고정폭 칸에 두고 본문을 내어쓰기 정렬(들여쓰기 유지), 임의 줄바꿈 조각 줄은 앞 항목에 이어 붙임, 한글은 단어 단위로 줄바꿈(keep-all) -->
@@ -11926,7 +11935,7 @@ if(isAdminLoggedIn || window._adminStudentView===true) {
     var _nowHour = new Date().getHours();
     if(canSubmit && !mySub && !myOuting){
         if(isWeekendOrHoliday(currentDate)){
-            html += '<div class="bg-success-50 border border-success-200 rounded-2xl p-4 mb-4 flex items-center gap-3 animate-fade-up stagger-2"><i class="fas fa-info-circle text-success-500 text-xl"></i><div class="font-bold text-success-700 text-sm">주말/법정 공휴일(전일)입니다. 기숙사에 잔류를 희망하는 교육생만 잔류 확인 버튼을 눌러주세요.</div></div>';
+            html += '<div class="bg-success-50 border border-success-200 rounded-2xl p-4 mb-4 flex items-center gap-3 animate-fade-up stagger-2"><i class="fas fa-info-circle text-success-500 text-xl"></i><div class="font-bold text-success-700 text-sm">주말/법정 공휴일(전일)입니다. 기숙사에 잔류하는 교육생만 신청하며, 미신청 시 외박으로 자동 처리됩니다.</div></div>';
         } else if(_nowHour < 21){
             html += '<div class="bg-warning-50 border border-warning-200 rounded-2xl p-4 mb-4 flex items-center justify-center gap-3 animate-fade-up stagger-2"><i class="fas fa-clock text-warning-500 text-xl"></i><div class="font-bold text-warning-700 text-sm">잔류/외박 신청을 21:00전까지 제출하시기 바랍니다.</div></div>';
         } else {
@@ -11942,13 +11951,13 @@ if(isAdminLoggedIn || window._adminStudentView===true) {
         if(!mySub && !myOuting){
             if(isWeekendOrHoliday(currentDate)){
             html += '<button onclick="handleStudentStay()" class="w-full py-5 bg-success-500 text-white rounded-2xl font-bold text-xl btn-press shadow-button mb-3"><i class="fas fa-check-circle mr-2"></i> 잔류 확인</button>';
-            html += '<div class="text-center text-sm text-gray-600 font-medium" style="color:#4b5563">주말/공휴일은 기숙사에 잔류하는 교육생만 신청합니다<br>미신청 시 외박으로 자동 처리됩니다</div>';
             } else {
             html += '<div class="grid grid-cols-2 gap-2 mb-3">';
             html += '<button onclick="handleStudentStay()" class="py-4 bg-success-500 text-white rounded-2xl font-bold text-lg btn-press shadow-button"><i class="fas fa-check-circle mr-1"></i> 잔류 신청</button>';
             html += '<button onclick="handleStudentOut()" class="py-4 bg-warning-500 text-white rounded-2xl font-bold text-lg btn-press shadow-button"><i class="fas fa-moon mr-1"></i> 외박 신청</button>';
             html += '</div>';
             html += '<button onclick="handleStudentOuting()" style="display:'+(menuControlSettings.showOutingRequest!==false?'block':'none')+'" class="w-full py-3.5 bg-info-500 text-white rounded-2xl font-bold text-base btn-press shadow-button"><i class="fas fa-walking mr-1"></i> 외출 신청</button>';
+            html += '<div class="text-center text-sm text-gray-600 font-medium mt-3" style="color:#4b5563">평일(월~목)은 전원 보고 대상입니다. 잔류·외박 중 하나를 선택해 제출해 주세요.</div>';
             }
         } else {
     if(isWeekendOrHoliday(currentDate)){
@@ -12211,7 +12220,7 @@ function renderLanding(){
 
     var _dataReady=(window._loaded===true);var studentBtn=_c.allowed?'<button '+(_dataReady?'onclick="showStudentLogin()"':'disabled style="pointer-events:none;filter:grayscale(70%);opacity:0.65"')+' class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-1" style="'+cardStyle('rgba(187,247,208,0.7)','rgba(209,250,229,0.4)','rgba(16,185,129,0.5)','rgba(16,185,129,0.12)','rgba(187,247,208,0.35)','rgba(209,250,229,0.2)','rgba(16,185,129,0.5)')+'">'+clay3d(_dataReady?'#34d399':'#9ca3af',_dataReady?'#059669':'#6b7280','fa-user-graduate','rgba(5,150,105,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">'+(_dataReady?'교육생':'데이터 준비 중...')+'</div><div class="text-sm mt-0.5" style="'+subColor+'">'+(menuControlSettings.showOutingRequest!==false?'잔류/외박/외출 신청':'잔류/외박 신청')+'</div></div>'+pillArrow('#34d399','#059669')+'</button>':'<div class="w-full p-5 rounded-2xl shadow-card border border-gray-200 flex items-center gap-4 animate-fade-up stagger-1" style="background:rgba(200,200,200,0.3)!important;opacity:0.5"><div class="w-14 h-14 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center flex-shrink-0"><i class="fas fa-lock text-gray-600 text-2xl"></i></div><div class="text-left flex-1"><div class="font-bold text-gray-600 text-lg">교육생</div><div class="text-sm text-danger-500 mt-0.5">'+(_c.reason||'인원보고가 비활성화 상태입니다').replace(/\n/g,' ')+'</div></div></div>';
 
-    return'<div class="min-h-screen flex items-center justify-center px-4 py-8"><div class="max-w-md w-full"><div class="text-center mb-10 animate-fade-up"><div style="width:80px;height:80px;margin:0 auto 16px;border-radius:1.5rem;background:linear-gradient(145deg,#6366f1,#4f46e5,#7c3aed);box-shadow:inset -4px -4px 8px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.2),8px 8px 24px rgba(99,102,241,0.35);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;top:8px;left:12px;width:55%;height:35%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.35),transparent);pointer-events:none"></div><i class="fas fa-building" style="font-size:32px;color:#fff;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.3));position:relative;z-index:1"></i></div><h1 class="text-3xl font-black" style="'+headColor+'">행복관 인원관리</h1><p class="text-base mt-2" style="'+headSubColor+'">화성캠퍼스 기숙사 관리 시스템</p></div><div class="space-y-3">'+studentBtn+'<button onclick="showLeaderLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-2" style="'+cardStyle('rgba(253,230,138,0.7)','rgba(254,243,199,0.4)','rgba(217,119,6,0.5)','rgba(217,119,6,0.12)','rgba(253,230,138,0.35)','rgba(254,243,199,0.2)','rgba(217,119,6,0.5)')+'">'+clay3d('#fbbf24','#d97706','fa-user-tie','rgba(217,119,6,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">학과대표</div><div class="text-sm mt-0.5" style="'+subColor+'">학과 일괄 관리</div></div>'+pillArrow('#fbbf24','#d97706')+'</button><button onclick="showAdminLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-3" style="'+cardStyle('rgba(199,210,254,0.7)','rgba(224,231,255,0.4)','rgba(99,102,241,0.5)','rgba(99,102,241,0.12)','rgba(199,210,254,0.35)','rgba(224,231,255,0.2)','rgba(99,102,241,0.5)')+'">'+clay3d('#818cf8','#4f46e5','fa-shield-alt','rgba(79,70,229,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">관리자</div><div class="text-sm mt-0.5" style="'+subColor+'">전체 현황 관리</div></div>'+pillArrow('#818cf8','#4f46e5')+'</button><button onclick="showOfficeLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-4" style="'+cardStyle('rgba(254,215,170,0.7)','rgba(255,237,213,0.4)','rgba(234,88,12,0.5)','rgba(234,88,12,0.12)','rgba(254,215,170,0.35)','rgba(255,237,213,0.2)','rgba(234,88,12,0.5)')+'">'+clay3d('#fb923c','#ea580c','fa-building','rgba(234,88,12,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">운영사무실</div><div class="text-sm mt-0.5" style="'+subColor+'">냉난방 신청 관리</div></div>'+pillArrow('#fb923c','#ea580c')+'</button></div>'+(announcement?'<div class="mt-6 p-5 rounded-2xl shadow-card border-2 animate-fade-up stagger-4" style="background:linear-gradient(135deg,rgba(224,231,255,0.5),rgba(199,210,254,0.3))!important;border-color:rgba(99,102,241,0.3)!important"><div style="display:flex;align-items:flex-start;gap:12px"><div style="width:36px;min-width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,#818cf8,#6366f1);box-shadow:inset -2px -2px 4px rgba(0,0,0,0.15),inset 2px 2px 4px rgba(255,255,255,0.3),3px 3px 8px rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px"><i class="fas fa-bullhorn" style="font-size:14px;color:#fff;filter:drop-shadow(1px 1px 1px rgba(0,0,0,0.2))"></i></div><div style="flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;'+annoColor+'">'+_noticeHTML(announcement)+'</div></div></div>':'')+'<div class="text-center mt-8 animate-fade-up stagger-5"><p class="text-sm" style="'+verColor+'">v6.6</p><button onclick="toggleSound()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(soundEnabled?"fa-volume-up text-success-500":"fa-volume-mute text-gray-600")+' mr-1"></i>'+(soundEnabled?'알림소리 ON':'알림소리 OFF')+'</button> <button onclick="toggleDarkMode()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(darkMode?"fa-sun text-warning-500":"fa-moon text-primary-500")+' mr-1"></i>'+(darkMode?'라이트 모드':'다크 모드')+'</button></div></div></div>';
+    return'<div class="min-h-screen flex items-center justify-center px-4 py-8"><div class="max-w-md w-full"><div class="text-center mb-10 animate-fade-up"><div style="width:80px;height:80px;margin:0 auto 16px;border-radius:1.5rem;background:linear-gradient(145deg,#6366f1,#4f46e5,#7c3aed);box-shadow:inset -4px -4px 8px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.2),8px 8px 24px rgba(99,102,241,0.35);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;top:8px;left:12px;width:55%;height:35%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.35),transparent);pointer-events:none"></div><i class="fas fa-building" style="font-size:32px;color:#fff;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.3));position:relative;z-index:1"></i></div><h1 class="text-3xl font-black" style="'+headColor+'">행복관 인원관리</h1><p class="text-base mt-2" style="'+headSubColor+'">화성캠퍼스 기숙사 관리 시스템</p></div><div class="space-y-3">'+studentBtn+'<button onclick="showLeaderLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-2" style="'+cardStyle('rgba(253,230,138,0.7)','rgba(254,243,199,0.4)','rgba(217,119,6,0.5)','rgba(217,119,6,0.12)','rgba(253,230,138,0.35)','rgba(254,243,199,0.2)','rgba(217,119,6,0.5)')+'">'+clay3d('#fbbf24','#d97706','fa-user-tie','rgba(217,119,6,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">학과대표</div><div class="text-sm mt-0.5" style="'+subColor+'">학과 일괄 관리</div></div>'+pillArrow('#fbbf24','#d97706')+'</button><button onclick="showAdminLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-3" style="'+cardStyle('rgba(199,210,254,0.7)','rgba(224,231,255,0.4)','rgba(99,102,241,0.5)','rgba(99,102,241,0.12)','rgba(199,210,254,0.35)','rgba(224,231,255,0.2)','rgba(99,102,241,0.5)')+'">'+clay3d('#818cf8','#4f46e5','fa-shield-alt','rgba(79,70,229,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">관리자</div><div class="text-sm mt-0.5" style="'+subColor+'">전체 현황 관리</div></div>'+pillArrow('#818cf8','#4f46e5')+'</button><button onclick="showOfficeLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-4" style="'+cardStyle('rgba(254,215,170,0.7)','rgba(255,237,213,0.4)','rgba(234,88,12,0.5)','rgba(234,88,12,0.12)','rgba(254,215,170,0.35)','rgba(255,237,213,0.2)','rgba(234,88,12,0.5)')+'">'+clay3d('#fb923c','#ea580c','fa-building','rgba(234,88,12,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">운영사무실</div><div class="text-sm mt-0.5" style="'+subColor+'">냉난방 신청 관리</div></div>'+pillArrow('#fb923c','#ea580c')+'</button></div>'+(announcement?'<div class="mt-6 p-5 rounded-2xl shadow-card border-2 animate-fade-up stagger-4" style="background:linear-gradient(135deg,rgba(224,231,255,0.5),rgba(199,210,254,0.3))!important;border-color:rgba(99,102,241,0.3)!important"><div style="display:flex;align-items:flex-start;gap:12px"><div style="width:36px;min-width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,#818cf8,#6366f1);box-shadow:inset -2px -2px 4px rgba(0,0,0,0.15),inset 2px 2px 4px rgba(255,255,255,0.3),3px 3px 8px rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px"><i class="fas fa-bullhorn" style="font-size:14px;color:#fff;filter:drop-shadow(1px 1px 1px rgba(0,0,0,0.2))"></i></div><div style="flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;'+annoColor+'">'+_noticeHTML(announcement)+'</div></div></div>':'')+'<div class="text-center mt-8 animate-fade-up stagger-5"><p class="text-sm" style="'+verColor+'">v17.00</p><button onclick="toggleSound()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(soundEnabled?"fa-volume-up text-success-500":"fa-volume-mute text-gray-600")+' mr-1"></i>'+(soundEnabled?'알림소리 ON':'알림소리 OFF')+'</button> <button onclick="toggleDarkMode()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(darkMode?"fa-sun text-warning-500":"fa-moon text-primary-500")+' mr-1"></i>'+(darkMode?'라이트 모드':'다크 모드')+'</button></div></div></div>';
 }
 // ============ 학과대표 뷰 ============
 function renderLeaderView(todaySubs,todayOuts){
@@ -13754,9 +13763,11 @@ function _noticeHTML(s){
   for(var i=0;i<lines.length;i++){
     var ln=String(lines[i]).replace(/^[\s\u200b\u2009\u00a0]+/,'').replace(/[\s\u200b\u2009\u00a0]+$/,'');
     if(!ln){ items.push({blank:true}); continue; }
-    if(isBullet(ln)){
-      items.push({m:ln.charAt(0), t:ln.slice(1).replace(/^[\s\u200b\u2009\u00a0]+/,'')});
-    }else if(isOwn(ln)){
+    /* [v16.98] 줄 앞에 색·크기 표식({{파랑:: …}})이 있어도 기호(■·※)를 알아볼 수 있게 분리 */
+    var pm=/^(\{\{[^}]*::\s*)+/.exec(ln), pfx=pm?pm[0]:'', body=ln.slice(pfx.length);
+    if(body && markers.indexOf(body.charAt(0))!==-1){
+      items.push({m:body.charAt(0), t:pfx+body.slice(1).replace(/^[\s\u200b\u2009\u00a0]+/,'')});
+    }else if(isOwn(body)){
       items.push({t:ln});
     }else{
       var last=items.length?items[items.length-1]:null;
@@ -13765,15 +13776,21 @@ function _noticeHTML(s){
     }
   }
   var out='';
-  items.forEach(function(it){
+  items.forEach(function(it,idx){
     if(it.blank){ out+='<div style="height:0.55em"></div>'; return; }
-    var txt='word-break:keep-all;overflow-wrap:break-word;line-height:1.7';
+    var next=(idx<items.length-1)?items[idx+1]:null;
+    var mt=3, mb=8, lh=1.7;
+    if(it.m==='※'){ mt=-3; mb=6; lh=1.22; }
+    if(next && next.m==='※'){ mb=0; }
+    var mg='margin:'+mt+'px 0 '+mb+'px;';
+    var txt='word-break:keep-all;overflow-wrap:break-word;line-height:'+lh;
+    var deco=(it.m==='※')?'border-bottom:2px solid #5f6b29;padding-bottom:5px;':'';   /* [v16.99] ※ 안내줄 진한 올리브 밑줄 */
     if(it.m){
-      out+='<div style="display:flex;align-items:flex-start;gap:6px;margin:3px 0 8px">'
-        +'<span style="flex:0 0 1em;text-align:center;line-height:1.7">'+_fmtNotice(it.m)+'</span>'
+      out+='<div style="display:flex;align-items:flex-start;gap:6px;'+mg+deco+'">'
+        +'<span style="flex:0 0 1em;text-align:center;line-height:'+lh+'">'+_fmtNotice(it.m)+'</span>'
         +'<span class="ann-line" style="flex:1 1 auto;min-width:0;'+txt+'">'+_fmtNotice(it.t)+'</span></div>';
     }else{
-      out+='<div class="ann-line" style="margin:3px 0 8px;padding-left:1em;'+txt+'">'+_fmtNotice(it.t)+'</div>';
+      out+='<div class="ann-line" style="'+mg+';padding-left:1em;'+txt+'">'+_fmtNotice(it.t)+'</div>';
     }
   });
   return out;
