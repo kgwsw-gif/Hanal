@@ -1,3 +1,4 @@
+<!-- ✅ [v16.82] 관리자→교육생 개인 전달사항이 저장되지 않던 문제 수정: ①저장 성공 시 로컬 목록에 즉시 반영·시트 즉시 갱신 ②실패 시 실제 오류코드를 토스트로 표시·콘솔 로그 ③messages 실시간 구독 오류 시 자동 재시도(+수신 즉시 화면 갱신) ④시트 재렌더 때 작성 중인 학과·학생·내용 보존 -->
 <!-- ✅ [v16.81] success 토스트(도장님 환영합니다 등) 초록을 조금 어둡게: #10b981 → #059669(앱 success-600) -->
 <!-- ✅ [v16.80] 토스트 색상: success(도장님 환영합니다 등) → 잔류 확인 버튼과 같은 초록(#10b981, bg-success-500), info(표시할 활성 공지가 없습니다 등) → 기존 환영 토스트의 주황(#d28b57) -->
 <!-- ✅ [v16.79] v16.78에서 바꾼 열쇠·스피커 버튼 색상을 되돌림 — v16.77 내용 그대로(스피커 연초록/회색, 열쇠 연보라) -->
@@ -2410,18 +2411,27 @@ html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]:hover,html body .d
   window.__v1619StudentSend=function(){
     try{
       var t=document.getElementById('v1619StuMsgText');
-      if(!t) return;
+      if(!t){ toast('전달사항 화면을 다시 열어 주세요','error'); return; }
       var text=String(t.value||'').trim();
       if(!text){ toast('전달할 내용을 입력하세요','error'); return; }
       if(typeof db==='undefined' || !db){ toast('연결이 없어 전송할 수 없습니다','error'); return; }
       var me=(typeof currentStudent!=='undefined'?String(currentStudent):'');
       var dept='';
       try{ if(typeof currentStudentDept==='function') dept=currentStudentDept()||''; }catch(e){}
-      db.collection('messages').add({type:'student-to-admin',department:dept,student:me,author:me,text:text,status:'unread',createdAt:new Date().toISOString()}).then(function(){
-        t.value='';
+      var payloadS={type:'student-to-admin',department:dept,student:me,author:me,text:text,status:'unread',createdAt:new Date().toISOString()};
+      db.collection('messages').add(payloadS).then(function(ref){
+        try{ var nid=(ref&&ref.id)||''; if(typeof messages!=='undefined' && Array.isArray(messages) && nid && !messages.some(function(m){return m&&m.id===nid;})) messages.unshift(Object.assign({id:nid},payloadS)); }catch(e){}
+        try{ t.value=''; }catch(e){}
         toast('관리자에게 전달했습니다','success');
-      }).catch(function(){ toast('전송 실패','error'); });
-    }catch(e){}
+        setTimeout(function(){ try{ if(typeof window.__v1621SyncMsgFab==='function') window.__v1621SyncMsgFab(); }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} }, 60);
+      }).catch(function(err){
+        try{ console.error('[전달사항 저장 실패]', err); }catch(e){}
+        toast('전송 실패: '+String((err&&(err.code||err.message))||'알 수 없는 오류'),'error');
+      });
+    }catch(e){
+      try{ console.error('[전달사항 전송 오류]', e); }catch(_){}
+      try{ toast('전송 오류: '+String((e&&e.message)||e),'error'); }catch(_){}
+    }
   };
 
   /* ===== 관리자 화면: 발송 카드 + 받은 전달사항(답장) + 보낸 내역 ===== */
@@ -2536,17 +2546,27 @@ html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]:hover,html body .d
   window.__v1619Send=function(){
     try{
       var d=document.getElementById('v1619MsgDept'), s=document.getElementById('v1619MsgStudent'), t=document.getElementById('v1619MsgText');
-      if(!d||!s||!t) return;
+      if(!d||!s||!t){ toast('전달사항 화면을 다시 열어 주세요','error'); return; }
       var dept=d.value, stu=s.value, text=String(t.value||'').trim();
       if(!dept){ toast('학과를 선택하세요','error'); return; }
       if(!stu){ toast('학생을 선택하세요','error'); return; }
       if(!text){ toast('전달할 내용을 입력하세요','error'); return; }
       if(typeof db==='undefined' || !db){ toast('연결이 없어 전송할 수 없습니다','error'); return; }
-      db.collection('messages').add({type:'admin-to-student',department:dept,student:stu,text:text,sender:'admin',status:'unread',createdAt:new Date().toISOString()}).then(function(){
-        t.value='';
+      var payload={type:'admin-to-student',department:dept,student:stu,text:text,sender:'admin',status:'unread',createdAt:new Date().toISOString()};
+      db.collection('messages').add(payload).then(function(ref){
+        try{ var nid=(ref&&ref.id)||''; if(typeof messages!=='undefined' && Array.isArray(messages) && nid && !messages.some(function(m){return m&&m.id===nid;})) messages.unshift(Object.assign({id:nid},payload)); }catch(e){}
+        try{ t.value=''; }catch(e){}
+        try{ var _t2=document.getElementById('v1619MsgText'); if(_t2) _t2.value=''; }catch(e){}
         toast(stu+' 학생에게 전달사항을 보냈습니다','success');
-      }).catch(function(){ toast('전송 실패','error'); });
-    }catch(e){}
+        setTimeout(function(){ try{ if(typeof window.__v1621SyncMsgFab==='function') window.__v1621SyncMsgFab(); }catch(e){} try{ if(typeof render==='function') render(); }catch(e){} }, 60);
+      }).catch(function(err){
+        try{ console.error('[전달사항 저장 실패]', err); }catch(e){}
+        toast('전송 실패: '+String((err&&(err.code||err.message))||'알 수 없는 오류'),'error');
+      });
+    }catch(e){
+      try{ console.error('[전달사항 전송 오류]', e); }catch(_){}
+      try{ toast('전송 오류: '+String((e&&e.message)||e),'error'); }catch(_){}
+    }
   };
   /* 메뉴 제어(showStudentMessage) 실시간 동기화 */
   (function bindMenu(){
@@ -2633,7 +2653,19 @@ html body .dg-btn2--slate[onclick="showPrivacyPolicyModal()"]:hover,html body .d
   function renderSheet(){
     var sh=q('v1621MsgSheet');
     if(!sh || !sh.classList || !sh.classList.contains('on')) return;
+    /* [v16.82] 시트를 다시 그려도 작성 중인 학과·학생·내용이 지워지지 않게 보존 */
+    var _dr={dept:'',stu:'',text:'',stuText:''};
+    try{
+      var d0=document.getElementById('v1619MsgDept'), s0=document.getElementById('v1619MsgStudent'), t0=document.getElementById('v1619MsgText'), st0=document.getElementById('v1619StuMsgText');
+      if(d0) _dr.dept=d0.value||''; if(s0) _dr.stu=s0.value||''; if(t0) _dr.text=t0.value||''; if(st0) _dr.stuText=st0.value||'';
+    }catch(e){}
     sh.innerHTML=sheetHtml();
+    try{
+      if(_dr.dept){ var d1=document.getElementById('v1619MsgDept'); if(d1){ d1.value=_dr.dept; try{ if(typeof window.__v1619RefreshStudents==='function') window.__v1619RefreshStudents(); }catch(e){} } }
+      if(_dr.stu){ var s1=document.getElementById('v1619MsgStudent'); if(s1) s1.value=_dr.stu; }
+      if(_dr.text){ var t1=document.getElementById('v1619MsgText'); if(t1) t1.value=_dr.text; }
+      if(_dr.stuText){ var st1=document.getElementById('v1619StuMsgText'); if(st1) st1.value=_dr.stuText; }
+    }catch(e){}
   }
   window.__v1621OpenSheet=function(){
     if(!onOff()) return;
@@ -7748,7 +7780,25 @@ function refreshHvacListener() {
     db.collection('settings').doc('dormGuide').onSnapshot(function(doc){var _dgData=(doc.exists&&doc.data())?doc.data():null;window._dormGuideText=(_dgData&&_dgData.content)?_dgData.content:null;/* [v16.52] 캠퍼스맵 이미지 동기화 */window._dormGuideMap=(_dgData&&typeof _dgData.mapImage==='string')?_dgData.mapImage:null;if(window._loaded)debouncedRender();});
     db.collection('settings').doc('penaltyGuide').onSnapshot(function(doc){window._penaltyGuideText=(doc.exists&&doc.data()&&doc.data().content)?doc.data().content:null;if(window._loaded)debouncedRender();});
     db.collection('settings').doc('reportNotice').onSnapshot(function(doc){window._reportNoticeText=(doc.exists&&doc.data()&&typeof doc.data().text==='string')?doc.data().text:null;if(window._loaded&&typeof debouncedRender==='function')debouncedRender();});
-    db.collection('messages').orderBy('createdAt','desc').limit(50).onSnapshot(function(snap){messages=snap.docs.map(function(doc){return Object.assign({id:doc.id},doc.data())});checkLoaded()});
+    /* [v16.82] messages 실시간 구독 — 오류 시 재시도 + 수신 즉시 전달사항 화면 갱신 */
+    var _msgTries=0,_msgUnsub=null;
+    var _msgSub=function(){
+      try{ if(typeof _msgUnsub==='function') _msgUnsub(); }catch(e){}
+      try{
+        _msgUnsub=db.collection('messages').orderBy('createdAt','desc').limit(50).onSnapshot(function(snap){
+          _msgTries=0;
+          messages=snap.docs.map(function(doc){return Object.assign({id:doc.id},doc.data())});
+          try{ if(typeof window.__v1621SyncMsgFab==='function') window.__v1621SyncMsgFab(); }catch(e){}
+          checkLoaded();
+        },function(e){
+          _msgTries++;
+          try{ console.warn('[messages 실시간 오류] 재시도('+_msgTries+'):', e&&e.code); }catch(_){}
+          checkLoaded();
+          if(_msgTries<=10) setTimeout(_msgSub, 3000);
+        });
+      }catch(e){ checkLoaded(); }
+    };
+    _msgSub();
     refreshHvacListener(); checkLoaded();
     db.collection('facilityRequests').orderBy('createdAt','desc').limit(50).onSnapshot(function(snap){facilityRequests=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(typeof render==='function'&&document.getElementById('app')&&document.getElementById('app').style.display!=='none')debouncedRender()});
 var _secLoad8=function(){try{if(window._secLive__secLoad8)window._secLive__secLoad8()}catch(e){}window._secLive__secLoad8=db.collection('penaltyPoints').orderBy('createdAt','desc').limit(300).onSnapshot(function(snap){penaltyPoints=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});if(_loaded)debouncedRender();checkLoaded()},function(e){console.error('[SEC-FIX v3.4] penaltyPoints 실시간 오류:',e&&e.message)})};_secLoad8();(window._secReloaders=window._secReloaders||[]).push(_secLoad8);;
