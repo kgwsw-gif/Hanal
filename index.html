@@ -1,3 +1,8 @@
+<!-- ✅ [v16.79] v16.78에서 바꾼 열쇠·스피커 버튼 색상을 되돌림 — v16.77 내용 그대로(스피커 연초록/회색, 열쇠 연보라) -->
+<!-- ✅ [v16.77] '벌점 기준표 보기' 버튼 모양을 퇴사 신청 버튼과 동일하게(1.5px 테두리·입체그림자 제거·왼쪽 36px 아이콘칩·오른쪽 꺾쇠·좌측 정렬) — 색은 중간 올리브 유지 -->
+<!-- ✅ [v16.76] '벌점 기준표 보기' 버튼(.dg-btn2--amber)을 중간 올리브로 조정 — 배경 #94a256, 글자 #2f3a1a, 테두리·입체그림자 #7f8b4d (노랑 원본과 진한 올리브 사이 톤) -->
+<!-- ✅ [v16.75] '벌점 기준표 보기' 버튼(.dg-btn2--amber)을 진한 올리브로 변경 — 배경 #5f6b29, 글자 #f7f8ee, 테두리·입체그림자 #4a5520 (형태 유지) -->
+<!-- ✅ [v16.74] '벌점 기준표 보기' 버튼(.dg-btn2--amber) 색상을 연한 올리브로 변경 — 배경 #f4f6e2, 글자 #5f6b29, 테두리·입체그림자 #cfd8a2 (형태/크기 유지) -->
 <!-- ✅ [v16.73] '예비 등록' 버튼 2곳(목록 모달의 + 예비 등록 / 등록 폼의 예비 등록) 배경을 퇴사 신청과 같은 주황(#d28b57, 테두리 #b9763f)으로 변경 -->
 <!-- ✅ [v16.72] error 토스트 → 앱 주황계열(#c07c48), warning 토스트 → 앱 올리브(#6a772d) 단색으로 변경 -->
 <!-- ✅ [v16.71] info 토스트('표시할 활성 공지가 없습니다' 등)의 그라데이션 제거 → 아이콘버튼 진한 올리브(#5f6b29) 단색 -->
@@ -1639,11 +1644,19 @@ html body #adminSettingsTab#adminSettingsTab#adminSettingsTab #sec-ops-hub butto
 .dg-btn2{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;padding:15px 12px;border-radius:16px;font-weight:800;font-size:17px;letter-spacing:-0.01em;font-family:inherit;line-height:1.25;cursor:pointer;transition:transform .08s ease,box-shadow .08s ease;-webkit-tap-highlight-color:transparent;text-align:center}
 .dg-btn2--sky{background:#eff6ff;color:#1d4ed8;border:2px solid #bfdbfe;box-shadow:0 4px 0 #bfdbfe}
 .dg-btn2--sky:active{transform:translateY(3px);box-shadow:0 1px 0 #bfdbfe}
-.dg-btn2--amber{background:#fffbeb;color:#b45309;border:2px solid #fde68a;box-shadow:0 4px 0 #fde68a}
-.dg-btn2--amber:active{transform:translateY(3px);box-shadow:0 1px 0 #fde68a}
+.dg-btn2--amber{background:#94a256;color:#2f3a1a;border:2px solid #7f8b4d;box-shadow:0 4px 0 #7f8b4d}
+.dg-btn2--amber:active{transform:translateY(3px);box-shadow:0 1px 0 #7f8b4d}
 @media (prefers-reduced-motion:reduce){.dg-btn2{transition:none}}
 html.dark .dg-btn2--sky{background:rgba(30,64,175,0.30);color:#dbeafe;border-color:#3b82f6;box-shadow:0 4px 0 #1e3a8a}
-html.dark .dg-btn2--amber{background:rgba(180,83,9,0.28);color:#fde68a;border-color:#d97706;box-shadow:0 4px 0 #92400e}
+html.dark .dg-btn2--amber{background:#7f8b4d;color:#f7f8ee;border-color:#6a772d;box-shadow:0 4px 0 #55601f}
+/* [v16.77] '벌점 기준표 보기' 버튼 모양을 퇴사 신청 버튼과 동일하게 — 1.5px 테두리·그림자 없음·왼쪽 아이콘칩(36px)·오른쪽 꺾쇠 */
+button.dg-btn2--amber{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:0;padding:10px 14px;border:1.5px solid #7f8b4d!important;border-radius:16px;background:#94a256!important;background-image:none!important;color:#2f3a1a!important;font-size:17.5px;font-weight:800;line-height:1.25;box-shadow:none!important;text-align:left;letter-spacing:-0.01em}
+button.dg-btn2--amber:active{background:#7f8b4d!important;border-color:#68743c!important;transform:none!important;box-shadow:none!important}
+button.dg-btn2--amber i{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,0.5);color:#2f3a1a!important;font-size:14px;margin:0!important;flex:0 0 auto}
+button.dg-btn2--amber::after{content:'';flex:0 0 auto;width:8px;height:8px;margin-left:auto;border-top:2px solid rgba(47,58,26,0.7);border-right:2px solid rgba(47,58,26,0.7);transform:rotate(45deg)}
+html.dark button.dg-btn2--amber{background:#7f8b4d!important;border-color:#6a772d!important;color:#f7f8ee!important}
+html.dark button.dg-btn2--amber i{background:rgba(255,255,255,0.25);color:#f7f8ee!important}
+html.dark button.dg-btn2--amber::after{border-top-color:rgba(247,248,238,0.8);border-right-color:rgba(247,248,238,0.8)}
 /* [v16.52] 퇴사 신청(빨강) · 개인정보처리방침(회색)도 같은 입체 버튼으로 통일 */
 .dg-btn2--danger{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;border:2px solid #dc2626;box-shadow:0 4px 0 #b91c1c}
 .dg-btn2--danger:active{transform:translateY(3px);box-shadow:0 1px 0 #b91c1c}
