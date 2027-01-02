@@ -1,3 +1,10 @@
+<!-- ✅ [v18.11] 필독 공지 본문 줄 합침 보정 — 빨간 표식({{빨강:■ …}}) 줄이 앞 항목에 붙던 문제와 콜론 뒤 강제 줄바꿈 제거, 항목별 한 줄 표시 -->
+<!-- ✅ [v18.10] 로그인 화면 세련 개선(보라 로고 유지) — 필독 공지 배지+제목 헤더·구분선·압축 본문 / 역할 선택 라벨 / 카드 간격 11px·화살표 clay 통일 / 하단 유리 칩+영문 버전 캡션 / 로그인 전용 2색 배경 -->
+<!-- ✅ [v18.9] 로그인 공지(필독) 박스가 사라지던 문제 — 공지 텍스트를 localStorage에 캐시해 서버 응답이 늦거나 실패해도 첫 화면부터 표시. 서버 공지가 삭제되면 캐시도 삭제 -->
+<!-- ✅ [v18.8] 로그인 공지(필독) 박스 확성기 아이콘을 인디고→올리브 그라데이션(#94a256→#4b5320)과 올리브 그림자로 변경 -->
+<!-- ✅ [v18.7] 로그인 공지(필독) 박스 배경을 흐린 올리브 그라데이션으로 변경(다른 역할 카드와 같은 rgba(…,0.7)→rgba(…,0.4) 형식) + 다크모드 대응 규칙 추가 -->
+<!-- ✅ [v18.6] 로그인 공지(필독) 박스 테두리 — shadow-card의 1px 강제 테두리를 제거해 역할 카드와 같은 4px 이중 테두리로 변경(반투명 올리브 테두리+안쪽 라인+부드러운 그림자 그라데이션) -->
+<!-- ✅ [v18.5] 로그인 화면 공지(필독) 박스 테두리 — 굵기를 다른 역할 카드와 같은 border-4(4px)로, 색을 올리브 #4b5320으로 변경 -->
 <!-- ✅ [v18.4] 서약서 제출 후 호실 안내 창이 안 뜨던 문제 수정 — 호실 데이터 도착까지 재시도, 제출 직후엔 이전 확인기록 무시, 상태값 지연과 무관하게 표시, 성공 애니메이션 종료 감시 후 강제 표시 -->
 <!-- ✅ [v18.3] 부제가 너무 붙어 보여 조금 아래로 — 로딩 top -10px→-6px, 로그인 top -4px→-2px -->
 <!-- ✅ [v18.2] 로딩·로그인 부제의 위로 이동이 실제로 적용되도록 수정 — inline-block 에서는 margin-top 이 글자 위치를 못 옮겨서 position:relative;top 으로 변경(로딩 -10px, 로그인 -4px) -->
@@ -577,6 +584,12 @@ function loadExcelJS(){
         body{background:linear-gradient(160deg,#a8c0ae 0%,#c9b8d4 20%,#b8cce0 40%,#d4c5a8 60%,#a8bfcf 80%,#b5d4be 100%);background-size:600% 600%;animation:bgGradientMove 100s ease infinite;min-height:100vh;position:relative}
         body::before{content:'';position:fixed;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(129,199,132,0.3) 0%,transparent 60%);pointer-events:none;z-index:0}
         body::after{content:'';position:fixed;bottom:-30%;left:-30%;width:80%;height:80%;background:radial-gradient(circle,rgba(100,181,246,0.2) 0%,transparent 60%);pointer-events:none;z-index:0}
+        html:not(.dark) body:has(#app > .min-h-screen){background:radial-gradient(130% 90% at 12% 0%,#f0f2e6 0%,#e9ebe4 42%,#e2e6ee 100%)!important;animation:none!important}
+        html:not(.dark) body:has(#app > .min-h-screen)::before,html:not(.dark) body:has(#app > .min-h-screen)::after{display:none!important}
+        html.dark [style*="rgba(255,255,255,0.55)"][style*="border-radius:999px"]{background:rgba(40,40,65,0.72)!important;border-color:rgba(90,90,130,0.45)!important;color:#dbe3ea!important}
+        .loginAnnBody div[style*="display:flex"]{margin:2px 0 6px!important}
+        .loginAnnBody .ann-line{line-height:1.6!important}
+        .loginAnnBody div[style*="height:0.55em"]{height:0.3em!important}
         #app{position:relative;z-index:1}
         @keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}@keyframes bgGradientMove{0%{background-position:0% 0%}16%{background-position:100% 0%}33%{background-position:100% 100%}50%{background-position:50% 50%}66%{background-position:0% 100%}83%{background-position:50% 0%}100%{background-position:0% 0%}}
         .bg-white{background:rgba(228,234,228,0.75)!important;backdrop-filter:blur(25px)!important;-webkit-backdrop-filter:blur(25px)!important;border:1px solid rgba(255,255,255,0.7)!important}
@@ -620,7 +633,7 @@ html.dark table th,html.dark table td{color:#c0c0d0!important;border-color:rgba(
 html.dark .bg-gradient-to-br{filter:brightness(0.8)!important}html.dark .card-interactive[style]{background:rgba(30,30,50,0.85)!important;backdrop-filter:blur(25px)!important;-webkit-backdrop-filter:blur(25px)!important}html.dark [style*="rgba(187,247,208"]{background:rgba(16,85,55,0.5)!important}html.dark [style*="rgba(253,230,138"]{background:rgba(120,80,10,0.4)!important}html.dark [style*="rgba(199,210,254"]{background:rgba(55,48,120,0.5)!important}html.dark [style*="rgba(254,215,170"]{background:rgba(120,50,10,0.4)!important}html.dark [style*="background:linear-gradient(135deg"]{backdrop-filter:blur(25px)!important;-webkit-backdrop-filter:blur(25px)!important}
 html.dark [style*="rgba(209,250,229"]{background:rgba(16,85,55,0.5)!important}
 html.dark [style*="rgba(254,243,199"]{background:rgba(120,80,10,0.4)!important}
-html.dark [style*="rgba(224,231,255"]{background:rgba(55,48,120,0.5)!important}
+html.dark [style*="rgba(224,231,255"]{background:rgba(55,48,120,0.5)!important}html.dark [style*="rgba(217,226,176"]{background:rgba(75,83,32,0.45)!important}
 html.dark [style*="rgba(200,200,200"]{background:rgba(50,50,70,0.5)!important}
 html.dark .border-success-200{border-color:rgba(16,85,55,0.5)!important}
 html.dark .border-warning-200{border-color:rgba(120,80,10,0.5)!important}
@@ -7728,7 +7741,7 @@ function toggleHistorySection(){window._historyOpen=!window._historyOpen;var el=
 function togglePeriodSection(){window._periodOpen=!window._periodOpen;var el=document.getElementById('periodBody');if(el)el.style.display=window._periodOpen?'block':'none';var ch=document.getElementById('periodChev');if(ch)ch.className='fas '+(window._periodOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-600'}
 function toggleHistorySection(){window._historyOpen=!window._historyOpen;var el=document.getElementById('historyBody');if(el)el.style.display=window._historyOpen?'block':'none';var ch=document.getElementById('historyChev');if(ch)ch.className='fas '+(window._historyOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-600'}
 function togglePeriodSection(){window._periodOpen=!window._periodOpen;var el=document.getElementById('periodBody');if(el)el.style.display=window._periodOpen?'block':'none';var ch=document.getElementById('periodChev');if(ch)ch.className='fas '+(window._periodOpen?'fa-chevron-up':'fa-chevron-down')+' text-gray-600'}
-var currentDate=getCurrentDate(),submissions=[],outings=[],outingHistory=[],resignRequests=[],deletionLogs=[],announcement='',adminTab='status',loginLogs=[],quickSubmitMode=null,adminBatchMode=null;
+var currentDate=getCurrentDate(),submissions=[],outings=[],outingHistory=[],resignRequests=[],deletionLogs=[],announcement=(function(){try{return localStorage.getItem('annCache_v1')||''}catch(e){return ''}})(),adminTab='status',loginLogs=[],quickSubmitMode=null,adminBatchMode=null;
 
 window._accSolo=function(keep,ids){try{window._submitRankOpen=false;}catch(e){}try{(ids||[]).forEach(function(id){if(id===keep)return;try{manageSectionState[id]=false;}catch(e){}if((id==='sec-staff-room'||id==='sec-repair-room')&&window._erOpen===id){try{window._erOpen=null;}catch(e){}}var el=document.getElementById(id);if(el)el.style.setProperty('display','none','important');var ic=document.getElementById('secIcon-'+id);if(ic)ic.className=ic.className.replace('fa-chevron-up','fa-chevron-down');});}catch(e){}};
 var manageSectionState = {'sec-students':false,'sec-departments':false};
@@ -7871,7 +7884,7 @@ function refreshHvacListener() {
       window.addEventListener('online',recover);
       watch();
     })();
-    var _annOk=function(doc){announcement=(doc.exists?doc.data().text:'')||'';checkLoaded()};var _annTries=0;var _annSub=function(){db.collection('announcement').doc('current').onSnapshot(_annOk,function(e){_annTries++;console.warn('[SEC-FIX v3.5] 공지 실시간 오류 — 재시도('+_annTries+'):',e&&e.code);if(_annTries<=10)setTimeout(_annSub,3000);checkLoaded()})};_annSub();
+    var _annOk=function(doc){var _at=(doc.exists?doc.data().text:'')||'';announcement=_at;try{if(doc.exists){localStorage.setItem('annCache_v1',_at)}else{localStorage.removeItem('annCache_v1')}}catch(e){}checkLoaded()};var _annTries=0;var _annSub=function(){db.collection('announcement').doc('current').onSnapshot(_annOk,function(e){_annTries++;console.warn('[SEC-FIX v3.5] 공지 실시간 오류 — 재시도('+_annTries+'):',e&&e.code);if(_annTries<=10)setTimeout(_annSub,3000);checkLoaded()})};_annSub();
     db.collection('loginLogs').orderBy('timestamp','desc').limit(20).onSnapshot(function(snap){loginLogs=snap.docs.map(function(doc){return Object.assign({id:doc.id},doc.data())});checkLoaded()});
     db.collection('settings').doc('submitControl').onSnapshot(function(doc){if(doc.exists){submitMode=doc.data().mode||'always';submitManualOpen=doc.data().manualOpen!==false}checkLoaded()});
     db.collection('settings').doc('dormGuide').onSnapshot(function(doc){var _dgData=(doc.exists&&doc.data())?doc.data():null;window._dormGuideText=(_dgData&&_dgData.content)?_dgData.content:null;/* [v16.52] 캠퍼스맵 이미지 동기화 */window._dormGuideMap=(_dgData&&typeof _dgData.mapImage==='string')?_dgData.mapImage:null;if(window._loaded)debouncedRender();});
@@ -8337,7 +8350,7 @@ async function afterStudentLogin(name){
   }else setTimeout(showNotice,900);
 }
 async function logout(){
-  /* [v18.4] 로그아웃 버튼을 눌러도 화면이 그대로이던 문제 수정 —
+  /* [v18.11] 로그아웃 버튼을 눌러도 화면이 그대로이던 문제 수정 —
      감사로그 전송·Firebase signOut(네트워크)을 기다리지 않고 화면 상태를 먼저 즉시 초기화한 뒤 서버 로그아웃은 뒤에서 처리.
      isOfficeLoggedIn·isNutritionistLoggedIn·_adminViewBackup 등 남아 있던 플래그도 함께 초기화. */
   try{window._adminStudentView=false;}catch(e){}
@@ -12326,7 +12339,7 @@ function renderLanding(){
     var titleColor=isDark?'color:#f1f5f9':'color:#111827';
     var subColor=isDark?'color:#e2e8f0;font-weight:600':'color:#374151;font-weight:600';
     var headColor=isDark?'color:#e2e8f0':'color:#111827';
-    var headSubColor='display:inline-block;padding:0;position:relative;top:-2px;background:none;border:none;box-shadow:none;color:#4b5320;font-weight:700;letter-spacing:0.2px;text-shadow:1.30px 0.00px 0 #fbdfc4,0.92px 0.92px 0 #fbdfc4,0.00px 1.30px 0 #fbdfc4,-0.92px 0.92px 0 #fbdfc4,-1.30px 0.00px 0 #fbdfc4,-0.92px -0.92px 0 #fbdfc4,-0.00px -1.30px 0 #fbdfc4,0.92px -0.92px 0 #fbdfc4,2.30px 0.00px 0 #fbdfc4,1.63px 1.63px 0 #fbdfc4,0.00px 2.30px 0 #fbdfc4,-1.63px 1.63px 0 #fbdfc4,-2.30px 0.00px 0 #fbdfc4,-1.63px -1.63px 0 #fbdfc4,-0.00px -2.30px 0 #fbdfc4,1.63px -1.63px 0 #fbdfc4;-webkit-font-smoothing:antialiased';   /* [v18.4] 박스 제거 — 글씨 모양을 따라가는 연한 올리브 테두리(외곽선)만 남김 */
+    var headSubColor='display:inline-block;padding:0;position:relative;top:-2px;background:none;border:none;box-shadow:none;color:#4b5320;font-weight:700;letter-spacing:0.2px;text-shadow:1.30px 0.00px 0 #fbdfc4,0.92px 0.92px 0 #fbdfc4,0.00px 1.30px 0 #fbdfc4,-0.92px 0.92px 0 #fbdfc4,-1.30px 0.00px 0 #fbdfc4,-0.92px -0.92px 0 #fbdfc4,-0.00px -1.30px 0 #fbdfc4,0.92px -0.92px 0 #fbdfc4,2.30px 0.00px 0 #fbdfc4,1.63px 1.63px 0 #fbdfc4,0.00px 2.30px 0 #fbdfc4,-1.63px 1.63px 0 #fbdfc4,-2.30px 0.00px 0 #fbdfc4,-1.63px -1.63px 0 #fbdfc4,-0.00px -2.30px 0 #fbdfc4,1.63px -1.63px 0 #fbdfc4;-webkit-font-smoothing:antialiased';   /* [v18.11] 박스 제거 — 글씨 모양을 따라가는 연한 올리브 테두리(외곽선)만 남김 */
     var annoColor=isDark?'color:#e2e8f0':'color:#1f2937';
     var verColor=isDark?'color:#64748b':'color:#4b5563';
 
@@ -12335,7 +12348,7 @@ function renderLanding(){
     }
 
     function pillArrow(c1,c2){
-        return '<div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,'+c1+','+c2+');display:flex;align-items:center;justify-content:center;box-shadow:2px 2px 6px rgba(0,0,0,0.15);transition:transform .2s ease;opacity:0.8"><i class="fas fa-chevron-right" style="font-size:14px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.2))"></i></div>';
+        return '<div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,'+c1+','+c2+');display:flex;align-items:center;justify-content:center;box-shadow:inset 2px 2px 4px rgba(255,255,255,0.35),inset -2px -2px 4px rgba(0,0,0,0.18),2px 3px 7px rgba(0,0,0,0.16);transition:transform .2s ease"><i class="fas fa-chevron-right" style="font-size:14px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.2))"></i></div>';
     }
 
     function cardStyle(bg1,bg2,bc,shadow,darkBg1,darkBg2,darkBc){
@@ -12345,7 +12358,7 @@ function renderLanding(){
 
     var _dataReady=(window._loaded===true);var studentBtn=_c.allowed?'<button '+(_dataReady?'onclick="showStudentLogin()"':'disabled style="pointer-events:none;filter:grayscale(70%);opacity:0.65"')+' class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-1" style="'+cardStyle('rgba(187,247,208,0.7)','rgba(209,250,229,0.4)','rgba(16,185,129,0.5)','rgba(16,185,129,0.12)','rgba(187,247,208,0.35)','rgba(209,250,229,0.2)','rgba(16,185,129,0.5)')+'">'+clay3d(_dataReady?'#34d399':'#9ca3af',_dataReady?'#059669':'#6b7280','fa-user-graduate','rgba(5,150,105,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">'+(_dataReady?'교육생':'데이터 준비 중...')+'</div><div class="text-sm mt-0.5" style="'+subColor+'">'+(menuControlSettings.showOutingRequest!==false?'잔류/외박/외출 신청':'잔류/외박 신청')+'</div></div>'+pillArrow('#34d399','#059669')+'</button>':'<div class="w-full p-5 rounded-2xl shadow-card border border-gray-200 flex items-center gap-4 animate-fade-up stagger-1" style="background:rgba(200,200,200,0.3)!important;opacity:0.5"><div class="w-14 h-14 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center flex-shrink-0"><i class="fas fa-lock text-gray-600 text-2xl"></i></div><div class="text-left flex-1"><div class="font-bold text-gray-600 text-lg">교육생</div><div class="text-sm text-danger-500 mt-0.5">'+(_c.reason||'인원보고가 비활성화 상태입니다').replace(/\n/g,' ')+'</div></div></div>';
 
-    return'<div class="min-h-screen flex items-center justify-center px-4 py-8"><div class="max-w-md w-full"><div class="text-center mb-10 animate-fade-up"><div style="width:80px;height:80px;margin:0 auto 16px;border-radius:1.5rem;background:linear-gradient(145deg,#6366f1,#4f46e5,#7c3aed);box-shadow:inset -4px -4px 8px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.2),8px 8px 24px rgba(99,102,241,0.35);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;top:8px;left:12px;width:55%;height:35%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.35),transparent);pointer-events:none"></div><i class="fas fa-building" style="font-size:32px;color:#fff;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.3));position:relative;z-index:1"></i></div><h1 class="text-3xl font-black" style="'+headColor+'">행복관 생활관리</h1><p class="text-base mt-2" style="'+headSubColor+'">화성캠퍼스 기숙사 관리 시스템</p></div><div class="space-y-3">'+studentBtn+'<button onclick="showLeaderLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-2" style="'+cardStyle('rgba(253,230,138,0.7)','rgba(254,243,199,0.4)','rgba(217,119,6,0.5)','rgba(217,119,6,0.12)','rgba(253,230,138,0.35)','rgba(254,243,199,0.2)','rgba(217,119,6,0.5)')+'">'+clay3d('#fbbf24','#d97706','fa-user-tie','rgba(217,119,6,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">학과대표</div><div class="text-sm mt-0.5" style="'+subColor+'">학과 일괄 관리</div></div>'+pillArrow('#fbbf24','#d97706')+'</button><button onclick="showAdminLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-3" style="'+cardStyle('rgba(199,210,254,0.7)','rgba(224,231,255,0.4)','rgba(99,102,241,0.5)','rgba(99,102,241,0.12)','rgba(199,210,254,0.35)','rgba(224,231,255,0.2)','rgba(99,102,241,0.5)')+'">'+clay3d('#818cf8','#4f46e5','fa-shield-alt','rgba(79,70,229,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">관리자</div><div class="text-sm mt-0.5" style="'+subColor+'">전체 현황 관리</div></div>'+pillArrow('#818cf8','#4f46e5')+'</button><button onclick="showOfficeLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-4" style="'+cardStyle('rgba(254,215,170,0.7)','rgba(255,237,213,0.4)','rgba(234,88,12,0.5)','rgba(234,88,12,0.12)','rgba(254,215,170,0.35)','rgba(255,237,213,0.2)','rgba(234,88,12,0.5)')+'">'+clay3d('#fb923c','#ea580c','fa-building','rgba(234,88,12,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">운영사무실</div><div class="text-sm mt-0.5" style="'+subColor+'">냉난방 신청 관리</div></div>'+pillArrow('#fb923c','#ea580c')+'</button></div>'+(announcement?'<div class="mt-6 px-3 py-5 rounded-2xl shadow-card border-2 animate-fade-up stagger-4" style="background:linear-gradient(135deg,rgba(224,231,255,0.5),rgba(199,210,254,0.3))!important;border-color:rgba(99,102,241,0.3)!important"><div style="display:flex;align-items:flex-start;gap:2px"><div style="width:24px;min-width:24px;height:24px;border-radius:8px;background:linear-gradient(145deg,#818cf8,#6366f1);box-shadow:inset -2px -2px 4px rgba(0,0,0,0.15),inset 2px 2px 4px rgba(255,255,255,0.3),3px 3px 8px rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px"><i class="fas fa-bullhorn" style="font-size:12px;color:#fff;filter:drop-shadow(1px 1px 1px rgba(0,0,0,0.2))"></i></div><div style="flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;'+annoColor+'">'+_noticeHTML(announcement)+'</div></div></div>':'')+'<div class="text-center mt-8 animate-fade-up stagger-5"><p class="text-sm" style="'+verColor+'">v18.4</p><button onclick="toggleSound()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(soundEnabled?"fa-volume-up text-success-500":"fa-volume-mute text-gray-600")+' mr-1"></i>'+(soundEnabled?'알림소리 ON':'알림소리 OFF')+'</button> <button onclick="toggleDarkMode()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(darkMode?"fa-sun text-warning-500":"fa-moon text-primary-500")+' mr-1"></i>'+(darkMode?'라이트 모드':'다크 모드')+'</button></div></div></div>';
+    return'<div class="min-h-screen flex items-center justify-center px-4 py-8"><div class="max-w-md w-full"><div class="text-center mb-10 animate-fade-up"><div style="width:80px;height:80px;margin:0 auto 16px;border-radius:1.5rem;background:linear-gradient(145deg,#6366f1,#4f46e5,#7c3aed);box-shadow:inset -4px -4px 8px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.2),8px 8px 24px rgba(99,102,241,0.35);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;top:8px;left:12px;width:55%;height:35%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.35),transparent);pointer-events:none"></div><i class="fas fa-building" style="font-size:32px;color:#fff;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.3));position:relative;z-index:1"></i></div><h1 class="text-3xl font-black" style="'+headColor+'">행복관 생활관리</h1><p class="text-base mt-2" style="'+headSubColor+'">화성캠퍼스 기숙사 관리 시스템</p></div><div style="display:flex;flex-direction:column;gap:11px">'+'<div style="display:flex;align-items:center;gap:10px;margin:6px 2px 4px"><span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#6b7355">역할 선택</span><span style="flex:1;height:1px;background:linear-gradient(90deg,rgba(75,83,32,0.28),rgba(75,83,32,0))"></span></div>'+studentBtn+'<button onclick="showLeaderLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-2" style="'+cardStyle('rgba(253,230,138,0.7)','rgba(254,243,199,0.4)','rgba(217,119,6,0.5)','rgba(217,119,6,0.12)','rgba(253,230,138,0.35)','rgba(254,243,199,0.2)','rgba(217,119,6,0.5)')+'">'+clay3d('#fbbf24','#d97706','fa-user-tie','rgba(217,119,6,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">학과대표</div><div class="text-sm mt-0.5" style="'+subColor+'">학과 일괄 관리</div></div>'+pillArrow('#fbbf24','#d97706')+'</button><button onclick="showAdminLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-3" style="'+cardStyle('rgba(199,210,254,0.7)','rgba(224,231,255,0.4)','rgba(99,102,241,0.5)','rgba(99,102,241,0.12)','rgba(199,210,254,0.35)','rgba(224,231,255,0.2)','rgba(99,102,241,0.5)')+'">'+clay3d('#818cf8','#4f46e5','fa-shield-alt','rgba(79,70,229,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">관리자</div><div class="text-sm mt-0.5" style="'+subColor+'">전체 현황 관리</div></div>'+pillArrow('#818cf8','#4f46e5')+'</button><button onclick="showOfficeLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-4" style="'+cardStyle('rgba(254,215,170,0.7)','rgba(255,237,213,0.4)','rgba(234,88,12,0.5)','rgba(234,88,12,0.12)','rgba(254,215,170,0.35)','rgba(255,237,213,0.2)','rgba(234,88,12,0.5)')+'">'+clay3d('#fb923c','#ea580c','fa-building','rgba(234,88,12,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">운영사무실</div><div class="text-sm mt-0.5" style="'+subColor+'">냉난방 신청 관리</div></div>'+pillArrow('#fb923c','#ea580c')+'</button></div>'+(announcement?'<div class="mt-6 rounded-2xl border-4 animate-fade-up stagger-4" style="padding:15px 16px 15px;background:linear-gradient(135deg,rgba(217,226,176,0.70),rgba(238,243,214,0.40))!important;border:4px solid rgba(75,83,32,0.55)!important;box-shadow:8px 8px 20px rgba(75,83,32,0.16),-4px -4px 12px rgba(255,255,255,0.06),inset 0 0 0 2px rgba(75,83,32,0.20)!important">'+_loginAnnHTML(announcement,isDark)+'</div>':'')+'<div class="text-center mt-7 animate-fade-up stagger-5"><div style="display:flex;justify-content:center;align-items:center;gap:10px">'+'<button onclick="toggleSound()" class="btn-press" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.55);border:1px solid rgba(75,83,32,0.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(75,83,32,0.08);font-size:12.5px;font-weight:700;color:#3c4426"><i class="fas '+(soundEnabled?'fa-volume-up':'fa-volume-down')+' mr-1" style="color:#6b7a3a"></i>'+(soundEnabled?'알림소리 ON':'알림소리 OFF')+'</button>'+'<button onclick="toggleDarkMode()" class="btn-press" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.55);border:1px solid rgba(75,83,32,0.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(75,83,32,0.08);font-size:12.5px;font-weight:700;color:#3c4426"><i class="fas '+(darkMode?'fa-sun':'fa-moon')+' mr-1" style="color:#6b7a3a"></i>'+(darkMode?'라이트 모드':'다크 모드')+'</button>'+'</div><p style="margin:14px 0 0;font-size:11px;letter-spacing:.08em;color:'+(isDark?'#94a3b8':'#8a9078')+'">v18.11 · KOREA POLYTECHNICS HWAESONG</p></div></div></div>';
 }
 // ============ 학과대표 뷰 ============
 function renderLeaderView(todaySubs,todayOuts){
@@ -13877,6 +13890,61 @@ function _attachAccordion(titleText){
 // ===== 식사 신청 시스템 v3 (날짜별 끼니 지정·사전 신청·요약 현황) =====
 function _noticePreview(){var el=document.getElementById('noticePreview'),src=document.getElementById('announcementInput');if(el&&src){el.innerHTML=_noticeHTML(src.value);window._annDraft=src.value;window._annDirty=true;}}
 function _fmtWrap(k){var el=document.getElementById('announcementInput');if(!el)return;var names=['bold','빨강','파랑','초록','주황','보라'];var kind=names[k-1];if(!kind)return;var s=el.selectionStart,e=el.selectionEnd,v=el.value,sel=v.slice(s,e)||'글자';var o,c;if(kind==='bold'){o='**';c='**';}else{o='{{'+kind+':';c='}}';}el.value=v.slice(0,s)+o+sel+c+v.slice(e);el.focus();el.selectionStart=s+o.length;el.selectionEnd=s+o.length+sel.length;}
+/* [v18.11] 로그인 화면 필독 공지 카드 — 배지+제목 헤더 / 구분선 / 압축 본문 ([v18.11] 줄 합침·빨간 표식 처리 보정) */
+function _loginAnnHTML(text,isDark){
+  try{
+    var raw=String(text||'').replace(/\r/g,'').replace(/^\s+|\s+$/g,'');
+    if(!raw) return '';
+    var nl=raw.indexOf('\n');
+    var title=(nl>=0?raw.slice(0,nl):raw).trim();
+    var body=(nl>=0?raw.slice(nl+1):'');
+    var badge='공지';
+    var req=/^(?:【\s*필독\s*】|\[\[?\s*필독\s*\]?\]|［\s*필독\s*］)\s*/.exec(title);
+    if(req){ badge='필독'; title=title.slice(req[0].length).trim(); }
+    else if(/필독/.test(title)) badge='필독';
+    var tcol=isDark?'#e8ecdf':'#1b2410', bcol=isDark?'#dfe6d2':'#242c15';
+    var mcol=isDark?'#b9c48a':'#4b5320', rcol=isDark?'#ff9a90':'#c3241b';
+    var markers='◾▪•●○◦►▸▶▷◁·‣■□◆◇★☆※✓✔☞➤→';
+    function parse(ln){
+      var s=String(ln).replace(/^\s+|\s+$/g,''), color='';
+      var pm=/^\{\{([^:}]{1,12})::?\s*/.exec(s);
+      if(pm){ color=pm[1]; s=s.slice(pm[0].length); s=s.replace(/\}\}\s*$/,''); }
+      var mk='';
+      if(s && markers.indexOf(s.charAt(0))!==-1){ mk=s.charAt(0); s=s.slice(1).replace(/^\s+/,''); }
+      return {color:color,marker:mk,text:s};
+    }
+    var lines=body.split('\n'), items=[];
+    for(var i=0;i<lines.length;i++){
+      var ln=lines[i].replace(/^\s+|\s+$/g,''); if(!ln) continue;
+      var p=parse(ln), last=items.length?items[items.length-1]:null;
+      if(p.marker==='' && last && last.marker!=='' && /^[\(（]/.test(p.text)){ items.push({color:p.color||last.color,marker:'',text:p.text,sub:true}); continue; }
+      if(p.marker==='' && last && last.marker!=='' && p.color===''){ last.text=(/[:：]\s*$/.test(last.text)?last.text.replace(/[:：]\s*$/,'')+' · ':last.text+' ')+p.text; continue; }
+      items.push({color:p.color,marker:p.marker,text:p.text});
+    }
+    var h='<div style="display:flex;align-items:center;gap:8px">'
+      +'<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.05em;color:#f6f7ee;background:linear-gradient(145deg,#6f7a37,#4b5320);padding:3px 8px 3px 7px;border-radius:7px;box-shadow:0 2px 5px rgba(75,83,32,0.3);flex:0 0 auto"><i class="fas fa-bullhorn" style="font-size:10px"></i>'+badge+'</span>'
+      +'<span style="flex:1;min-width:0;font-size:14.5px;font-weight:800;letter-spacing:-0.2px;line-height:1.4;color:'+tcol+';word-break:keep-all">'+_fmtNotice(title)+'</span>'
+      +'</div>';
+    if(items.length){
+      h+='<div style="height:1px;background:rgba(75,83,32,0.16);margin:10px 0 0"></div>';
+      var bd='';
+      for(var k=0;k<items.length;k++){
+        var it=items[k];
+        var red=/빨강|레드/.test(it.color)||it.marker==='※';
+        var col=red?rcol:bcol;
+        if(it.marker){
+          bd+='<div style="display:flex;align-items:flex-start;gap:6px;margin-top:7px">'
+            +'<span style="flex:0 0 0.78em;font-size:9px;line-height:2.35;color:'+(red?rcol:mcol)+'">'+ (it.marker==='※'?'■':it.marker) +'</span>'
+            +'<div style="flex:1;min-width:0;font-size:13px;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;color:'+col+'">'+_fmtNotice(it.text)+'</div></div>';
+        }else{
+          bd+='<div style="margin-top:5px;padding-left:calc(0.78em + 6px);font-size:'+(it.sub?'12.5px':'13px')+';line-height:1.6;word-break:keep-all;overflow-wrap:break-word;color:'+col+'">'+_fmtNotice(it.text)+'</div>';
+        }
+      }
+      h+='<div class="loginAnnBody" style="margin-top:2px">'+bd+'</div>';
+    }
+    return h;
+  }catch(e){ return _noticeHTML(text); }
+}
 function _fmtNotice(s){if(!s)return '';var t=escapeHtml(s);t=t.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');var sizes={'작게':'0.8em','크게':'1.25em'};Object.keys(sizes).forEach(function(k){var re=new RegExp('\\{\\{'+k+'[::]([^}]+)\\}\\}','g');t=t.replace(re,'<span style="font-size:'+sizes[k]+'">$1</span>')});var colors={'빨강':'#dc2626','파랑':'#d28b57','초록':'#059669','주황':'#ea580c','보라':'#7c3aed'};Object.keys(colors).forEach(function(c){var re=new RegExp('\\{\\{'+c+'[::]([^}]+)\\}\\}','g');t=t.replace(re,'<span style="color:'+colors[c]+';font-weight:bold">$1</span>')});return t;}
 /* [v16.89] 모바일 공지 정렬 개선 — 기호(■·※ 등)를 고정폭 칸에 두고 본문 내어쓰기 정렬, 작성 중 임의 줄바꿈으로 생긴 조각 줄은 앞 항목에 이어 붙임, 한글은 단어 단위로 줄바꿈 */
 /* [v16.93l] 공지에서 콜론(:) 뒤부터 줄바꿈 — "라벨: 내용" 형태를 두 줄로 보여줌. 21:00 같은 시각(숫자:숫자)과 맨 앞 콜론은 건너뜀 */
@@ -27700,7 +27768,7 @@ window.addEventListener('load', function(){
   if (typeof window.logout === 'function' && !window.logout._hooked) {
     const _orig = window.logout;
     window.logout = function(...args) {
-      /* [v18.4] 감사로그 전송을 기다리면 로그아웃이 멈추므로 — 원래 로그아웃을 먼저 실행하고 로그는 뒤에서 전송 */
+      /* [v18.11] 감사로그 전송을 기다리면 로그아웃이 멈추므로 — 원래 로그아웃을 먼저 실행하고 로그는 뒤에서 전송 */
       var _r;
       try { _r = _orig.apply(this, args); } finally {
         try { L.log(A.LOGOUT, {}); try { Promise.resolve(L.flush()).catch(function(){}); } catch(e){} } catch(e){}
@@ -30700,7 +30768,7 @@ setTimeout(_opsHeaderHeight,2500);
 
   function show(name) {
     _pendingName = name;
-    try { if (document.getElementById('roomQuizBox')) return; } catch (e) {}   /* [v18.4] 이미 떠 있으면 다시 그리지 않음 */
+    try { if (document.getElementById('roomQuizBox')) return; } catch (e) {}   /* [v18.11] 이미 떠 있으면 다시 그리지 않음 */
     if (typeof window.openModal === 'function') window.openModal(buildHtml(name));
   }
   window.showRoomAssignInfo = function () {
@@ -30782,7 +30850,7 @@ setTimeout(_opsHeaderHeight,2500);
   function busyOverlay() {
     try { return !!document.getElementById('ssaLayer'); } catch (e) { return false; }
   }
-  /* [v18.4] 서약서 제출 후 '입사 호실 안내' 창이 안 뜨던 문제 보강
+  /* [v18.11] 서약서 제출 후 '입사 호실 안내' 창이 안 뜨던 문제 보강
      ① 호실 번호 데이터가 늦게 도착해도 포기하지 않고 도착할 때까지 재시도
      ② 서약서를 새로 제출하면 예전에 '확인함'으로 저장된 기록(localStorage)이 있어도 다시 안내
      ③ 제출 직후에는 서약서 상태값(studentAgreementState)이 아직 'checking'이어도 기다리지 않음
@@ -30796,7 +30864,7 @@ setTimeout(_opsHeaderHeight,2500);
   }
   function maybeShow(name, force) {
     if (!uiReady(name)) return;
-    try { if (document.getElementById('roomQuizBox')) return; } catch (e) {}   /* [v18.4] 이미 호실 안내가 떠 있으면 다시 시도하지 않음 */
+    try { if (document.getElementById('roomQuizBox')) return; } catch (e) {}   /* [v18.11] 이미 호실 안내가 떠 있으면 다시 시도하지 않음 */
     var room0 = getRoom(name);
     if (!force && room0 && getAck(name) === room0) { try { window.__ibRoomSeen = true; } catch (e) {} return; }
     var token = ++_roomWaitToken, elapsed = 0, STEP = 400, LIMIT = force ? 30000 : 90000;
@@ -30842,7 +30910,7 @@ setTimeout(_opsHeaderHeight,2500);
       return true;
     } catch (e) { return false; }
   }
-  if (!installAfterStudentLoginHook()) {   /* [v18.4] 다른 스크립트에서 뒤늦게 정의되는 경우에도 걸리도록 잠시 확인 */
+  if (!installAfterStudentLoginHook()) {   /* [v18.11] 다른 스크립트에서 뒤늦게 정의되는 경우에도 걸리도록 잠시 확인 */
     var _aslTries = 0;
     var _aslIv = setInterval(function () {
       _aslTries++;
