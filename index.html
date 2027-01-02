@@ -1,4 +1,4 @@
-<!-- ✅ [v18.30] 학과대표 제출 현황 — 잔류/외박/외출 묶음 사이에 얇은 구분선 추가 -->
+<!-- ✅ [v18.32] 남아 있던 옛 설치 배너 스크립트 3개의 닫기(✕) 버튼도 모두 제거 — 어떤 경로로 배너가 떠도 '확인/안내' 버튼만 보이고 실수로 사라지지 않음 -->
 <!-- ✅ [v18.26] 빨간 표식 크기 중간값 — CSS 사각형 0.62em→0.68em(수정 전 0.74em와 수정 후 0.62em의 중간), 표식 칸 1.00em, 모서리 0.075em, 세로 -0.035em -->
 <!-- ✅ [v18.25] 빨간 표식(※→빨간 네모) 크기만 조금 작게 — CSS 사각형 0.74em→0.62em, 표식 칸 1.06em→0.94em, 모서리·세로 위치 미세 조정 -->
 <!-- ✅ [v18.24] 필독 공지 — 제목 【 인코팅 여백(9px)만큼 왼쪽으로 당겨 제목 첫 글자와 ■ 네모박스의 보이는 왼쪽선을 정확히 일치(넓은 상자 전용, 표식으로 시작하는 공지에는 미적용) -->
@@ -8389,7 +8389,7 @@ async function afterStudentLogin(name){
   }else setTimeout(showNotice,900);
 }
 async function logout(){
-  /* [v18.30] 로그아웃 버튼을 눌러도 화면이 그대로이던 문제 수정 —
+  /* [v18.32] 로그아웃 버튼을 눌러도 화면이 그대로이던 문제 수정 —
      감사로그 전송·Firebase signOut(네트워크)을 기다리지 않고 화면 상태를 먼저 즉시 초기화한 뒤 서버 로그아웃은 뒤에서 처리.
      isOfficeLoggedIn·isNutritionistLoggedIn·_adminViewBackup 등 남아 있던 플래그도 함께 초기화. */
   try{window._adminStudentView=false;}catch(e){}
@@ -12368,7 +12368,7 @@ function renderLanding(){
     var titleColor=isDark?'color:#f1f5f9':'color:#111827';
     var subColor=isDark?'color:#e2e8f0;font-weight:600':'color:#374151;font-weight:600';
     var headColor=isDark?'color:#e2e8f0':'color:#111827';
-    var headSubColor='display:inline-block;padding:0;position:relative;top:-2px;background:none;border:none;box-shadow:none;color:#4b5320;font-weight:700;letter-spacing:0.2px;text-shadow:1.30px 0.00px 0 #fbdfc4,0.92px 0.92px 0 #fbdfc4,0.00px 1.30px 0 #fbdfc4,-0.92px 0.92px 0 #fbdfc4,-1.30px 0.00px 0 #fbdfc4,-0.92px -0.92px 0 #fbdfc4,-0.00px -1.30px 0 #fbdfc4,0.92px -0.92px 0 #fbdfc4,2.30px 0.00px 0 #fbdfc4,1.63px 1.63px 0 #fbdfc4,0.00px 2.30px 0 #fbdfc4,-1.63px 1.63px 0 #fbdfc4,-2.30px 0.00px 0 #fbdfc4,-1.63px -1.63px 0 #fbdfc4,-0.00px -2.30px 0 #fbdfc4,1.63px -1.63px 0 #fbdfc4;-webkit-font-smoothing:antialiased';   /* [v18.30] 박스 제거 — 글씨 모양을 따라가는 연한 올리브 테두리(외곽선)만 남김 */
+    var headSubColor='display:inline-block;padding:0;position:relative;top:-2px;background:none;border:none;box-shadow:none;color:#4b5320;font-weight:700;letter-spacing:0.2px;text-shadow:1.30px 0.00px 0 #fbdfc4,0.92px 0.92px 0 #fbdfc4,0.00px 1.30px 0 #fbdfc4,-0.92px 0.92px 0 #fbdfc4,-1.30px 0.00px 0 #fbdfc4,-0.92px -0.92px 0 #fbdfc4,-0.00px -1.30px 0 #fbdfc4,0.92px -0.92px 0 #fbdfc4,2.30px 0.00px 0 #fbdfc4,1.63px 1.63px 0 #fbdfc4,0.00px 2.30px 0 #fbdfc4,-1.63px 1.63px 0 #fbdfc4,-2.30px 0.00px 0 #fbdfc4,-1.63px -1.63px 0 #fbdfc4,-0.00px -2.30px 0 #fbdfc4,1.63px -1.63px 0 #fbdfc4;-webkit-font-smoothing:antialiased';   /* [v18.32] 박스 제거 — 글씨 모양을 따라가는 연한 올리브 테두리(외곽선)만 남김 */
     var annoColor=isDark?'color:#e2e8f0':'color:#1f2937';
     var verColor=isDark?'color:#64748b':'color:#4b5563';
 
@@ -12387,7 +12387,7 @@ function renderLanding(){
 
     var _dataReady=(window._loaded===true);var studentBtn=_c.allowed?'<button '+(_dataReady?'onclick="showStudentLogin()"':'disabled style="pointer-events:none;filter:grayscale(70%);opacity:0.65"')+' class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-1" style="'+cardStyle('rgba(187,247,208,0.7)','rgba(209,250,229,0.4)','rgba(16,185,129,0.5)','rgba(16,185,129,0.12)','rgba(187,247,208,0.35)','rgba(209,250,229,0.2)','rgba(16,185,129,0.5)')+'">'+clay3d(_dataReady?'#34d399':'#9ca3af',_dataReady?'#059669':'#6b7280','fa-user-graduate','rgba(5,150,105,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">'+(_dataReady?'교육생':'데이터 준비 중...')+'</div><div class="text-sm mt-0.5" style="'+subColor+'">'+(menuControlSettings.showOutingRequest!==false?'잔류/외박/외출 신청':'잔류/외박 신청')+'</div></div>'+pillArrow('#34d399','#059669')+'</button>':'<div class="w-full p-5 rounded-2xl shadow-card border border-gray-200 flex items-center gap-4 animate-fade-up stagger-1" style="background:rgba(200,200,200,0.3)!important;opacity:0.5"><div class="w-14 h-14 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center flex-shrink-0"><i class="fas fa-lock text-gray-600 text-2xl"></i></div><div class="text-left flex-1"><div class="font-bold text-gray-600 text-lg">교육생</div><div class="text-sm text-danger-500 mt-0.5">'+(_c.reason||'인원보고가 비활성화 상태입니다').replace(/\n/g,' ')+'</div></div></div>';
 
-    return'<div class="min-h-screen flex items-center justify-center px-4 py-8"><div class="max-w-md w-full"><div class="text-center mb-10 animate-fade-up"><div style="width:80px;height:80px;margin:0 auto 16px;border-radius:1.5rem;background:linear-gradient(145deg,#6366f1,#4f46e5,#7c3aed);box-shadow:inset -4px -4px 8px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.2),8px 8px 24px rgba(99,102,241,0.35);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;top:8px;left:12px;width:55%;height:35%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.35),transparent);pointer-events:none"></div><i class="fas fa-building" style="font-size:32px;color:#fff;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.3));position:relative;z-index:1"></i></div><h1 class="text-3xl font-black" style="'+headColor+'">행복관 생활관리</h1><p class="text-base mt-2" style="'+headSubColor+'">화성캠퍼스 기숙사 관리 시스템</p></div><div style="display:flex;flex-direction:column;gap:11px">'+'<div style="display:flex;align-items:center;gap:10px;margin:6px 2px 4px"><span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#6b7355">역할 선택</span><span style="flex:1;height:1px;background:linear-gradient(90deg,rgba(75,83,32,0.28),rgba(75,83,32,0))"></span></div>'+studentBtn+'<button onclick="showLeaderLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-2" style="'+cardStyle('rgba(253,230,138,0.7)','rgba(254,243,199,0.4)','rgba(217,119,6,0.5)','rgba(217,119,6,0.12)','rgba(253,230,138,0.35)','rgba(254,243,199,0.2)','rgba(217,119,6,0.5)')+'">'+clay3d('#fbbf24','#d97706','fa-user-tie','rgba(217,119,6,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">학과대표</div><div class="text-sm mt-0.5" style="'+subColor+'">학과 일괄 관리</div></div>'+pillArrow('#fbbf24','#d97706')+'</button><button onclick="showAdminLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-3" style="'+cardStyle('rgba(199,210,254,0.7)','rgba(224,231,255,0.4)','rgba(99,102,241,0.5)','rgba(99,102,241,0.12)','rgba(199,210,254,0.35)','rgba(224,231,255,0.2)','rgba(99,102,241,0.5)')+'">'+clay3d('#818cf8','#4f46e5','fa-shield-alt','rgba(79,70,229,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">관리자</div><div class="text-sm mt-0.5" style="'+subColor+'">전체 현황 관리</div></div>'+pillArrow('#818cf8','#4f46e5')+'</button><button onclick="showOfficeLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-4" style="'+cardStyle('rgba(254,215,170,0.7)','rgba(255,237,213,0.4)','rgba(234,88,12,0.5)','rgba(234,88,12,0.12)','rgba(254,215,170,0.35)','rgba(255,237,213,0.2)','rgba(234,88,12,0.5)')+'">'+clay3d('#fb923c','#ea580c','fa-building','rgba(234,88,12,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">운영사무실</div><div class="text-sm mt-0.5" style="'+subColor+'">냉난방 신청 관리</div></div>'+pillArrow('#fb923c','#ea580c')+'</button></div>'+(announcement?'<div class="mt-6 px-3 py-5 rounded-2xl border-4 animate-fade-up stagger-4" style="background:linear-gradient(135deg,rgba(217,226,176,0.70),rgba(238,243,214,0.40))!important;border:4px solid rgba(75,83,32,0.55)!important;box-shadow:8px 8px 20px rgba(75,83,32,0.16),-4px -4px 12px rgba(255,255,255,0.06),inset 0 0 0 2px rgba(75,83,32,0.20)!important">'+_annLegacyHTML(announcement,isDark)+'</div>':'')+'<div class="text-center mt-7 animate-fade-up stagger-5"><div style="display:flex;justify-content:center;align-items:center;gap:10px">'+'<button onclick="toggleSound()" class="btn-press" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.55);border:1px solid rgba(75,83,32,0.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(75,83,32,0.08);font-size:12.5px;font-weight:700;color:#3c4426"><i class="fas '+(soundEnabled?'fa-volume-up':'fa-volume-down')+' mr-1" style="color:#6b7a3a"></i>'+(soundEnabled?'알림소리 ON':'알림소리 OFF')+'</button>'+'<button onclick="toggleDarkMode()" class="btn-press" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.55);border:1px solid rgba(75,83,32,0.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(75,83,32,0.08);font-size:12.5px;font-weight:700;color:#3c4426"><i class="fas '+(darkMode?'fa-sun':'fa-moon')+' mr-1" style="color:#6b7a3a"></i>'+(darkMode?'라이트 모드':'다크 모드')+'</button>'+'</div><p style="margin:14px 0 0;font-size:11px;letter-spacing:.08em;color:'+(isDark?'#94a3b8':'#8a9078')+'">v18.30 · KOREA POLYTECHNICS HWAESONG</p></div></div></div>';
+    return'<div class="min-h-screen flex items-center justify-center px-4 py-8"><div class="max-w-md w-full"><div class="text-center mb-10 animate-fade-up"><div style="width:80px;height:80px;margin:0 auto 16px;border-radius:1.5rem;background:linear-gradient(145deg,#6366f1,#4f46e5,#7c3aed);box-shadow:inset -4px -4px 8px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.2),8px 8px 24px rgba(99,102,241,0.35);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;top:8px;left:12px;width:55%;height:35%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.35),transparent);pointer-events:none"></div><i class="fas fa-building" style="font-size:32px;color:#fff;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.3));position:relative;z-index:1"></i></div><h1 class="text-3xl font-black" style="'+headColor+'">행복관 생활관리</h1><p class="text-base mt-2" style="'+headSubColor+'">화성캠퍼스 기숙사 관리 시스템</p></div><div style="display:flex;flex-direction:column;gap:11px">'+'<div style="display:flex;align-items:center;gap:10px;margin:6px 2px 4px"><span style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#6b7355">역할 선택</span><span style="flex:1;height:1px;background:linear-gradient(90deg,rgba(75,83,32,0.28),rgba(75,83,32,0))"></span></div>'+studentBtn+'<button onclick="showLeaderLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-2" style="'+cardStyle('rgba(253,230,138,0.7)','rgba(254,243,199,0.4)','rgba(217,119,6,0.5)','rgba(217,119,6,0.12)','rgba(253,230,138,0.35)','rgba(254,243,199,0.2)','rgba(217,119,6,0.5)')+'">'+clay3d('#fbbf24','#d97706','fa-user-tie','rgba(217,119,6,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">학과대표</div><div class="text-sm mt-0.5" style="'+subColor+'">학과 일괄 관리</div></div>'+pillArrow('#fbbf24','#d97706')+'</button><button onclick="showAdminLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-3" style="'+cardStyle('rgba(199,210,254,0.7)','rgba(224,231,255,0.4)','rgba(99,102,241,0.5)','rgba(99,102,241,0.12)','rgba(199,210,254,0.35)','rgba(224,231,255,0.2)','rgba(99,102,241,0.5)')+'">'+clay3d('#818cf8','#4f46e5','fa-shield-alt','rgba(79,70,229,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">관리자</div><div class="text-sm mt-0.5" style="'+subColor+'">전체 현황 관리</div></div>'+pillArrow('#818cf8','#4f46e5')+'</button><button onclick="showOfficeLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-4" style="'+cardStyle('rgba(254,215,170,0.7)','rgba(255,237,213,0.4)','rgba(234,88,12,0.5)','rgba(234,88,12,0.12)','rgba(254,215,170,0.35)','rgba(255,237,213,0.2)','rgba(234,88,12,0.5)')+'">'+clay3d('#fb923c','#ea580c','fa-building','rgba(234,88,12,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">운영사무실</div><div class="text-sm mt-0.5" style="'+subColor+'">냉난방 신청 관리</div></div>'+pillArrow('#fb923c','#ea580c')+'</button></div>'+(announcement?'<div class="mt-6 px-3 py-5 rounded-2xl border-4 animate-fade-up stagger-4" style="background:linear-gradient(135deg,rgba(217,226,176,0.70),rgba(238,243,214,0.40))!important;border:4px solid rgba(75,83,32,0.55)!important;box-shadow:8px 8px 20px rgba(75,83,32,0.16),-4px -4px 12px rgba(255,255,255,0.06),inset 0 0 0 2px rgba(75,83,32,0.20)!important">'+_annLegacyHTML(announcement,isDark)+'</div>':'')+'<div class="text-center mt-7 animate-fade-up stagger-5"><div style="display:flex;justify-content:center;align-items:center;gap:10px">'+'<button onclick="toggleSound()" class="btn-press" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.55);border:1px solid rgba(75,83,32,0.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(75,83,32,0.08);font-size:12.5px;font-weight:700;color:#3c4426"><i class="fas '+(soundEnabled?'fa-volume-up':'fa-volume-down')+' mr-1" style="color:#6b7a3a"></i>'+(soundEnabled?'알림소리 ON':'알림소리 OFF')+'</button>'+'<button onclick="toggleDarkMode()" class="btn-press" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,0.55);border:1px solid rgba(75,83,32,0.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(75,83,32,0.08);font-size:12.5px;font-weight:700;color:#3c4426"><i class="fas '+(darkMode?'fa-sun':'fa-moon')+' mr-1" style="color:#6b7a3a"></i>'+(darkMode?'라이트 모드':'다크 모드')+'</button>'+'</div><p style="margin:14px 0 0;font-size:11px;letter-spacing:.08em;color:'+(isDark?'#94a3b8':'#8a9078')+'">v18.32 · KOREA POLYTECHNICS HWAESONG</p></div></div></div>';
 }
 // ============ 학과대표 뷰 ============
 function renderLeaderView(todaySubs,todayOuts){
@@ -13919,7 +13919,7 @@ function _attachAccordion(titleText){
 // ===== 식사 신청 시스템 v3 (날짜별 끼니 지정·사전 신청·요약 현황) =====
 function _noticePreview(){var el=document.getElementById('noticePreview'),src=document.getElementById('announcementInput');if(el&&src){el.innerHTML=_noticeHTML(src.value);window._annDraft=src.value;window._annDirty=true;}}
 function _fmtWrap(k){var el=document.getElementById('announcementInput');if(!el)return;var names=['bold','빨강','파랑','초록','주황','보라'];var kind=names[k-1];if(!kind)return;var s=el.selectionStart,e=el.selectionEnd,v=el.value,sel=v.slice(s,e)||'글자';var o,c;if(kind==='bold'){o='**';c='**';}else{o='{{'+kind+':';c='}}';}el.value=v.slice(0,s)+o+sel+c+v.slice(e);el.focus();el.selectionStart=s+o.length;el.selectionEnd=s+o.length+sel.length;}
-/* [v18.30] 로그인 화면 필독 공지 카드 — 배지+제목 헤더 / 구분선 / 압축 본문 ([v18.30] 줄 합침·빨간 표식 처리 보정) */
+/* [v18.32] 로그인 화면 필독 공지 카드 — 배지+제목 헤더 / 구분선 / 압축 본문 ([v18.32] 줄 합침·빨간 표식 처리 보정) */
 var _annLegacyHTML=function(text,isDark){
   try{
     var icol=isDark?'#e2e8f0':'#1f2937';
@@ -27816,7 +27816,7 @@ window.addEventListener('load', function(){
   if (typeof window.logout === 'function' && !window.logout._hooked) {
     const _orig = window.logout;
     window.logout = function(...args) {
-      /* [v18.30] 감사로그 전송을 기다리면 로그아웃이 멈추므로 — 원래 로그아웃을 먼저 실행하고 로그는 뒤에서 전송 */
+      /* [v18.32] 감사로그 전송을 기다리면 로그아웃이 멈추므로 — 원래 로그아웃을 먼저 실행하고 로그는 뒤에서 전송 */
       var _r;
       try { _r = _orig.apply(this, args); } finally {
         try { L.log(A.LOGOUT, {}); try { Promise.resolve(L.flush()).catch(function(){}); } catch(e){} } catch(e){}
@@ -30816,7 +30816,7 @@ setTimeout(_opsHeaderHeight,2500);
 
   function show(name) {
     _pendingName = name;
-    try { if (document.getElementById('roomQuizBox')) return; } catch (e) {}   /* [v18.30] 이미 떠 있으면 다시 그리지 않음 */
+    try { if (document.getElementById('roomQuizBox')) return; } catch (e) {}   /* [v18.32] 이미 떠 있으면 다시 그리지 않음 */
     if (typeof window.openModal === 'function') window.openModal(buildHtml(name));
   }
   window.showRoomAssignInfo = function () {
@@ -30898,7 +30898,7 @@ setTimeout(_opsHeaderHeight,2500);
   function busyOverlay() {
     try { return !!document.getElementById('ssaLayer'); } catch (e) { return false; }
   }
-  /* [v18.30] 서약서 제출 후 '입사 호실 안내' 창이 안 뜨던 문제 보강
+  /* [v18.32] 서약서 제출 후 '입사 호실 안내' 창이 안 뜨던 문제 보강
      ① 호실 번호 데이터가 늦게 도착해도 포기하지 않고 도착할 때까지 재시도
      ② 서약서를 새로 제출하면 예전에 '확인함'으로 저장된 기록(localStorage)이 있어도 다시 안내
      ③ 제출 직후에는 서약서 상태값(studentAgreementState)이 아직 'checking'이어도 기다리지 않음
@@ -30912,7 +30912,7 @@ setTimeout(_opsHeaderHeight,2500);
   }
   function maybeShow(name, force) {
     if (!uiReady(name)) return;
-    try { if (document.getElementById('roomQuizBox')) return; } catch (e) {}   /* [v18.30] 이미 호실 안내가 떠 있으면 다시 시도하지 않음 */
+    try { if (document.getElementById('roomQuizBox')) return; } catch (e) {}   /* [v18.32] 이미 호실 안내가 떠 있으면 다시 시도하지 않음 */
     var room0 = getRoom(name);
     if (!force && room0 && getAck(name) === room0) { try { window.__ibRoomSeen = true; } catch (e) {} return; }
     var token = ++_roomWaitToken, elapsed = 0, STEP = 400, LIMIT = force ? 30000 : 90000;
@@ -30958,7 +30958,7 @@ setTimeout(_opsHeaderHeight,2500);
       return true;
     } catch (e) { return false; }
   }
-  if (!installAfterStudentLoginHook()) {   /* [v18.30] 다른 스크립트에서 뒤늦게 정의되는 경우에도 걸리도록 잠시 확인 */
+  if (!installAfterStudentLoginHook()) {   /* [v18.32] 다른 스크립트에서 뒤늦게 정의되는 경우에도 걸리도록 잠시 확인 */
     var _aslTries = 0;
     var _aslIv = setInterval(function () {
       _aslTries++;
@@ -31305,17 +31305,15 @@ setTimeout(_opsHeaderHeight,2500);
     var _sa=standalone();   /* [v16.52] 홈 화면 아이콘으로 열고 있는지 */
     b.innerHTML='<i class="fas fa-mobile-alt" style="font-size:16px"></i>'
       + '<div class="ib-txt"><div class="ib-t">매일 QR 대신 홈 화면 아이콘</div><div class="ib-s">' + (_sa ? '이미 홈 화면 아이콘으로 열고 있습니다' : (/SamsungBrowser/i.test(ua()) ? '≡ → 현재 페이지 추가 → 홈 화면' : (isIOS() ? '공유(⬆) → 홈 화면에 추가' : '오른쪽 위 ⋮ → 홈 화면에 추가'))) + '</div></div>'
-      + '<button type="button" class="ib-go" id="installBnGo">' + (_sa ? '방법' : '확인') + '</button>'
-      + '<button type="button" class="ib-x" id="installBnX" aria-label="닫기">✕</button>';
+      + '<button type="button" class="ib-go" id="installBnGo">' + (_sa ? '방법' : '확인') + '</button>';
     document.body.appendChild(b);
-    var go=document.getElementById('installBnGo'), qr=document.getElementById('installBnQr'), x=document.getElementById('installBnX');
+    var go=document.getElementById('installBnGo'), qr=document.getElementById('installBnQr');
     if(go) go.addEventListener('click', function(){
       if(_sa){ if(window.showAppQr) window.showAppQr(); return; }   /* [v16.52] 아이콘 있음 → 다시 만드는 방법 안내 */
       if(deferred && deferred.prompt){ try{ deferred.prompt(); }catch(e){} deferred=null; return; }
       window.showAppQr();
     });
     if(qr) qr.addEventListener('click', function(){ window.showAppQr(); });
-    if(x) x.addEventListener('click', function(){ lsSet(KEY, String(Date.now())); if(b.parentNode) b.parentNode.removeChild(b); });
   }
   window.addEventListener('beforeinstallprompt', function(e){ try{ e.preventDefault(); }catch(err){} deferred=e; });
   window.addEventListener('appinstalled', function(){ /* [v16.52] 설치했다고 배너를 영구히 숨기지 않음 */ var b=document.getElementById('installBn'); if(b&&b.parentNode) b.parentNode.removeChild(b); });
@@ -31366,7 +31364,6 @@ setTimeout(_opsHeaderHeight,2500);
       + '<i class="fas fa-mobile-alt" style="font-size:16px"></i>'
       + '<div class="ib-txt"><div class="ib-t">매일 QR 대신 홈 화면 아이콘</div><div class="ib-s">' + (_sa ? '이미 홈 화면 아이콘으로 열고 있습니다' : _hint) + '</div></div>'
       + '<button type="button" class="ib-go" onclick="window.__ibGo&&window.__ibGo()">' + (_sa ? '방법' : '확인') + '</button>'
-      + '<button type="button" class="ib-x" aria-label="닫기" onclick="window.__ibDismiss&&window.__ibDismiss()">✕</button>'
       + '</div>';
   }
   window.__ibGo=function(){ try{ if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches&&window.showAppQr){ window.showAppQr(); return; } }catch(e){}   /* [v16.52] 아이콘 있음 → 다시 만드는 방법 안내 */
@@ -31455,8 +31452,7 @@ setTimeout(_opsHeaderHeight,2500);
     var _sa74=false; try{ _sa74=!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true; }catch(e){}
     return '<i class="fas fa-mobile-alt" style="font-size:16px"></i>'
       + '<div class="ib-txt"><div class="ib-t">' + (mobile()?'매일 QR 대신 홈 화면 아이콘':'휴대폰에 앱 아이콘 만들기') + '</div><div class="ib-s">' + (mobile()?(_sa74?'이미 홈 화면 아이콘으로 열고 있습니다':hint()):'QR을 찍거나 주소를 휴대폰으로 열어 추가하세요') + '</div></div>'
-      + (mobile()?'<button type="button" class="ib-go" id="ibGo1574">'+(_sa74?'방법':'확인')+'</button>':'<button type="button" class="ib-go" id="ibGo1574">안내</button>')
-      + '<button type="button" class="ib-x" id="ibX1574" aria-label="닫기">✕</button>';
+      + (mobile()?'<button type="button" class="ib-go" id="ibGo1574">'+(_sa74?'방법':'확인')+'</button>':'<button type="button" class="ib-go" id="ibGo1574">안내</button>');
   }
   function show(){
     if(typeof window.__ibAgrReady==='function' && !window.__ibAgrReady()) return false; /* [v16.93c] 서약서 제출 전에는 표시하지 않음 */
@@ -31469,7 +31465,6 @@ setTimeout(_opsHeaderHeight,2500);
     var go=document.getElementById('ibGo1574'), qr=document.getElementById('ibQr1574'), x=document.getElementById('ibX1574');
     if(go) go.addEventListener('click', function(){ try{ if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches && window.showAppQr){ window.showAppQr(); return; } }catch(e){} if(window.__ibGo) window.__ibGo(); else if(window.showAppQr) window.showAppQr(); });
     if(qr) qr.addEventListener('click', function(){ if(window.showAppQr) window.showAppQr(); });
-    if(x) x.addEventListener('click', function(){ lsSet(KEY, String(Date.now())); if(b.parentNode) b.parentNode.removeChild(b); });
     return true;
   }
   function hide(){ var b=document.getElementById('installBn'); if(b && b.parentNode) b.parentNode.removeChild(b); }
@@ -31936,8 +31931,7 @@ setTimeout(_opsHeaderHeight,2500);
     b.id='installBn';
     b.innerHTML='<i class="fas fa-mobile-alt" style="font-size:16px"></i>'
       + '<div class="ib-txt"><div class="ib-t">매일 QR 대신 홈 화면 아이콘</div><div class="ib-s">'+hint()+'</div></div>'
-      + '<button type="button" class="ib-go" id="ibGo1632">확인</button>'
-      + '<button type="button" class="ib-x" id="ibX1632" aria-label="닫기">✕</button>';
+      + '<button type="button" class="ib-go" id="ibGo1632">확인</button>';
     document.body.appendChild(b);
     try{
       var go=document.getElementById('ibGo1632'), x=document.getElementById('ibX1632');
