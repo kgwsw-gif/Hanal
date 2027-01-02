@@ -1,4 +1,5 @@
-<!-- ✅ [v16.94b] 상단공지 편집 중 화면 튕김 수정 — render()가 편집 중이면 재렌더를 보류(입력 내용·커서 유지), 편집 판정은 화면에 보이는 입력창일 때만 -->
+<!-- ✅ [v16.94d] ① 식사 설정에서 날짜를 모두 삭제해도 저장이 거부되어 신청 현황이 남던 문제 수정(확인 후 삭제+삭제된 날짜의 신청 기록 정리) ② 식사 신청 비활성(showMealRequest=false)인데도 서버값을 받기 전 기본값 true 로 잠깐 보이던 문제 수정(기본 숨김+로딩 가드+토글 체크 동기화) ③ 아이폰에서 서약서 제출 후 호실 안내 팝업·홈 화면 배너가 안 뜨던 문제 수정(서약서·애니메이션·모달이 끝난 뒤 호실 안내 표시, 제출 직후 재시도) -->
+<!-- ✅ [v16.94c] 상단공지 편집 중 화면 튕김 수정 — render()가 편집 중이면 재렌더를 보류(입력 내용·커서 유지), 편집 판정은 화면에 보이는 입력창일 때만 -->
 <!-- ✅ [v16.94b] 공지 줄맞춤 — 클래스·템플릿과 무관하게 제목 첫 글자의 잉크 시작점을 측정해 ■·※ 표식 줄을 같은 왼쪽선으로 자동 정렬(0.4초 간격 재확인 포함) -->
 <!-- ✅ [v16.93o/p] 필독 공지 줄맞춤 — 제목 【필독】 첫 글자의 실제 잉크(획) 시작점을 화면에서 측정해 ■·※ 표식 줄이 같은 왼쪽선에서 시작하도록 본문 위치 자동 보정 -->
 <!-- ✅ [v16.93n] 필독 제목의 '【' 글자 여백만큼 왼쪽을 당겨(margin-left:-0.5em) ■ 표식 기준선에 시각적으로 맞춤 -->
@@ -8347,7 +8348,7 @@ async function replyToAdminMessage(msgId){openInputModal('답변하기',[{label:
 var isOfficeLoggedIn=false;
 var officePassword='';/* [SEC-FIX] 기본 비밀번호 제거 */
 var hvacMode='heating';
-function loadMenuControl(){db.collection('settings').doc('menuControl').onSnapshot(function(doc){if(doc.exists){var data=doc.data();if(window._menuSaveAt&&Date.now()-window._menuSaveAt<30000&&data.showMealRequest!==undefined&&data.showMealRequest!==menuControlSettings.showMealRequest){if(data.showMealRequest===false&&menuControlSettings.showMealRequest===true&&!window._menuRestoreBusy){window._menuRestoreBusy=true;setTimeout(function(){db.collection('settings').doc('menuControl').set({showMealRequest:true},{merge:true}).then(function(){window._menuRestoreBusy=false;showToast('메뉴 설정이 자동 복원되었습니다','info');})['catch'](function(){window._menuRestoreBusy=false;});},500);}return;}menuControlSettings.showOfficeMenu=data.showOfficeMenu===true;menuControlSettings.showHvacTab=data.showHvacTab===true;menuControlSettings.showLeaderMessage=data.showLeaderMessage!==undefined?data.showLeaderMessage:true;menuControlSettings.showFacilityRequest=data.showFacilityRequest!==undefined?data.showFacilityRequest:true;menuControlSettings.showAccessRequest=data.showAccessRequest!==undefined?data.showAccessRequest:true;menuControlSettings.showLotteryEvent=data.showLotteryEvent!==undefined?data.showLotteryEvent:true;menuControlSettings.showUnsubmittedAlert=data.showUnsubmittedAlert!==undefined?data.showUnsubmittedAlert:true;menuControlSettings.showOutingRequest=data.showOutingRequest!==undefined?data.showOutingRequest:true;menuControlSettings.showVehicleNumber=data.showVehicleNumber!==undefined?data.showVehicleNumber:true;menuControlSettings.showPenaltySystem=data.showPenaltySystem!==undefined?data.showPenaltySystem:true;menuControlSettings.showDormDocuments=data.showDormDocuments!==undefined?data.showDormDocuments:true;menuControlSettings.showAgreementOnLogin=data.showAgreementOnLogin!==undefined?data.showAgreementOnLogin:true;menuControlSettings.showMealRequest=data.showMealRequest!==undefined?data.showMealRequest:true;window._staffRooms=data.staffRooms||['322'];if(Array.isArray(data.staffRooms)&&(data.staffRooms.length>1||data.staffRooms.some(function(x){return typeof x==='object'})))window._secKeepStaffRooms=data.staffRooms;window._repairRooms=data.repairRooms||[]}applyMenuControl();if(_loaded)debouncedRender()});db.collection('settings').doc('mealControl').onSnapshot(function(doc){mealControlState=doc.exists?(doc.data()||{}):{};if(!mealControlState.meals||!mealControlState.meals.length)mealControlState.meals=['아침','점심','저녁'];if(!Array.isArray(mealControlState.days))mealControlState.days=[];if(typeof mealControlState.memo!=='string')mealControlState.memo='';if(_loaded)debouncedRender()})}
+function loadMenuControl(){db.collection('settings').doc('menuControl').onSnapshot(function(doc){window._menuControlLoaded=true;if(doc.exists){var data=doc.data();if(window._menuSaveAt&&Date.now()-window._menuSaveAt<30000&&data.showMealRequest!==undefined&&data.showMealRequest!==menuControlSettings.showMealRequest){if(data.showMealRequest===false&&menuControlSettings.showMealRequest===true&&!window._menuRestoreBusy){window._menuRestoreBusy=true;setTimeout(function(){db.collection('settings').doc('menuControl').set({showMealRequest:true},{merge:true}).then(function(){window._menuRestoreBusy=false;showToast('메뉴 설정이 자동 복원되었습니다','info');})['catch'](function(){window._menuRestoreBusy=false;});},500);}return;}menuControlSettings.showOfficeMenu=data.showOfficeMenu===true;menuControlSettings.showHvacTab=data.showHvacTab===true;menuControlSettings.showLeaderMessage=data.showLeaderMessage!==undefined?data.showLeaderMessage:true;menuControlSettings.showFacilityRequest=data.showFacilityRequest!==undefined?data.showFacilityRequest:true;menuControlSettings.showAccessRequest=data.showAccessRequest!==undefined?data.showAccessRequest:true;menuControlSettings.showLotteryEvent=data.showLotteryEvent!==undefined?data.showLotteryEvent:true;menuControlSettings.showUnsubmittedAlert=data.showUnsubmittedAlert!==undefined?data.showUnsubmittedAlert:true;menuControlSettings.showOutingRequest=data.showOutingRequest!==undefined?data.showOutingRequest:true;menuControlSettings.showVehicleNumber=data.showVehicleNumber!==undefined?data.showVehicleNumber:true;menuControlSettings.showPenaltySystem=data.showPenaltySystem!==undefined?data.showPenaltySystem:true;menuControlSettings.showDormDocuments=data.showDormDocuments!==undefined?data.showDormDocuments:true;menuControlSettings.showAgreementOnLogin=data.showAgreementOnLogin!==undefined?data.showAgreementOnLogin:true;menuControlSettings.showMealRequest=data.showMealRequest!==undefined?data.showMealRequest:true;window._staffRooms=data.staffRooms||['322'];if(Array.isArray(data.staffRooms)&&(data.staffRooms.length>1||data.staffRooms.some(function(x){return typeof x==='object'})))window._secKeepStaffRooms=data.staffRooms;window._repairRooms=data.repairRooms||[]}applyMenuControl();if(_loaded)debouncedRender()});db.collection('settings').doc('mealControl').onSnapshot(function(doc){mealControlState=doc.exists?(doc.data()||{}):{};if(!mealControlState.meals||!mealControlState.meals.length)mealControlState.meals=['아침','점심','저녁'];if(!Array.isArray(mealControlState.days))mealControlState.days=[];if(typeof mealControlState.memo!=='string')mealControlState.memo='';if(_loaded)debouncedRender()})}
 
 async function loadOfficePassword(){/* [SEC-FIX] 사무실 비밀번호는 클라이언트로 내려받지 않음 */}
 async function saveOfficePassword(newPw){try{await window._pwApi({action:'adminSetSecret',key:'officeControl',newPassword:newPw});showToast('운영사무실 비밀번호 변경 완료','success')}catch(e){showToast('저장 실패: '+window._pwApiErr(e),'error')}}
@@ -12264,7 +12265,7 @@ function renderLanding(){
 
     var _dataReady=(window._loaded===true);var studentBtn=_c.allowed?'<button '+(_dataReady?'onclick="showStudentLogin()"':'disabled style="pointer-events:none;filter:grayscale(70%);opacity:0.65"')+' class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-1" style="'+cardStyle('rgba(187,247,208,0.7)','rgba(209,250,229,0.4)','rgba(16,185,129,0.5)','rgba(16,185,129,0.12)','rgba(187,247,208,0.35)','rgba(209,250,229,0.2)','rgba(16,185,129,0.5)')+'">'+clay3d(_dataReady?'#34d399':'#9ca3af',_dataReady?'#059669':'#6b7280','fa-user-graduate','rgba(5,150,105,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">'+(_dataReady?'교육생':'데이터 준비 중...')+'</div><div class="text-sm mt-0.5" style="'+subColor+'">'+(menuControlSettings.showOutingRequest!==false?'잔류/외박/외출 신청':'잔류/외박 신청')+'</div></div>'+pillArrow('#34d399','#059669')+'</button>':'<div class="w-full p-5 rounded-2xl shadow-card border border-gray-200 flex items-center gap-4 animate-fade-up stagger-1" style="background:rgba(200,200,200,0.3)!important;opacity:0.5"><div class="w-14 h-14 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center flex-shrink-0"><i class="fas fa-lock text-gray-600 text-2xl"></i></div><div class="text-left flex-1"><div class="font-bold text-gray-600 text-lg">교육생</div><div class="text-sm text-danger-500 mt-0.5">'+(_c.reason||'인원보고가 비활성화 상태입니다').replace(/\n/g,' ')+'</div></div></div>';
 
-    return'<div class="min-h-screen flex items-center justify-center px-4 py-8"><div class="max-w-md w-full"><div class="text-center mb-10 animate-fade-up"><div style="width:80px;height:80px;margin:0 auto 16px;border-radius:1.5rem;background:linear-gradient(145deg,#6366f1,#4f46e5,#7c3aed);box-shadow:inset -4px -4px 8px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.2),8px 8px 24px rgba(99,102,241,0.35);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;top:8px;left:12px;width:55%;height:35%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.35),transparent);pointer-events:none"></div><i class="fas fa-building" style="font-size:32px;color:#fff;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.3));position:relative;z-index:1"></i></div><h1 class="text-3xl font-black" style="'+headColor+'">행복관 인원관리</h1><p class="text-base mt-2" style="'+headSubColor+'">화성캠퍼스 기숙사 관리 시스템</p></div><div class="space-y-3">'+studentBtn+'<button onclick="showLeaderLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-2" style="'+cardStyle('rgba(253,230,138,0.7)','rgba(254,243,199,0.4)','rgba(217,119,6,0.5)','rgba(217,119,6,0.12)','rgba(253,230,138,0.35)','rgba(254,243,199,0.2)','rgba(217,119,6,0.5)')+'">'+clay3d('#fbbf24','#d97706','fa-user-tie','rgba(217,119,6,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">학과대표</div><div class="text-sm mt-0.5" style="'+subColor+'">학과 일괄 관리</div></div>'+pillArrow('#fbbf24','#d97706')+'</button><button onclick="showAdminLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-3" style="'+cardStyle('rgba(199,210,254,0.7)','rgba(224,231,255,0.4)','rgba(99,102,241,0.5)','rgba(99,102,241,0.12)','rgba(199,210,254,0.35)','rgba(224,231,255,0.2)','rgba(99,102,241,0.5)')+'">'+clay3d('#818cf8','#4f46e5','fa-shield-alt','rgba(79,70,229,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">관리자</div><div class="text-sm mt-0.5" style="'+subColor+'">전체 현황 관리</div></div>'+pillArrow('#818cf8','#4f46e5')+'</button><button onclick="showOfficeLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-4" style="'+cardStyle('rgba(254,215,170,0.7)','rgba(255,237,213,0.4)','rgba(234,88,12,0.5)','rgba(234,88,12,0.12)','rgba(254,215,170,0.35)','rgba(255,237,213,0.2)','rgba(234,88,12,0.5)')+'">'+clay3d('#fb923c','#ea580c','fa-building','rgba(234,88,12,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">운영사무실</div><div class="text-sm mt-0.5" style="'+subColor+'">냉난방 신청 관리</div></div>'+pillArrow('#fb923c','#ea580c')+'</button></div>'+(announcement?'<div class="mt-6 px-3 py-5 rounded-2xl shadow-card border-2 animate-fade-up stagger-4" style="background:linear-gradient(135deg,rgba(224,231,255,0.5),rgba(199,210,254,0.3))!important;border-color:rgba(99,102,241,0.3)!important"><div style="display:flex;align-items:flex-start;gap:2px"><div style="width:24px;min-width:24px;height:24px;border-radius:8px;background:linear-gradient(145deg,#818cf8,#6366f1);box-shadow:inset -2px -2px 4px rgba(0,0,0,0.15),inset 2px 2px 4px rgba(255,255,255,0.3),3px 3px 8px rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px"><i class="fas fa-bullhorn" style="font-size:12px;color:#fff;filter:drop-shadow(1px 1px 1px rgba(0,0,0,0.2))"></i></div><div style="flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;'+annoColor+'">'+_noticeHTML(announcement)+'</div></div></div>':'')+'<div class="text-center mt-8 animate-fade-up stagger-5"><p class="text-sm" style="'+verColor+'">v16.94b</p><button onclick="toggleSound()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(soundEnabled?"fa-volume-up text-success-500":"fa-volume-mute text-gray-600")+' mr-1"></i>'+(soundEnabled?'알림소리 ON':'알림소리 OFF')+'</button> <button onclick="toggleDarkMode()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(darkMode?"fa-sun text-warning-500":"fa-moon text-primary-500")+' mr-1"></i>'+(darkMode?'라이트 모드':'다크 모드')+'</button></div></div></div>';
+    return'<div class="min-h-screen flex items-center justify-center px-4 py-8"><div class="max-w-md w-full"><div class="text-center mb-10 animate-fade-up"><div style="width:80px;height:80px;margin:0 auto 16px;border-radius:1.5rem;background:linear-gradient(145deg,#6366f1,#4f46e5,#7c3aed);box-shadow:inset -4px -4px 8px rgba(0,0,0,0.2),inset 4px 4px 8px rgba(255,255,255,0.2),8px 8px 24px rgba(99,102,241,0.35);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden"><div style="position:absolute;top:8px;left:12px;width:55%;height:35%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.35),transparent);pointer-events:none"></div><i class="fas fa-building" style="font-size:32px;color:#fff;filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.3));position:relative;z-index:1"></i></div><h1 class="text-3xl font-black" style="'+headColor+'">행복관 인원관리</h1><p class="text-base mt-2" style="'+headSubColor+'">화성캠퍼스 기숙사 관리 시스템</p></div><div class="space-y-3">'+studentBtn+'<button onclick="showLeaderLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-2" style="'+cardStyle('rgba(253,230,138,0.7)','rgba(254,243,199,0.4)','rgba(217,119,6,0.5)','rgba(217,119,6,0.12)','rgba(253,230,138,0.35)','rgba(254,243,199,0.2)','rgba(217,119,6,0.5)')+'">'+clay3d('#fbbf24','#d97706','fa-user-tie','rgba(217,119,6,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">학과대표</div><div class="text-sm mt-0.5" style="'+subColor+'">학과 일괄 관리</div></div>'+pillArrow('#fbbf24','#d97706')+'</button><button onclick="showAdminLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-3" style="'+cardStyle('rgba(199,210,254,0.7)','rgba(224,231,255,0.4)','rgba(99,102,241,0.5)','rgba(99,102,241,0.12)','rgba(199,210,254,0.35)','rgba(224,231,255,0.2)','rgba(99,102,241,0.5)')+'">'+clay3d('#818cf8','#4f46e5','fa-shield-alt','rgba(79,70,229,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">관리자</div><div class="text-sm mt-0.5" style="'+subColor+'">전체 현황 관리</div></div>'+pillArrow('#818cf8','#4f46e5')+'</button><button onclick="showOfficeLogin()" class="w-full p-5 rounded-3xl card-interactive border-4 flex items-center gap-4 btn-press animate-fade-up stagger-4" style="'+cardStyle('rgba(254,215,170,0.7)','rgba(255,237,213,0.4)','rgba(234,88,12,0.5)','rgba(234,88,12,0.12)','rgba(254,215,170,0.35)','rgba(255,237,213,0.2)','rgba(234,88,12,0.5)')+'">'+clay3d('#fb923c','#ea580c','fa-building','rgba(234,88,12,0.3)')+' <div class="text-left flex-1"><div class="font-bold text-lg" style="'+titleColor+'">운영사무실</div><div class="text-sm mt-0.5" style="'+subColor+'">냉난방 신청 관리</div></div>'+pillArrow('#fb923c','#ea580c')+'</button></div>'+(announcement?'<div class="mt-6 px-3 py-5 rounded-2xl shadow-card border-2 animate-fade-up stagger-4" style="background:linear-gradient(135deg,rgba(224,231,255,0.5),rgba(199,210,254,0.3))!important;border-color:rgba(99,102,241,0.3)!important"><div style="display:flex;align-items:flex-start;gap:2px"><div style="width:24px;min-width:24px;height:24px;border-radius:8px;background:linear-gradient(145deg,#818cf8,#6366f1);box-shadow:inset -2px -2px 4px rgba(0,0,0,0.15),inset 2px 2px 4px rgba(255,255,255,0.3),3px 3px 8px rgba(99,102,241,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px"><i class="fas fa-bullhorn" style="font-size:12px;color:#fff;filter:drop-shadow(1px 1px 1px rgba(0,0,0,0.2))"></i></div><div style="flex:1;min-width:0;font-size:14px;font-weight:500;line-height:1.7;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;'+annoColor+'">'+_noticeHTML(announcement)+'</div></div></div>':'')+'<div class="text-center mt-8 animate-fade-up stagger-5"><p class="text-sm" style="'+verColor+'">v16.94d</p><button onclick="toggleSound()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(soundEnabled?"fa-volume-up text-success-500":"fa-volume-mute text-gray-600")+' mr-1"></i>'+(soundEnabled?'알림소리 ON':'알림소리 OFF')+'</button> <button onclick="toggleDarkMode()" class="mt-3 px-4 py-2 bg-surface-100 border-2 rounded-xl text-sm font-bold btn-press" style="border-color:rgba(100,116,139,0.35)!important"><i class="fas '+(darkMode?"fa-sun text-warning-500":"fa-moon text-primary-500")+' mr-1"></i>'+(darkMode?'라이트 모드':'다크 모드')+'</button></div></div></div>';
 }
 // ============ 학과대표 뷰 ============
 function renderLeaderView(todaySubs,todayOuts){
@@ -13703,7 +13704,7 @@ superSection += '<button onclick="window.open(\'https://github.com/kgwsw-gif/Han
 </script>
 <script>
 // ============ 통합 후처리 (기존 3중 래핑 → 단일 함수) ============
-var menuControlSettings={showOfficeMenu:false,showHvacTab:false,showLeaderMessage:false,showFacilityRequest:false,showAccessRequest:false,showLotteryEvent:false,showUnsubmittedAlert:false,showOutingRequest:false,showVehicleNumber:false,showPenaltySystem:false,showDormDocuments:false,showMealRequest:true,showStudentMessage:true};
+var menuControlSettings={showOfficeMenu:false,showHvacTab:false,showLeaderMessage:false,showFacilityRequest:false,showAccessRequest:false,showLotteryEvent:false,showUnsubmittedAlert:false,showOutingRequest:false,showVehicleNumber:false,showPenaltySystem:false,showDormDocuments:false,showMealRequest:false,showStudentMessage:true}; /* [v16.94d] 식사 신청 기본 숨김(서버값 받기 전 노출 방지) */
 
 function applyMenuControl(){if(typeof renderStaffRoomList==='function')renderStaffRoomList();if(typeof renderDormDocAdmin==='function')renderDormDocAdmin();if(typeof renderRepairRoomList==='function')renderRepairRoomList();if(typeof renderGuestList==='function')renderGuestList();
     if(isGuestLoggedIn){
@@ -13731,6 +13732,7 @@ function applyMenuControl(){if(typeof renderStaffRoomList==='function')renderSta
     var t10=document.getElementById('togglePenaltySystem');if(t10)t10.checked=menuControlSettings.showPenaltySystem!==false;
     var t11=document.getElementById('toggleDormDocuments');if(t11)t11.checked=menuControlSettings.showDormDocuments!==false;
     var t12=document.getElementById('toggleStudentMessage');if(t12)t12.checked=menuControlSettings.showStudentMessage!==false;
+    var t13=document.getElementById('toggleMealRequest');if(t13)t13.checked=menuControlSettings.showMealRequest===true;
 }
 
 async function saveMenuControl(){
@@ -13880,7 +13882,7 @@ function _mealDates(){
   var st=mealControlState||{};
   return (st.days||[]).map(function(d){return d.date}).filter(Boolean).sort();
 }
-function _mealCardVisible(){if(typeof menuControlSettings==='undefined'||menuControlSettings.showMealRequest!==true)return false;if(typeof isGuestLoggedIn!=='undefined'&&isGuestLoggedIn)return false;var st=mealControlState||{};var ds=(Array.isArray(st.days)?st.days:[]).map(function(d){return d&&d.date}).filter(Boolean).sort();if(!ds.length)return true;return getCurrentDate()<=ds[ds.length-1]; }
+function _mealCardVisible(){if(!window._menuControlLoaded)return false;if(typeof menuControlSettings==='undefined'||menuControlSettings.showMealRequest!==true)return false;if(typeof isGuestLoggedIn!=='undefined'&&isGuestLoggedIn)return false;var st=mealControlState||{};var ds=(Array.isArray(st.days)?st.days:[]).map(function(d){return d&&d.date}).filter(Boolean).sort();if(!ds.length)return true;return getCurrentDate()<=ds[ds.length-1]; }
 function _buildMealRequestCardHTML(){
   var _ct=(typeof getCurrentDate==='function')?getCurrentDate():(new Date().toISOString().slice(0,10));
   if(_ct>='2026-09-24'&&_ct<='2026-09-26')return '<div class="bg-white rounded-2xl shadow-card border-2 border-danger-200 p-6 mb-4 text-center animate-fade-up"><i class="fas fa-lock text-danger-500 text-2xl mb-2"></i><div class="font-bold text-danger-700 text-lg">기숙사 폐쇄 기간</div><div class="text-sm text-danger-600 mt-1">9월 24일~26일 기숙사 폐쇄(전원 퇴실)로 식사 신청을 할 수 없습니다.</div></div>';
@@ -13952,7 +13954,7 @@ async function setMealJoin(date,meal,join){
   }catch(e2){showToast('저장 실패: '+(e2&&e2.message?e2.message:e2),'error');
     try{openModal('<div style="padding:20px;max-width:420px"><h3 style="font-weight:900;font-size:18px;margin-bottom:8px">저장 실패 상세</h3><pre style="white-space:pre-wrap;font-size:12px;background:#f3f4f6;padding:10px;border-radius:8px;user-select:all">'+escapeHtml((e2&&e2.message)||String(e2))+'</pre><p style="font-size:12px;color:#6b7280">위 내용을 전체 캡처해서 알려주세요</p><button onclick="closeModal()" style="margin-top:12px;padding:10px 20px;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-weight:bold">확인</button></div>');}catch(e5){}}
 }
-async function saveMealControlFull(){
+function saveMealControlFull(){
   var rows=[].slice.call(document.querySelectorAll('#mealDayRows .mealDayRow'));
   var days=[],seen={};
   rows.forEach(function(row){
@@ -13963,11 +13965,23 @@ async function saveMealControlFull(){
     days.push({date:di.value,meals:meals});
   });
   days.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
-  if(!days.length){showToast('날짜와 끼니를 하나 이상 지정하세요','warning');return;}
   var mo=document.getElementById('mealMemo');
+  var _memoVal=mo?mo.value.trim():'';
+  if(!days.length){
+    /* [v16.94d] 날짜를 모두 지우고 저장할 때 '저장 거부'로 신청 현황이 그대로 남던 문제 수정 — 확인 후 삭제 진행 */
+    openConfirmModal('식사 신청 날짜 모두 삭제','저장할 날짜가 없습니다.<br>날짜를 모두 지우면 학생 화면의 식사 신청이 사라지고,<br>지금까지 받은 <b>신청 현황(식수 인원)도 모두 지워집니다</b>.<br>계속할까요?',function(){ _saveMealControlDays(days,_memoVal); },'모두 삭제');
+    return;
+  }
+  _saveMealControlDays(days,_memoVal);
+}
+async function _saveMealControlDays(days,_memoVal){
+  var mo=document.getElementById('mealMemo');
+  var _prevDates=((mealControlState&&Array.isArray(mealControlState.days))?mealControlState.days:[]).map(function(x){return x&&x.date;}).filter(Boolean);
+  var _newSet={}; days.forEach(function(x){_newSet[x.date]=true;});
+  var removed=_prevDates.filter(function(d){return !_newSet[d];});   /* [v16.94d] 삭제된 날짜 */
   var _save={};
-  Object.keys(mealControlState).forEach(function(k){if(k!=='active'&&k!=='targetDate'&&k!=='startDate'&&k!=='endDate')_save[k]=mealControlState[k]});
-  _save.days=days;_save.memo=mo?mo.value.trim():'';
+  Object.keys(mealControlState||{}).forEach(function(k){if(k!=='active'&&k!=='targetDate'&&k!=='startDate'&&k!=='endDate')_save[k]=mealControlState[k]});
+  _save.days=days;_save.memo=_memoVal;
   try{
     await db.collection('settings').doc('mealControl').set(_save,{merge:true});
     var snap=await db.collection('settings').doc('mealControl').get({source:'server'});
@@ -13976,6 +13990,22 @@ async function saveMealControlFull(){
     if(typeof dd.memo!=='string')dd.memo='';
     if(!dd.meals||!dd.meals.length)dd.meals=['아침','점심','저녁'];
     mealControlState=dd;
+    /* [v16.94d] 삭제된 날짜의 학생 신청 기록(신청 현황)도 함께 정리 */
+    try{
+      if(removed.length){
+        var _dels=[];
+        (Array.isArray(mealRequests)?mealRequests:[]).forEach(function(r){ if(r&&r.id&&r.date&&removed.indexOf(r.date)!==-1)_dels.push(r.id); });
+        await Promise.all(_dels.map(function(id){ return db.collection('mealRequests').doc(id).delete().then(function(){return true;})['catch'](function(){return false;}); }));
+        try{ if(Array.isArray(mealRequests)) mealRequests=mealRequests.filter(function(r){ return !(r&&r.date&&removed.indexOf(r.date)!==-1); }); }catch(e){}
+        try{
+          if(_save.responses&&typeof _save.responses==='object'){
+            var _res2={}; Object.keys(_save.responses).forEach(function(k){ if(removed.indexOf(String(k).split('_')[0])===-1)_res2[k]=_save.responses[k]; });
+            if(Object.keys(_res2).length!==Object.keys(_save.responses).length){ await db.collection('settings').doc('mealControl').set({responses:_res2},{merge:true}); _save.responses=_res2; }
+          }
+        }catch(e){}
+        try{ var _dd2=await db.collection('settings').doc('mealControl').get({source:'server'}); if(_dd2&&_dd2.exists){ dd=_dd2.data()||dd; mealControlState=dd; if(!Array.isArray(dd.days))dd.days=[]; } }catch(e){}
+      }
+    }catch(e){}
     var got=(dd.days||[]).map(function(x){return x.date}).join(',');
     var want=days.map(function(x){return x.date}).join(',');
     var gm=typeof dd.memo==='string'?dd.memo:'';
@@ -29126,6 +29156,8 @@ function isConfirmedAgreementReceipt(receipt){return !!(receipt&&receipt.backfil
         /* [v16.93e] 제출 성공 → 배너 숨김기록 정리 + 배너 표시 허용 */
         try{ if(typeof window.__ibOnAgreementSubmitted==='function') window.__ibOnAgreementSubmitted(name); }catch(e){}
         closeModal();
+        /* [v16.94d] 제출 완료 → 호실 안내 팝업·홈 화면 배너가 이어서 뜨도록 재시도(아이폰 포함) */
+        try{ if(typeof window.__roomInfoAfterPledge==='function') window.__roomInfoAfterPledge(name); }catch(e){}
         showToast('입사 서약서 제출 완료','success');
         showSuccessAnimation('입사신청서 제출 완료','관리자가 확인 후 출력합니다');
       }catch(e){showToast('제출 실패: '+((e&&e.message)||e),'error')}
@@ -30642,6 +30674,24 @@ setTimeout(_opsHeaderHeight,2500);
     setTimeout(function () { if (!done) { done = true; } }, 120000);
   }
 
+  /* [v16.94d] 아이폰에서 서약서 제출 후 호실 안내·배너가 안 뜨던 문제 수정
+     · 서약서 확인(checking/required)·제출 성공 애니메이션·다른 모달이 끝난 뒤에만 호실 안내를 띄움
+     · 예전에는 로그인 900ms 뒤 한 번만 시도해서, 느린 기기에서는 서약서 창에 덮여 사라졌음 */
+  var _roomWaitToken = 0;
+  function agreementPending(name) {
+    try {
+      if (typeof studentAgreementState === 'undefined' || !studentAgreementState) return false;
+      if (String(studentAgreementState.name || '') !== String(name)) return false;
+      var st = studentAgreementState.status;
+      return st === 'checking' || st === 'required' || st === 'error';
+    } catch (e) { return false; }
+  }
+  function modalShown() {
+    try { var ms = document.getElementById('modalSystem'); return !!(ms && !ms.classList.contains('hidden')); } catch (e) { return false; }
+  }
+  function busyOverlay() {
+    try { return !!document.getElementById('ssaLayer'); } catch (e) { return false; }
+  }
   function maybeShow(name) {
     if (typeof currentMode === 'undefined' || currentMode !== 'student') return;
     if (typeof currentStudent === 'undefined' || currentStudent !== name) return;
@@ -30649,9 +30699,24 @@ setTimeout(_opsHeaderHeight,2500);
     if (typeof isAdminLoggedIn !== 'undefined' && isAdminLoggedIn) return;
     var room = getRoom(name);
     if (!room) return;
-    if (getAck(name) === room) return;
-    whenModalFree(function () { show(name); });
+    if (getAck(name) === room) { try { window.__ibRoomSeen = true; } catch (e) {} return; }
+    var token = ++_roomWaitToken, elapsed = 0, STEP = 500, LIMIT = 90000;
+    (function attempt() {
+      if (token !== _roomWaitToken) return;
+      if (typeof currentMode === 'undefined' || currentMode !== 'student' || currentStudent !== name) return;
+      if (!agreementPending(name) && !modalShown() && !busyOverlay()) { show(name); return; }
+      elapsed += STEP;
+      if (elapsed >= LIMIT) { if (!modalShown() && !busyOverlay()) show(name); return; }
+      setTimeout(attempt, STEP);
+    })();
   }
+  /* 서약서 제출 성공 직후 호출 — 대기 중이던 호실 안내를 다시 시도 */
+  window.__roomInfoAfterPledge = function (name) {
+    try {
+      var n = name || (typeof currentStudent !== 'undefined' ? currentStudent : '');
+      setTimeout(function () { try { maybeShow(n); } catch (e) {} }, 350);
+    } catch (e) {}
+  };
 
   /* 로그인 완료 후(서약서 모달 등이 닫힌 뒤) 호실 안내 표시 */
   try {
@@ -31289,7 +31354,7 @@ setTimeout(_opsHeaderHeight,2500);
       + '<div style="font-size:20px;font-weight:900;color:#111827;margin-bottom:4px"><i class="fas fa-mobile-alt" style="color:#4f46e5;margin-right:6px"></i>' + (isPC?'휴대폰 홈 화면에 앱 아이콘 만들기':'휴대폰 홈 화면에 아이콘 추가하는 방법') + '</div>'
       + '<div style="font-size:13px;color:#6b7280;margin-bottom:14px">' + (isPC?'휴대폰으로 열어서 아래 순서대로 누르면 됩니다':'') + '</div>'
       + (function(){ try{ if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return '<div style="font-size:13px;color:#047857;font-weight:800;margin-bottom:10px">이미 홈 화면 아이콘(앱)으로 열고 있습니다 — 더 추가할 필요 없습니다</div>'; }catch(e){} return ''; })()
-      + (isPC ? '<div id="appQrBox" style="display:inline-block;padding:12px;background:#ffffff;border-radius:16px;border:2px solid #e2e8f0;margin-bottom:10px"></div>' : '')
+      + '<div id="appQrBox" style="display:inline-block;padding:12px;background:#ffffff;border-radius:16px;border:2px solid #e2e8f0;margin-bottom:10px"></div>'
       + (isPC ? '<div style="margin-bottom:10px"><input id="appQrUrl" type="text" readonly value="' + String(url).replace(/"/g,'&quot;') + '" style="width:100%;text-align:center;font-size:12.5px;font-weight:700;padding:10px 12px;border:2px solid #e2e8f0;border-radius:12px;background:#f8fafc!important;color:#111827!important" onclick="this.select()"></div>'
           + '<button type="button" onclick="(function(){try{navigator.clipboard.writeText(document.getElementById(\'appQrUrl\').value);if(typeof showToast===\'function\')showToast(\'주소를 복사했습니다\');}catch(e){}})()" style="width:100%;margin-bottom:14px;padding:11px;background:#eef2ff;border:2px solid #c7d2fe;color:#4338ca;border-radius:12px;font-weight:800;font-size:14px">주소 복사</button></div>' : '')
       + '<div style="text-align:left;background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:14px 14px 16px">'
@@ -31305,7 +31370,7 @@ setTimeout(_opsHeaderHeight,2500);
       + '<button type="button" onclick="closeModal()" style="width:100%;margin-top:16px;padding:14px;background:#4f46e5;color:#ffffff;border:none;border-radius:16px;font-weight:800;font-size:16px">닫기</button>'
       + '</div>';
     if(typeof window.openModal==='function') window.openModal(html); else return;
-    if(isPC && url){
+    if(url){
       loadQr(function(ok){
         if(!ok) return;
         try{
